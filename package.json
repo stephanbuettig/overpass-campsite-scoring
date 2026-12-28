@@ -7,7 +7,7 @@
   "license": "MIT",
   "scripts": {
     "build": "node src/build.mjs",
-    "test": "node --test test/map.test.mjs test/look.test.mjs && node test/mutations.mjs",
+    "test": "node --test test/map.test.mjs test/look.test.mjs test/start.test.mjs && node test/mutations.mjs",
     "verify": "node tools/verify.mjs",
     "measure": "node tools/measure.mjs",
     "link": "node tools/make-link.mjs"

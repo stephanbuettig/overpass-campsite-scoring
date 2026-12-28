@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#2A6675">
+<meta name="description" content="A map that rates campsites by what is within walking distance: sanitary, food, eating out, attractions.">
+<title>Campsite Scoring</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<style>
+:root{color-scheme:only light;--petrol:#2A6675;--ink:#17262e;--soft:#43555f;--line:#d3dde1;--pale:#eef3f4}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.page{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:100vh;min-height:100dvh}
+main{display:flex;flex-direction:column;padding:28px clamp(20px,5vw,72px) 24px;max-width:720px;width:100%;justify-self:end}
+.top{display:flex;align-items:center;gap:12px;font-weight:700}
+.top img{width:44px;height:44px;flex:none}
+.langs{margin-left:auto;display:flex;gap:2px}
+.langs button{border:0;background:none;color:var(--soft);font-family:inherit;font-size:14px;font-weight:600;line-height:1;padding:10px 7px;border-radius:7px;cursor:pointer}
+.langs button[aria-pressed=true]{background:var(--pale);color:var(--ink)}
+h1{font-size:clamp(28px,3.1vw,42px);line-height:1.13;letter-spacing:-.02em;margin:clamp(26px,5vh,84px) 0 12px;text-wrap:balance}
+.lead{margin:0 0 22px;color:var(--soft);max-width:34em}
+h2{font-size:16px;margin:0 0 9px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;border:0;padding:0;margin:0 0 20px;min-width:0}
+.modes legend{font-weight:700;font-size:16px;padding:0;margin-bottom:9px}
+.modes label{position:relative;display:block;border:1px solid var(--line);border-radius:11px;padding:10px 13px;cursor:pointer}
+.modes input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.modes b,.modes span{display:block}
+.modes span{font-size:14px;line-height:1.35;color:var(--soft)}
+.modes label:hover{border-color:var(--petrol)}
+.modes label:has(:checked){border-color:var(--petrol);background:#e8f1f3;box-shadow:inset 0 0 0 1px var(--petrol)}
+.go{display:block;width:100%;border:0;border-radius:12px;background:var(--petrol);color:#fff;font-family:inherit;font-size:18px;font-weight:700;line-height:1.3;padding:16px 20px;cursor:pointer}
+.go:hover{background:#1F5563}
+.go[aria-busy=true]{opacity:.75;cursor:progress}
+:focus-visible,.modes label:has(:focus-visible){outline:3px solid #FFCF57;outline-offset:2px}
+.note{margin:9px 0 20px;font-size:14px;color:var(--soft)}
+.note.err{color:#A23A30;font-weight:600}
+.places{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 32px;padding:0;list-style:none}
+.places a{display:block;padding:9px 14px;border-radius:99px;background:var(--pale);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+.places a:hover{background:#dce7ea}
+footer{margin-top:auto;font-size:13.5px;color:var(--soft)}
+footer a{color:inherit}
+.pic{background:#aad3df url(images/hero.png) 40% 50%/cover}
+@media(max-width:860px){.page{display:block}.pic{height:200px}main{max-width:none;padding-top:18px}h1{margin-top:26px}}
+@media(max-width:360px){.top{flex-wrap:wrap}.langs{margin-left:-7px}main{padding-left:16px;padding-right:16px}}
+</style>
+</head>
+<body>
+<div class="page">
+<main>
+  <div class="top"><img src="assets/app-icon.svg" alt=""><span data-t="name"></span><div class="langs" role="group" aria-label="Language"></div></div>
+  <h1 data-t="title"></h1>
+  <p class="lead" data-t="lead"></p>
+  <fieldset class="modes"><legend data-t="mode"></legend></fieldset>
+  <button class="go" type="button" data-t="here"></button>
+  <p class="note" role="status" aria-live="polite"></p>
+  <h2 data-t="region"></h2>
+  <ul class="places"></ul>
+  <footer><span data-t="source"></span> <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a> · <a href="https://openfreemap.org">OpenFreeMap</a> · <a href="https://github.com/stephanbuettig/overpass-campsite-scoring">GitHub</a></footer>
+</main>
+<div class="pic" role="img"></div>
+</div>
+<noscript><p style="padding:20px"><a href="https://overpass-ultra.us/#run&amp;map&amp;m=11/56/8.2&amp;query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/campsite-scoring.ultra">Open the map</a></p></noscript>
+<script>
+// The page only builds a link. It asks no map server itself, the map runs in Overpass Ultra.
+const MAPS = 'https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/maps/';
+const REGIONS = [['11/56/8.2', 'Dänische Westküste', 'Danish west coast', 'Côte ouest du Danemark', 'Costa oeste danesa', 'Costa ovest danese'],
+  ['10.8/54.42/13.55', 'Rügen', 'Rügen', 'Rügen', 'Rügen', 'Rügen'],
+  ['10.8/53.42/12.7', 'Müritz', 'Müritz lakes', 'Lacs de la Müritz', 'Lagos de Müritz', 'Laghi della Müritz'],
+  ['10.8/45.65/10.7', 'Gardasee', 'Lake Garda', 'Lac de Garde', 'Lago de Garda', 'Lago di Garda'],
+  ['11/43.14/6.36', 'Côte d’Azur', 'French Riviera', 'Côte d’Azur', 'Costa Azul', 'Costa Azzurra']];
+const LANGS = ['de', 'en', 'fr', 'es', 'it'];
+const T = {
+  de: { name: 'Campingkarte', title: 'Welcher Campingplatz hat Dusche, Bäcker und Spielplatz in Laufweite?', lead: 'Die Karte gibt jedem Platz 0 bis 100 Punkte für das, was rundherum liegt.', mode: 'Was ist dir wichtig?', here: 'Karte an meinem Standort öffnen', priv: 'Dein Browser fragt vorher um Erlaubnis. Der Standort steht danach nur im Link zur Karte, die damit die Plätze der Umgebung abfragt.', wait: 'Standort wird gesucht …', denied: 'Der Standort ist nicht freigegeben. Wähle unten eine Region, auf der Karte kannst du überallhin.', failed: 'Der Standort wurde nicht gefunden. Versuche es noch einmal oder wähle unten eine Region.', region: 'Oder in einer Region starten', source: 'Kartendaten', pic: 'Ausschnitt der Karte mit bewerteten Plätzen in Hvide Sande',
+    modes: [['Ausgewogen', 'von allem etwas'], ['Wohnmobil', 'Entsorgung und Wasser zuerst'], ['Familie', 'Spielplätze und Bäder zählen mehr'], ['Ohne Auto', 'Einkauf und Bäcker zu Fuß']] },
+  en: { name: 'Campsite Scoring', title: 'Which campsite has a shower, a bakery and a playground within walking distance?', lead: 'The map gives every place 0 to 100 points for what lies around it.', mode: 'What matters to you?', here: 'Open the map at my location', priv: 'Your browser asks for permission first. After that the location is only in the link to the map, which uses it to look up the places around you.', wait: 'Looking for your location …', denied: 'The location is not shared. Choose a region below, on the map you can go anywhere.', failed: 'The location was not found. Try again or choose a region below.', region: 'Or start in a region', source: 'Map data', pic: 'Part of the map with rated places in Hvide Sande',
+    modes: [['Balanced', 'a bit of everything'], ['Motorhome', 'dump station and water first'], ['Family', 'playgrounds and pools count more'], ['No car', 'groceries and a bakery on foot']] },
+  fr: { name: 'Campsite Scoring', title: 'Quel camping a une douche, une boulangerie et une aire de jeux à pied ?', lead: 'La carte donne à chaque lieu de 0 à 100 points selon ce qui l’entoure.', mode: 'Qu’est-ce qui compte pour vous ?', here: 'Ouvrir la carte à ma position', priv: 'Votre navigateur demande d’abord l’autorisation. Ensuite, la position figure seulement dans le lien vers la carte, qui s’en sert pour chercher les lieux alentour.', wait: 'Recherche de votre position …', denied: 'La position n’est pas partagée. Choisissez une région ci-dessous, la carte permet d’aller partout.', failed: 'La position est introuvable. Réessayez ou choisissez une région ci-dessous.', region: 'Ou commencer dans une région', source: 'Données cartographiques', pic: 'Extrait de la carte avec des lieux notés à Hvide Sande',
+    modes: [['Équilibré', 'un peu de tout'], ['Camping-car', 'vidange et eau d’abord'], ['Famille', 'jeux et piscines comptent plus'], ['Sans voiture', 'courses et boulangerie à pied']] },
+  es: { name: 'Campsite Scoring', title: '¿Qué camping tiene ducha, panadería y parque infantil a pie?', lead: 'El mapa da a cada lugar de 0 a 100 puntos por lo que tiene alrededor.', mode: '¿Qué es importante para ti?', here: 'Abrir el mapa en mi ubicación', priv: 'Tu navegador pide permiso antes. Después, la ubicación solo está en el enlace al mapa, que la usa para buscar los lugares cercanos.', wait: 'Buscando tu ubicación …', denied: 'La ubicación no está compartida. Elige una región abajo, en el mapa puedes ir a cualquier parte.', failed: 'No se encontró la ubicación. Inténtalo de nuevo o elige una región abajo.', region: 'O empezar en una región', source: 'Datos del mapa', pic: 'Parte del mapa con lugares puntuados en Hvide Sande',
+    modes: [['Equilibrado', 'un poco de todo'], ['Autocaravana', 'vaciado y agua primero'], ['Familia', 'parques y piscinas cuentan más'], ['Sin coche', 'compra y panadería a pie']] },
+  it: { name: 'Campsite Scoring', title: 'Quale campeggio ha doccia, panetteria e parco giochi a piedi?', lead: 'La mappa dà a ogni luogo da 0 a 100 punti per ciò che ha intorno.', mode: 'Che cosa conta per te?', here: 'Apri la mappa nella mia posizione', priv: 'Il browser chiede prima il permesso. Poi la posizione è solo nel link alla mappa, che la usa per cercare i luoghi vicini.', wait: 'Ricerca della posizione …', denied: 'La posizione non è condivisa. Scegli una regione qui sotto, sulla mappa puoi andare ovunque.', failed: 'Posizione non trovata. Riprova o scegli una regione qui sotto.', region: 'Oppure inizia in una regione', source: 'Dati della mappa', pic: 'Parte della mappa con luoghi valutati a Hvide Sande',
+    modes: [['Equilibrato', 'un po’ di tutto'], ['Camper', 'scarico e acqua prima'], ['Famiglia', 'giochi e piscine contano di più'], ['Senza auto', 'spesa e panetteria a piedi']] },
+};
+const MODES = ['balanced', 'motorhome', 'family', 'no-car'];
+const $ = s => document.querySelector(s);
+const store = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch { return null; } };
+let lang = [store('lang'), ...navigator.languages.map(l => l.slice(0, 2))].find(l => LANGS.includes(l)) || 'en';
+let mode = MODES.includes(store('mode')) ? store('mode') : 'balanced';
+let note = 'priv';
+
+const target = view => `https://overpass-ultra.us/#run&map&m=${view}&query=url:${MAPS}${mode}-${lang}.ultra`;
+const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+
+$('.langs').append(...LANGS.map(l => el('button', { type: 'button', textContent: l.toUpperCase(), lang: l, onclick() { lang = l; store('lang', l); draw(); } })));
+$('.modes').append(...MODES.map(m => el('label', {}, el('input', { type: 'radio', name: 'mode', value: m, checked: m === mode, onchange() { mode = m; store('mode', m); draw(); } }), el('b', {}), el('span', {}))));
+$('.places').append(...REGIONS.map(() => el('li', {}, el('a', {}))));
+
+function draw() {
+  const t = T[lang];
+  document.documentElement.lang = lang;
+  document.title = t.name;
+  document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t[e.dataset.t]; });
+  document.querySelectorAll('.langs button').forEach(b => b.setAttribute('aria-pressed', b.lang === lang));
+  document.querySelectorAll('.modes label').forEach((l, i) => { [l.children[1].textContent, l.children[2].textContent] = t.modes[i]; });
+  document.querySelectorAll('.places a').forEach((a, i) => { a.textContent = REGIONS[i][1 + LANGS.indexOf(lang)]; a.href = target(REGIONS[i][0]); });
+  $('.pic').setAttribute('aria-label', t.pic);
+  $('.note').textContent = t[note];
+  $('.note').classList.toggle('err', note === 'denied' || note === 'failed');
+  $('.go').setAttribute('aria-busy', note === 'wait');
+}
+$('.go').onclick = () => {
+  if (note === 'wait') return;
+  const say = n => { note = n; draw(); };
+  if (!navigator.geolocation) return say('failed');
+  say('wait');
+  navigator.geolocation.getCurrentPosition(
+    // two decimals are about a kilometre, enough for the area and no exact address in the link
+    p => { say('priv'); location.href = target(`11/${p.coords.latitude.toFixed(2)}/${p.coords.longitude.toFixed(2)}`); },
+    e => say(e.code === 1 ? 'denied' : 'failed'),
+    { timeout: 10000, maximumAge: 600000 });
+};
+draw();
+</script>
+</body>
+</html>
