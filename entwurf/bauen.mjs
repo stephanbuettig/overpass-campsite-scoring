@@ -318,7 +318,7 @@ function popup(id) {
   const poi = `<div class="kind"><i style="background:{% if tags.c == "san" %}${CATS[0][1]}{% elsif tags.c == "ver" %}${CATS[1][1]}{% elsif tags.c == "gas" %}${CATS[2][1]}{% else %}${CATS[3][1]}{% endif %}"></i>{% if tags.c == "san" %}{{T_san}}{% elsif tags.c == "ver" %}{{T_ver}}{% elsif tags.c == "gas" %}{{T_gas}}{% else %}{{T_att}}{% endif %}</div>
     <div class="name">{{tags.n | default: tags.v}}</div>
     <div class="sub"><span>{{tags.v}}</span>${pick}</div>
-    <div class="info">{% if tags.acc %}<span style="color:#8c2f17;">✕&nbsp;{% if tags.acc == "customers" %}{{T_customers}}{% else %}{{T_private}}{% endif %}</span>{% endif %}{% if tags.opening_hours %}<span>🕐&nbsp;{{tags.opening_hours}}</span>{% endif %}${osm}${route}</div>`;
+    <div class="info">${route}{% if tags.acc %}<span style="color:#8c2f17;">✕&nbsp;{% if tags.acc == "customers" %}{{T_customers}}{% else %}{{T_private}}{% endif %}</span>{% endif %}{% if tags.opening_hours %}<span>🕐&nbsp;{{tags.opening_hours}}</span>{% endif %}${osm}</div>`;
 
   const place = `<div class="head">${ids.map((_, n) => ring(n)).join('')}<div>
       <div class="name">{{tags.name | default: T_place}}</div>
@@ -327,8 +327,8 @@ function popup(id) {
     <div class="tabs">${ids.map((_, n) => `<label for="p${n}-{{K}}" class="t${n}"><b>{{tags.s${n}}}</b> {{T_p${n}}}</label>`).join('')}</div>
     ${ids.map((_, n) => score(n, id)).join('\n    ')}
     <div class="chips">${chips}</div>
-    ${offen}<div class="info">
-      <span>📍&nbsp;<a href="${g}">${adr}</a></span>${osm}${route}
+    ${offen}<div class="info">${route}
+      <span>📍&nbsp;<a href="${g}">${adr}</a></span>${osm}
       {% if tags.opening_hours %}<span>🕐&nbsp;{{tags.opening_hours}}</span>{% endif %}
       {% if tags.operator %}<span>🏢&nbsp;{{tags.operator}}</span>{% endif %}
       {% if tags.website %}<span>🌐&nbsp;<a href="{{tags.website}}">{{T_website}}</a></span>{% endif %}
@@ -348,15 +348,15 @@ div:has(>.card>.w:checked),div:not(:has(.w:checked))>div:first-child:has(>.card)
 .also{display:block;max-width:175px;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 8px;border-radius:6px;background:#eef1f3;cursor:pointer;font-size:11.5px}.also:hover{background:#d9e0e4}${OPEN('.also')}{display:none}
 .card a{color:#0a58a8;text-decoration:underline}
 ${LANGS.map(l => `.L-${l}:checked~.body .lang.l-${l}{display:block}.L-${l}:checked~.body .pick .l-${l}{background:#dfe5e8;color:#17262e}`).join('')}
-${ids.map((_, n) => `.P${n}:checked~.body .q${n}{display:block}.P${n}:checked~.body .t${n}{background:#17262e;color:#fff}`).join('')}
+${ids.map((_, n) => `.P${n}:checked~.body .q${n}{display:block}.P${n}:checked~.body .all.q${n}{display:inline-block}.P${n}:checked~.body .t${n}{background:#17262e;color:#fff}`).join('')}
 .head{display:flex;align-items:center;gap:8px}.head svg{flex:none;margin:-5px 0 -5px -6px}.head>div{flex:1;min-width:0}.name{font-weight:700;font-size:16px;line-height:1.2;padding-right:12px;overflow-wrap:anywhere}.kind{font-weight:600}.kind i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
 .sub{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:3px;color:#43555f}.pick{flex:none;font-size:10.5px;font-weight:600}.pick label{display:inline-block;padding:2px 4px;border-radius:4px;cursor:pointer;color:#43555f}
-.tabs{display:flex;gap:2px;margin:6px 0 7px;border-radius:6px;overflow:hidden;text-align:center;font-size:10.5px;white-space:nowrap}.tabs label{flex:1 1 auto;padding:4px 2px;background:#eef1f3;cursor:pointer}.tabs label:hover,.pick label:hover{background:#d9e0e4}.tabs b{font-size:13px}
+.tabs{display:flex;gap:2px;margin:5px 0;border-radius:6px;overflow:hidden;text-align:center;font-size:10.5px;white-space:nowrap}.tabs label{flex:1 1 auto;padding:4px 2px;background:#eef1f3;cursor:pointer}.tabs label:hover,.pick label:hover{background:#d9e0e4}.tabs b{font-size:13px}
 .bar{display:flex;gap:2px;height:7px;border-radius:4px;overflow:hidden}.bar>div{background:#dde3e6}.bar>div>div{height:100%}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:3px 16px;margin:5px 0 6px}.grid>div{min-width:0}.g{display:flex;align-items:center}.g i{width:8px;height:8px;border-radius:2px;margin-right:5px}.g span{margin-left:auto;color:#43555f}.g b{color:#17262e}.d{color:#43555f;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;margin:4px 0 5px}.grid>div{min-width:0}.g{display:flex;align-items:center}.g i{width:8px;height:8px;border-radius:2px;margin-right:5px}.g span{margin-left:auto;color:#43555f}.g b{color:#17262e}.d{color:#43555f;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:13px}
 .all{font-weight:600}.chips{display:flex;flex-wrap:wrap;gap:3px;font-size:11px}.chips span{border-radius:5px;padding:1px 6px;background:#eef1f3;white-space:nowrap}.chips .chipJa{background:#e2f1e7;color:#14512f}.chips .chipNein{background:#fbe3dc;color:#8c2f17;font-weight:600}.chips .chipFehlt{background:#fff;color:#7c4a39;box-shadow:inset 0 0 0 1px #dcc8c0}.chips .chipStern{background:#fff0c7;color:#5c4300;font-weight:600}
-.info .miss{color:#43555f}.info{display:flex;flex-wrap:wrap;align-items:center;gap:3px 12px;margin-top:6px;font-size:11.5px}.info span{overflow-wrap:anywhere}.card .go{margin-left:auto;background:#17262e;color:#fff;font-weight:600;text-decoration:none;padding:4px 11px;border-radius:6px;white-space:nowrap}.card .go:hover{background:#2c424d}
-@media(max-width:420px){.tabs b{display:block;line-height:1.1}.pick label{padding:2px 3px}.sub{flex-wrap:wrap;gap:2px 8px}.card .go{margin-left:0}}
+.info .miss{color:#43555f}.info{display:flow-root;margin-top:4px;font-size:11.5px;line-height:17px}.info>span{display:inline-block}.info>span,.info>.all{margin-right:12px}.info>.miss{display:block;margin:0}.chips:not(:has(span)){display:none}.info span{overflow-wrap:anywhere}.card .go{float:right;margin-left:8px;background:#17262e;color:#fff;font-weight:600;text-decoration:none;padding:3px 11px;border-radius:6px;white-space:nowrap}.card .go:hover{background:#2c424d}
+@media(max-width:420px){.tabs b{display:block;line-height:1.1}.pick label{padding:2px 3px}.sub{flex-wrap:wrap;gap:2px 8px}}
 .r:focus-visible~.body .tabs,.r:focus-visible~.body .pick{outline:2px solid #1d6fd1}`;
   // Die Maus trifft auch die Flaeche unter der Bubble. Dann nur eine Karte.
   const one = '{% if tags.score %}{% unless tags.pt %}div:has(>.k-{{id}}p)~div:has(>.k-{{id}}){display:none}{% endunless %}{% endif %}';
