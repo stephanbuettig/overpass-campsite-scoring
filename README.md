@@ -41,7 +41,7 @@
 
 **Dragged the map?** Reload the page (F5) to score the new area.
 
-<br clear="right">
+<br clear="right"><br>
 
 ![The four zoom stages](images/zoom-stages.png)
 
