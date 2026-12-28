@@ -66,7 +66,7 @@ Only the best hit per need counts, so three taps are worth as much as one. Dista
 | Family | 38 | 22 | 12 | 28 | playgrounds and pools count more |
 | No car | 35 | 45 | 15 | 5 | groceries and a bakery on foot |
 
-The card shows all four scores of a place. *For all places* applies a mode to the whole map.
+The card shows all four scores of a place. Click a place, choose a mode, then *For all places* applies it to the whole map. Area and zoom stay.
 
 ## What it does not tell you
 

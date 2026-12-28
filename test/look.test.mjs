@@ -86,6 +86,30 @@ test('every link from map to map leads to a file that exists', () => {
       for (const l of f.includes('{{L}}') ? ['de', 'en', 'fr', 'es', 'it'] : ['']) { n++; assert.ok(files[f.replace('{{L}}', l)], `${name}: ${f}`); }
   assert.ok(n > 24);
 });
+test('no link opens a map view without a place, it would jump to the start area', () => {
+  let n = 0;
+  for (const [name, text] of Object.entries(files))
+    for (const [, hash] of text.matchAll(/overpass-ultra\.us\/#([^"]*?)query=url:/g)) {
+      n++;
+      assert.ok(!/(^|&(amp;)?)map(&|$)/.test(hash) || /&(amp;)?m=/.test(hash), `${name}: ${hash}`);
+    }
+  assert.ok(n > 24);
+});
+test('the link to another mode or language keeps area and zoom', async () => {
+  const m = await load(files[MAIN]), view = { type: 'view', id: 1, geometry: { type: 'Point', coordinates: [13.292001234, 54.671] }, tags: { zoom: '12.604' } };
+  assert.match(m.query, /make view ::geom=pt\(\{\{lat\}\},\{\{lng\}\}\),zoom="\{\{zoom\}\}";\s*out geom;$/);
+  const links = p => [...m.card(p).matchAll(/overpass-ultra\.us\/#map&amp;m=([^&]+)&amp;/g)].map(x => x[1]);
+  const withView = m.score(answer([dot(0, 0, { name: 'A' }), view]));
+  assert.equal(withView.features.filter(f => f.properties['@type'] === 'view').length, 0, 'the view is not drawn');
+  const a = links(places(withView)[0]);
+  assert.ok(a.length > 3 && a.every(x => x === '12.6/54.671/13.292'), a.join(' '));
+  // an answer without the view falls back to the place
+  assert.ok(links(places(m.score(answer([dot(0, 0, { name: 'A' })])))[0]).every(x => x === '13/0/10'));
+});
+test('the panel names the button of the card that changes the mode', () => {
+  for (const w of ['Für alle Plätze', 'For all places', 'Pour tous', 'Para todos', 'Per tutti'])
+    for (const [name, text] of Object.entries(files)) assert.ok(text.includes(`<b>${w}</b>`) && text.includes(`T_whole = '${w}'`), `${name}: ${w}`);
+});
 test('every map loads, a fixed language wins over the browser, the mode rules the bubble', async () => {
   const scene = () => answer([dot(0, 0, { name: 'A' }), { type: 'node', id: 900001, lon: 10, lat: 0, tags: { leisure: 'playground' } }]);
   const maxima = { balanced: 45, motorhome: 50, family: 38, 'no-car': 35 }, seen = new Set();

@@ -1,6 +1,6 @@
 ---
 # ==================================================================
-#  CAMPSITE SCORING  v3.2
+#  CAMPSITE SCORING  v3.2.1
 #  Overpass Ultra map that ranks campsites and motorhome pitches
 #  by what is actually within walking distance.
 # ==================================================================
@@ -570,6 +570,18 @@ transform: |
 
   export default function score(data) {
     var camps = [], pois = [], others = [];
+    // The query sends the area it was asked for along, see its last statement.
+    // The card links other modes and languages to exactly this area.
+    var view = null;
+    data.features = data.features.filter(function (f) {
+      var p = f.properties || {};
+      if (p['@type'] !== 'view') return true;
+      var g = f.geometry;
+      if (g && +p.zoom >= 0) view = Math.round(p.zoom * 100) / 100 + '/' +
+        Math.round(g.coordinates[1] * 1e5) / 1e5 + '/' + Math.round(g.coordinates[0] * 1e5) / 1e5;
+      return false;
+    });
+
     data.features.forEach(function (f) {
       flatten(f);
       var p = f.properties || {};
@@ -720,6 +732,7 @@ transform: |
       if (z) p.st = z;
       var np = navPoint(c);
       if (np) {
+        p.view = view || '13/' + Math.round(np[1] * 1e5) / 1e5 + '/' + Math.round(np[0] * 1e5) / 1e5;
         p.nav_lat = Math.round(np[1] * 1e6) / 1e6;
         p.nav_lon = Math.round(np[0] * 1e6) / 1e6;
       }
@@ -903,3 +916,5 @@ nwr.near["tourism"~"^(camp_site|caravan_site)$"]->.other;
 (.near; - .other;)->.poi;
 .camps out geom;
 .poi out tags center;
+make view ::geom=pt({{lat}},{{lng}}),zoom="{{zoom}}";
+out geom;

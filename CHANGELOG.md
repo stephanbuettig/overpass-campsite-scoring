@@ -2,6 +2,13 @@
 
 All notable changes to this project.
 
+## v3.2.1 — unreleased
+
+### Fixed
+- **Changing the mode or the language keeps area and zoom.** The query sends its view along, the links in the card use it. The mode buttons in the panel always opened the Danish west coast. Ultra gives the panel no access to the view, so a hint replaces them.
+- The location button keeps the zoom.
+- README and docs said that dragging loads new places. It takes a reload.
+
 ## v3.2.0 — 2026-12-28
 
 The scores are unchanged. Compared over 356 places in Rügen, western Denmark and Lake Garda: none differs.
