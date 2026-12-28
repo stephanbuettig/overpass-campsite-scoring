@@ -37,3 +37,28 @@ test('Angaben des Teils bleiben erhalten, jede Bubble gibt es einmal', () => {
   assert.equal(p.filter(q => q.pt).length, 1);
   assert.equal(p[0].name, 'Küstencamp 23'); assert.equal(p[0].website, 'https://example.org'); assert.equal(p[0].a_sh, 'yes');
 });
+
+// Farben: jedes Paar der vier Kategorien bleibt unterscheidbar (Machado 2009,
+// Abstand in OKLab mal 100, ab 8 gilt ein Paar als sicher getrennt).
+const farben = map => { const s = fs.readFileSync(map, 'utf8'); return [...s.match(/- san\s+- '#\w{6}'[\s\S]*?- att\s+- '#\w{6}'/)[0].matchAll(/'(#\w{6})'/g)].map(m => m[1]).slice(-4); };
+const lin = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+const mul = (m, v) => m.map(r => r.reduce((s, x, i) => s + x * v[i], 0));
+const oklab = v => mul([[0.2104542553, 0.793617785, -0.0040720468], [1.9779984951, -2.428592205, 0.4505937099], [0.0259040371, 0.7827717662, -0.808675766]],
+  mul([[0.4122214708, 0.5363325363, 0.0514459929], [0.2119034982, 0.6806995451, 0.1073969566], [0.0883024619, 0.2817188376, 0.6299787005]], v.map(x => Math.min(1, Math.max(0, x)))).map(Math.cbrt));
+const sehen = { normal: [[1, 0, 0], [0, 1, 0], [0, 0, 1]],
+  protan: [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],
+  deutan: [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.01182, 0.04294, 0.968881]],
+  tritan: [[1.255528, -0.076749, -0.178779], [-0.078411, 0.930809, 0.147602], [0.004733, 0.691367, 0.3039]] };
+test('Kategorien bleiben bei jeder Farbschwaeche unterscheidbar', () => {
+  const f = farben(new URL('karte-ausgewogen.ultra', import.meta.url)); assert.equal(f.length, 4);
+  const min = c => Math.min(...Object.values(sehen).flatMap(m => c.flatMap((a, i) => c.slice(i + 1).map(b => 100 * Math.hypot(...oklab(mul(m, lin(a))).map((x, k) => x - oklab(mul(m, lin(b)))[k]))))));
+  assert.ok(min(['#734a08', '#ac39ac', '#C77400', '#0d7a52']) < 9, 'Gegenprobe mit den alten Farben');
+  assert.ok(min(f) >= 14, String(min(f)));
+});
+test('Sterneschild liegt hinter dem Ring, Schrift frei darunter, Mitte in Petrol', () => {
+  const p = places(neu.score({ version: 0.6, elements: [box(0, 0, 300, 300, { name: 'Sternplatz', stars: '4' })] })).find(q => q.pt);
+  const s = decodeURIComponent(p.img), y = +s.match(/y="([\d.]+)"[^>]*font-size="12.5"/)[1];
+  assert.ok(s.indexOf('<rect') > 0 && s.indexOf('<rect') < s.indexOf('<circle r="25"'));
+  assert.ok(y - 0.73 * 12.5 > 25, 'Ziffer beginnt unter dem Ring');
+  assert.match(s, /<circle r="15.5" fill="#(0B4453|17697A|2C7F8E|8CBFC6|BFD9DC)"/);
+});

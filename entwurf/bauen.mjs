@@ -21,7 +21,10 @@ const P = {
     js: '{ max: [35, 45, 15, 5], ver: [[0.55, CAT.ver.slots[0].use], [0.3, { bakery: 1, pastry: 0.5 }], [0.1, CAT.ver.slots[2].use], [0.1, CAT.ver.slots[3].use]] }' },
 };
 const ids = Object.keys(P);
-const CATS = [['san', '#734a08'], ['ver', '#ac39ac'], ['gas', '#C77400'], ['att', '#0d7a52']];
+// Vier Farben, die auch bei Rot-Gruen- und Blau-Gelb-Schwaeche auseinanderzuhalten
+// sind. test.mjs rechnet das nach. SHADE faerbt Punktzahlen, je dunkler desto besser.
+const CATS = [['san', '#00566A'], ['ver', '#8B2FC9'], ['gas', '#4798DB'], ['att', '#D0700F']];
+const SHADE = [[80, '#0B4453'], [60, '#17697A'], [40, '#2C7F8E'], [20, '#8CBFC6'], [0, '#BFD9DC']];
 
 // Einstellungen einer Karte. chip: Darstellung der Sterne an der Bubble,
 // fern: Darstellung weit herausgezoomt, lang: feste Sprache oder 'auto'.
@@ -41,20 +44,21 @@ const DRAW = String.raw`
   function say(x, y, size, fill, s) {
     return '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="' + size + '" fill="' + fill + '">' + s + '</text>';
   }
-  var GOLD = '#FFC21A', INK = '#17262e';
+  var GOLD = '#FFC21A', INK = '#17262e', PETROL = '#0B4453';
   // Sterne an der Bubble: [hinter dem Ring, davor]
   function deco(st, chip) {
     var n = Math.min(5, parseInt(st, 10) || 1), i, s = '';
     function sign(bg, fg, star) {
-      return '<rect x="-14.5" y="22.5" width="29" height="15.5" rx="7.75" fill="' + bg + '" stroke="#fff" stroke-width="2"/>' +
-             spike(6, 30.4, 5.2, 2.2) + ' fill="' + star + '"/>' + say(st.length > 1 ? -4 : -5, 34.6, 12.5, fg, st);
+      var two = st.length > 1, w = two ? 15.5 : 13.5;
+      return '<rect x="' + -w + '" y="16" width="' + 2 * w + '" height="24" rx="10" fill="' + bg + '" stroke="#fff" stroke-width="2"/>' +
+             spike(two ? 8.4 : 6, 32, two ? 4.6 : 5.2, 2.2) + ' fill="' + star + '"/>' + say(two ? -4.4 : -5, 36.5, two ? 11.5 : 12.5, fg, st);
     }
-    if (chip === 1) return [spike(0, 0, 37, 22) + ' fill="' + GOLD + '" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>', sign(GOLD, INK, INK)];
+    if (chip === 1) return [spike(0, 0, 41, 21) + ' fill="' + GOLD + '" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>' + sign(GOLD, PETROL, PETROL), ''];
     if (chip === 2) {
       for (i = 0; i < n; i++) s += spike((i - (n - 1) / 2) * 10, 31, 5, 2.2) + ' fill="' + GOLD + '"/>';
       return ['', '<rect x="' + (-5 * n - 4) + '" y="23" width="' + (10 * n + 8) + '" height="15" rx="7.5" fill="' + INK + '" stroke="#fff" stroke-width="2"/>' + s];
     }
-    if (chip === 3) return ['', sign(INK, '#fff', GOLD)];
+    if (chip === 3) return [sign(INK, '#fff', GOLD), ''];
     if (chip === 4) {
       for (i = 0; i < n; i++) {
         var a = -Math.PI / 2 + (i - (n - 1) / 2) * 0.44;
@@ -62,7 +66,7 @@ const DRAW = String.raw`
       }
       return ['', s];
     }
-    return ['<circle r="31" fill="#fff"/><circle r="29" fill="' + GOLD + '"/>', sign(GOLD, INK, INK)];
+    return ['<circle r="31" fill="#fff"/><circle r="29" fill="' + GOLD + '"/>' + sign(GOLD, PETROL, PETROL), ''];
   }
 `;
 const { deco, spike } = new Function(DRAW + 'return { deco: deco, spike: spike };')();
@@ -158,7 +162,7 @@ function transform(id) {
     ALL[id] = c;
   });
   CAT = ALL[ACTIVE];
-  var HUE = { san: '#734a08', ver: '#ac39ac', gas: '#C77400', att: '#0d7a52' };
+  var HUE = ${JSON.stringify(Object.fromEntries(CATS)).replace(/"/g, "'")};
 
   var CHIP = ${cur.chip}, FERN = ${cur.fern};
 ${DRAW}
@@ -167,7 +171,7 @@ ${DRAW}
   function seal(p) {
     var R = 20.5, C = 2 * Math.PI * R, o = 0, s = '', D = p.st ? deco(p.st, CHIP) : ['', ''];
     p.r_sb = D[0]; p.r_sf = D[1];
-    var m = p.st ? 39 : 26, dark = p.qr === 3 || p.qr > 4;
+    var m = p.st ? 43 : 26;
     Object.keys(CAT).forEach(function (k) {
       var L = C * CAT[k].max / 100, w = L - 2, f = w * Math.min(1, p['score_' + k] / CAT[k].max);
       function arc(c, l) {
@@ -179,8 +183,8 @@ ${DRAW}
     });
     return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + 2 * m + '" height="' + 2 * m +
       '" viewBox="' + -m + ' ' + -m + ' ' + 2 * m + ' ' + 2 * m + '">' + D[0] + '<circle r="25" fill="#fff"/><g transform="rotate(-90)">' + s +
-      '</g><circle r="15.5" fill="' + p.col + '"/><text y="5.8" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="' +
-      (p.score > 99 ? 14 : 16.5) + '" fill="' + (dark ? '#17262e' : '#fff') + '">' + p.score + '</text>' +
+      '</g><circle r="15.5" fill="' + shade(p.score) + '"/><text y="5.8" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="' +
+      (p.score > 99 ? 14 : 16.5) + '" fill="' + (p.score < 40 ? INK : '#fff') + '">' + p.score + '</text>' +
       D[1] + '</svg>');
   }
 
@@ -189,7 +193,7 @@ ${DRAW}
     return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + 2 * m + '" height="' + 2 * m +
       '" viewBox="' + -m + ' ' + -m + ' ' + 2 * m + ' ' + 2 * m + '">' + s + '</svg>');
   }
-  function shade(n) { return n >= 80 ? '#0B4453' : n >= 60 ? '#17697A' : n >= 40 ? '#4397A3' : n >= 20 ? '#8CBFC6' : '#BFD9DC'; }
+  function shade(n) { return ${SHADE.slice(0, -1).map(([n, c]) => `n >= ${n} ? '${c}' : `).join('')}'${SHADE.at(-1)[1]}'; }
   function far(p) {
     var back = p.st ? spike(0, 0, 37, 20) + ' fill="' + GOLD + '" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>' : '';
     if (FERN === 1) {
@@ -282,7 +286,7 @@ function ring(n) {
     const m = P[ids[n]].max[i], L = C * m / 100, w = L - 2, off = (-o).toFixed(1); o += L;
     return `<circle r="${R}" stroke="#dde3e6" stroke-dasharray="${w.toFixed(1)} 130" stroke-dashoffset="${off}"/>{% if tags.s${n}_${k} > 0 %}<circle r="${R}" stroke="${c}" stroke-dasharray="{{tags.s${n}_${k} | times: ${(w / m).toFixed(4)} | round: 1}} 130" stroke-dashoffset="${off}"/>{% endif %}`;
   }).join('');
-  return `<svg class="only q${n}" viewBox="-39 -39 78 78" width="58" height="58">{{tags.r_sb}}<circle r="25" fill="#fff"/><g transform="rotate(-90)" fill="none" stroke-width="6">${arcs}</g><circle r="15.5" fill="{{tags.col}}"/><text y="5.8" text-anchor="middle" font-weight="700" font-size="{% if tags.s${n} > 99 %}14{% else %}16.5{% endif %}" fill="{% if tags.qr == 3 or tags.qr > 4 %}#17262e{% else %}#fff{% endif %}">{{tags.s${n}}}</text>{{tags.r_sf}}</svg>`;
+  return `<svg class="only q${n}" viewBox="-43 -43 86 86" width="62" height="62">{{tags.r_sb}}<circle r="25" fill="#fff"/><g transform="rotate(-90)" fill="none" stroke-width="6">${arcs}</g><circle r="15.5" fill="{% if tags.s${n} >= 80 %}${SHADE[0][1]}{% elsif tags.s${n} >= 60 %}${SHADE[1][1]}{% elsif tags.s${n} >= 40 %}${SHADE[2][1]}{% elsif tags.s${n} >= 20 %}${SHADE[3][1]}{% else %}${SHADE[4][1]}{% endif %}"/><text y="5.8" text-anchor="middle" font-weight="700" font-size="{% if tags.s${n} > 99 %}14{% else %}16.5{% endif %}" fill="{% if tags.s${n} < 40 %}#17262e{% else %}#fff{% endif %}">{{tags.s${n}}}</text>{{tags.r_sf}}</svg>`;
 }
 
 function score(n, id) {
@@ -312,7 +316,7 @@ function popup(id) {
   const osm = '<span><a href="https://www.openstreetmap.org/{{type}}/{{id}}">OpenStreetMap</a></span>';
   const route = `<a class="go" href="${g}">🧭&nbsp;{{T_route}}</a>`;
 
-  const poi = `<div class="kind" style="color:{% if tags.c == "san" %}#734a08{% elsif tags.c == "ver" %}#ac39ac{% elsif tags.c == "gas" %}#a35f00{% else %}#0d7a52{% endif %};">{% if tags.c == "san" %}{{T_san}}{% elsif tags.c == "ver" %}{{T_ver}}{% elsif tags.c == "gas" %}{{T_gas}}{% else %}{{T_att}}{% endif %}</div>
+  const poi = `<div class="kind"><i style="background:{% if tags.c == "san" %}${CATS[0][1]}{% elsif tags.c == "ver" %}${CATS[1][1]}{% elsif tags.c == "gas" %}${CATS[2][1]}{% else %}${CATS[3][1]}{% endif %}"></i>{% if tags.c == "san" %}{{T_san}}{% elsif tags.c == "ver" %}{{T_ver}}{% elsif tags.c == "gas" %}{{T_gas}}{% else %}{{T_att}}{% endif %}</div>
     <div class="name">{{tags.n | default: tags.v}}</div>
     <div class="sub"><span>{{tags.v}}</span>${pick}</div>
     <div class="info">{% if tags.acc %}<span style="color:#8c2f17;">✕&nbsp;{% if tags.acc == "customers" %}{{T_customers}}{% else %}{{T_private}}{% endif %}</span>{% endif %}{% if tags.opening_hours %}<span>🕐&nbsp;{{tags.opening_hours}}</span>{% endif %}${osm}${route}</div>`;
@@ -346,7 +350,7 @@ div:has(>.card>.w:checked),div:not(:has(.w:checked))>div:first-child:has(>.card)
 .card a{color:#0a58a8;text-decoration:underline}
 ${LANGS.map(l => `.L-${l}:checked~.body .lang.l-${l}{display:block}.L-${l}:checked~.body .pick .l-${l}{background:#dfe5e8;color:#17262e}`).join('')}
 ${ids.map((_, n) => `.P${n}:checked~.body .q${n}{display:block}.P${n}:checked~.body .t${n}{background:#17262e;color:#fff}`).join('')}
-.head{display:flex;align-items:center;gap:8px}.head svg{flex:none;margin:-3px 0 -3px -4px}.head>div{flex:1;min-width:0}.name{font-weight:700;font-size:16px;line-height:1.2;padding-right:12px;overflow-wrap:anywhere}.kind{font-weight:600}
+.head{display:flex;align-items:center;gap:8px}.head svg{flex:none;margin:-5px 0 -5px -6px}.head>div{flex:1;min-width:0}.name{font-weight:700;font-size:16px;line-height:1.2;padding-right:12px;overflow-wrap:anywhere}.kind{font-weight:600}.kind i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
 .sub{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:3px;color:#43555f}.pick{flex:none;font-size:10.5px;font-weight:600}.pick label{display:inline-block;padding:2px 4px;border-radius:4px;cursor:pointer;color:#43555f}
 .tabs{display:flex;gap:2px;margin:6px 0 7px;border-radius:6px;overflow:hidden;text-align:center;font-size:10.5px;white-space:nowrap}.tabs label{flex:1 1 auto;padding:4px 2px;background:#eef1f3;cursor:pointer}.tabs label:hover,.pick label:hover{background:#d9e0e4}.tabs b{font-size:13px}
 .bar{display:flex;gap:2px;height:7px;border-radius:4px;overflow:hidden}.bar>div{background:#dde3e6}.bar>div>div{height:100%}
@@ -374,6 +378,9 @@ function layers() {
   const over = { 'icon-overlap': 'always', 'icon-ignore-placement': true };
   for (const l of structuredClone(doc.style.layers)) {
     if (/^camp-(disc|tent|star|dot|stars)$/.test(l.id)) continue;
+    if (l.id === 'poi-icon') l.paint['icon-color'] = ['match', ['get', 'c'], ...CATS.flat(), '#9AA5B1'];
+    if (l.id === 'camp-area') l.paint['fill-color'] = SHADE[1][1];
+    if (l.id === 'camp-outline') l.paint['line-color'] = SHADE[1][1];
     if (l.id === 'camp-hitarea') { l.maxzoom = 10.2; if (Array.isArray(l.paint['icon-opacity'])) l.paint['icon-opacity'] = out; }
     if (l.id === 'camp-hitarea' || l.id === 'camp-label') l.filter = ['all', l.filter, ['has', 'pt']];
     if (l.id === 'camp-label') {
@@ -392,7 +399,7 @@ function layers() {
       L.push({ id: 'camp-seal', type: 'symbol', minzoom: 9.8, filter: ['has', 'pt'],
         layout: { 'icon-image': ['get', 'img'], 'icon-size': ['interpolate', ['linear'], ['zoom'], 10, size(0.42, 0.78), 12, size(0.52, 0.96), 16, size(0.66, 1.15)], ...over, 'symbol-sort-key': ['get', 'score'] },
         paint: { 'icon-opacity': ['interpolate', ['linear'], ['zoom'], 9.8, 0, 10.2, 1] } });
-      l.layout['text-offset'] = ['case', ['has', 'st'], ['literal', [0, 3.2]], ['literal', [0, 2.4]]];
+      l.layout['text-offset'] = ['case', ['has', 'st'], ['literal', [0, 3.5]], ['literal', [0, 2.4]]];
     }
     L.push(l);
   }
@@ -402,21 +409,21 @@ function layers() {
 // Bedienfeld unten links, dort verdeckt es die Fenster am wenigsten. Es ist von
 // ihnen technisch getrennt und hat deshalb eine eigene Sprachwahl.
 const PANEL = {
-  de: ['Bewertungsmodus', 'So liest du die Bubbles', 'Zahl', 'Punkte von 100', 'Ring', 'Lange Bögen zählen viel, volle Bögen sind erfüllt.', 'Mitte', 'Gelber Stern', 'Platz mit Sternen, die Anzahl steht darunter', 'unbekannt', 'Ausschnitt neu berechnen', 'Alle Angaben stammen aus OpenStreetMap. Was fehlt, kann dort jeder ergänzen.'],
-  en: ['Scoring mode', 'How to read the bubbles', 'Number', 'points out of 100', 'Ring', 'Long arcs weigh more, full arcs are fully met.', 'Centre', 'Yellow star', 'starred site, the number is shown below', 'unknown', 'Score this area again', 'All facts come from OpenStreetMap. Anyone can add what is missing there.'],
-  fr: ['Mode de notation', 'Lire les bulles', 'Chiffre', 'points sur 100', 'Anneau', 'Un arc long compte plus, un arc plein est entièrement rempli.', 'Centre', 'Étoile jaune', 'camping étoilé, le nombre est indiqué dessous', 'inconnu', 'Recalculer cette zone', 'Les données viennent d’OpenStreetMap. Chacun peut y compléter ce qui manque.'],
-  es: ['Modo de puntuación', 'Cómo leer las burbujas', 'Número', 'puntos de 100', 'Anillo', 'Un arco largo cuenta más, un arco lleno está cumplido.', 'Centro', 'Estrella amarilla', 'camping con estrellas, el número está debajo', 'desconocido', 'Recalcular esta zona', 'Los datos vienen de OpenStreetMap. Cualquiera puede completar lo que falta.'],
-  it: ['Modalità di valutazione', 'Come leggere le bolle', 'Numero', 'punti su 100', 'Anello', 'Un arco lungo conta di più, un arco pieno è soddisfatto.', 'Centro', 'Stella gialla', 'campeggio con stelle, il numero è sotto', 'sconosciuto', 'Ricalcola quest’area', 'I dati vengono da OpenStreetMap. Chiunque può aggiungere ciò che manca.'],
+  de: ['Bewertungsmodus', 'So liest du die Bubbles', 'Zahl', 'Punkte von 100', 'Ring', 'Lange Bögen zählen viel, volle Bögen sind erfüllt.', 'Mitte', 'Gelber Stern', 'Platz mit Sternen, die Anzahl steht darunter', 'je dunkler, desto mehr Punkte', 'Ausschnitt neu berechnen', 'Alle Angaben stammen aus OpenStreetMap. Was fehlt, kann dort jeder ergänzen.'],
+  en: ['Scoring mode', 'How to read the bubbles', 'Number', 'points out of 100', 'Ring', 'Long arcs weigh more, full arcs are fully met.', 'Centre', 'Yellow star', 'starred site, the number is shown below', 'the darker, the more points', 'Score this area again', 'All facts come from OpenStreetMap. Anyone can add what is missing there.'],
+  fr: ['Mode de notation', 'Lire les bulles', 'Chiffre', 'points sur 100', 'Anneau', 'Un arc long compte plus, un arc plein est entièrement rempli.', 'Centre', 'Étoile jaune', 'camping étoilé, le nombre est indiqué dessous', 'plus c’est foncé, plus il y a de points', 'Recalculer cette zone', 'Les données viennent d’OpenStreetMap. Chacun peut y compléter ce qui manque.'],
+  es: ['Modo de puntuación', 'Cómo leer las burbujas', 'Número', 'puntos de 100', 'Anillo', 'Un arco largo cuenta más, un arco lleno está cumplido.', 'Centro', 'Estrella amarilla', 'camping con estrellas, el número está debajo', 'cuanto más oscuro, más puntos', 'Recalcular esta zona', 'Los datos vienen de OpenStreetMap. Cualquiera puede completar lo que falta.'],
+  it: ['Modalità di valutazione', 'Come leggere le bolle', 'Numero', 'punti su 100', 'Anello', 'Un arco lungo conta di più, un arco pieno è soddisfatto.', 'Centro', 'Stella gialla', 'campeggio con stelle, il numero è sotto', 'più è scuro, più punti', 'Ricalcola quest’area', 'I dati vengono da OpenStreetMap. Chiunque può aggiungere ciò che manca.'],
 };
 // Woerter, die schon in der oeffentlichen Karte uebersetzt sind.
 const word = (l, w) => doc.popupTemplate.split(l === 'en' ? '{%- else -%}' : `{%- when '${l}' -%}`)[1].match(new RegExp(`T_${w} = '([^']+)'`))[1];
 
 const FAR = {
-  de: ['Übersicht', ['Ring ohne Zahl, der gelbe Stern bleibt', 'je dunkler, desto mehr Punkte', 'Ringfarbe wie die Mitte, gelb gefüllt mit Sternen', 'Schilder zeigen die besten Plätze, je dunkler, desto mehr Punkte', 'je kräftiger, desto mehr gute Plätze']],
-  en: ['Overview', ['ring without number, the yellow star stays', 'the darker, the more points', 'ring colour as in the centre, filled yellow for starred sites', 'labels show the best places, the darker, the more points', 'the stronger, the more good places']],
-  fr: ['Vue large', ['anneau sans chiffre, l’étoile jaune reste', 'plus c’est foncé, plus il y a de points', 'couleur comme au centre, rempli de jaune si étoilé', 'les étiquettes montrent les meilleurs lieux, plus foncé = plus de points', 'plus c’est intense, plus il y a de bons lieux']],
-  es: ['Vista general', ['anillo sin número, la estrella amarilla se mantiene', 'cuanto más oscuro, más puntos', 'color como en el centro, relleno amarillo con estrellas', 'las etiquetas muestran los mejores lugares, más oscuro = más puntos', 'cuanto más intenso, más lugares buenos']],
-  it: ['Panoramica', ['anello senza numero, la stella gialla resta', 'più è scuro, più punti', 'colore come al centro, giallo dentro se con stelle', 'le etichette mostrano i luoghi migliori, più scuro = più punti', 'più è intenso, più luoghi buoni']],
+  de: ['Übersicht', ['Ring ohne Zahl, der gelbe Stern bleibt', 'je dunkler, desto mehr Punkte', 'Ringfarbe wie die Mitte, gelb gefüllt mit Sternen', 'Schilder zeigen die besten Plätze', 'je kräftiger, desto mehr gute Plätze']],
+  en: ['Overview', ['ring without number, the yellow star stays', 'the darker, the more points', 'ring colour as in the centre, filled yellow for starred sites', 'labels show the best places', 'the stronger, the more good places']],
+  fr: ['Vue large', ['anneau sans chiffre, l’étoile jaune reste', 'plus c’est foncé, plus il y a de points', 'couleur comme au centre, rempli de jaune si étoilé', 'les étiquettes montrent les meilleurs lieux', 'plus c’est intense, plus il y a de bons lieux']],
+  es: ['Vista general', ['anillo sin número, la estrella amarilla se mantiene', 'cuanto más oscuro, más puntos', 'color como en el centro, relleno amarillo con estrellas', 'las etiquetas muestran los mejores lugares', 'cuanto más intenso, más lugares buenos']],
+  it: ['Panoramica', ['anello senza numero, la stella gialla resta', 'più è scuro, più punti', 'colore come al centro, giallo dentro se con stelle', 'le etichette mostrano i luoghi migliori', 'più è intenso, più luoghi buoni']],
 };
 
 function control(id) {
@@ -424,21 +431,21 @@ function control(id) {
   const arcs = CATS.map(([, c], i) => { const L = C * P[id].max[i] / 100, a = (col, f) => `<circle r="20.5" stroke="${col}" stroke-dasharray="${((L - 2) * f).toFixed(1)} 130" stroke-dashoffset="${(-o).toFixed(1)}"/>`, s = a('#dde3e6', 1) + a(c, [1, 0.6, 0.8, 0.5][i]); o += L; return s; }).join('');
   const dot = (c, w) => `<span class="n"><i style="background:${c}"></i>${w}</span> `;
   const body = l => { const T = PANEL[l], n = k => P[k].n[LANGS.indexOf(l)]; return `<div class="lang l-${l}"><div class="s">${ids.map(k => k === id ? `<b>${n(k)}</b>` : `<a href="${link(k, '', l)}">${n(k)}&nbsp;↗</a>`).join('')}</div>
-<div class="h">${T[1]}</div><div class="l"><svg viewBox="-39 -39 78 78" width="74" height="74">${deco('4', cur.chip)[0]}<circle r="25" fill="#fff"/><g transform="rotate(-90)" fill="none" stroke-width="6">${arcs}</g><circle r="15.5" fill="#2E9E52"/><text y="5.8" text-anchor="middle" font-weight="700" font-size="16.5" fill="#fff">76</text>${deco('4', cur.chip)[1]}</svg><div>
-<b>${T[2]}</b> ${T[3]}<br><b>${T[4]}</b> ${CATS.map(([k, c]) => dot(c, word(l, k))).join('')}<br>${T[5]}<br><b>${T[6]}</b> ${[['#2563C9', 'deluxe'], ['#2E9E52', 'serviced'], ['#A03CB0', 'glamping'], ['#E8A33D', 'standard'], ['#D4562B', 'basic'], ['#7A8794', 'single']].map(([c, w]) => dot(c, word(l, w))).join('')}${dot('#9AA5B1', T[9])}<br><b>${T[7]}</b> ${T[8]}<br><b>${FAR[l][0]}</b> ${FAR[l][1][cur.fern - 1]}</div></div><div class="x">${T[11]}</div>
+<div class="h">${T[1]}</div><div class="l"><svg viewBox="-43 -43 86 86" width="80" height="80">${deco('4', cur.chip)[0]}<circle r="25" fill="#fff"/><g transform="rotate(-90)" fill="none" stroke-width="6">${arcs}</g><circle r="15.5" fill="${SHADE[1][1]}"/><text y="5.8" text-anchor="middle" font-weight="700" font-size="16.5" fill="#fff">76</text>${deco('4', cur.chip)[1]}</svg><div>
+<b>${T[2]}</b> ${T[3]}<br><b>${T[4]}</b> ${CATS.map(([k, c]) => dot(c, word(l, k))).join('')}<br>${T[5]}<br><b>${T[6]}</b> ${T[9]}<br><span class="n sc">0 ${SHADE.toReversed().map(([, c]) => `<i style="background:${c}"></i>`).join('')} 100</span><br><b>${T[7]}</b> ${T[8]}<br><b>${FAR[l][0]}</b> ${FAR[l][1][cur.fern - 1]}</div></div><div class="x">${T[11]}</div>
 <div class="pick">${LANGS.map(x => `<label for="b-${x}" class="l-${x}">${x.toUpperCase()}</label>`).join('')}</div></div>`; };
   const html = `<div class="maplibregl-ctrl maplibregl-ctrl-group p">${LANGS.map((l, i) => `<input class="r L-${l}" type="radio" name="b" id="b-${l}"${l === (cur.lang === 'auto' ? 'en' : cur.lang) ? ' checked' : ''}>`).join('')}<details><summary>${LANGS.map((l, i) => `<span class="lang l-${l}">${PANEL[l][0]}: <b>${P[id].n[i]}</b></span>`).join('')}</summary>${LANGS.map(body).join('')}</details>
 <a class="re" href="https://overpass-ultra.us/#run&amp;query=url:${base}${cur.self}">↻&nbsp;${LANGS.map(l => `<span class="lang l-${l}">${PANEL[l][10]}</span>`).join('')}&nbsp;↗</a><span class="f5">(F5)</span></div>`;
-  const css = `.p{padding:3px;border-radius:12px;font:13px/1.5 system-ui,sans-serif;color:#17262e;max-width:min(390px,calc(100vw - 20px));max-height:70vh;overflow:auto}.r{position:absolute;opacity:0;pointer-events:none}.lang{display:none}
+  const css = `.p{padding:3px;border-radius:12px;font:13px/1.5 system-ui,sans-serif;color:#17262e;max-width:min(390px,calc(100vw - 20px));max-height:calc(100vh - 60px);overflow:auto}.r{position:absolute;opacity:0;pointer-events:none}.lang{display:none}
 ${LANGS.map(l => `.L-${l}:checked~details .lang.l-${l}{display:block}.L-${l}:checked~details summary .lang.l-${l},.L-${l}:checked~.re .lang.l-${l}{display:inline}.L-${l}:checked~details .pick .l-${l}{background:#eef1f3;color:#17262e}`).join('')}
 summary{padding:7px 11px;cursor:pointer;font-size:14px;border-radius:9px}summary:hover{background:#eef1f3}.s{display:flex;flex-wrap:wrap;gap:3px;padding:4px 7px}.s a,.s b{padding:7px 10px;border-radius:8px;color:inherit;text-decoration:none;font-weight:600;background:#eef1f3}.s b{background:#17262e;color:#fff}.s a:hover{background:#d9e0e4}
-.h{font-weight:600;padding:8px 11px 2px}.l{display:flex;gap:12px;padding:2px 11px 6px;font-size:12.5px;line-height:1.65}.l svg{flex:none}.n{white-space:nowrap}.l i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 2px}.re{display:inline-block;padding:5px 11px 7px;color:#0a58a8;font-weight:600;font-size:13.5px}@media(hover:none){.f5{display:none}}.f5{color:#43555f;padding-right:10px}.x{padding:2px 11px 8px;font-size:12.5px}.pick{display:flex;gap:1px;padding:2px 5px 6px;font-size:11.5px;font-weight:600}.pick label{padding:4px 8px;border-radius:5px;cursor:pointer;color:#4c5f69}
+.h{font-weight:600;padding:8px 11px 2px}.l{display:flex;gap:12px;padding:2px 11px 6px;font-size:12.5px;line-height:1.65}.l svg{flex:none}.n{white-space:nowrap}.l i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 2px}.l .sc i{width:22px;margin:0;border-radius:0}.re{display:inline-block;padding:5px 11px 7px;color:#0a58a8;font-weight:600;font-size:13.5px}@media(hover:none){.f5{display:none}}.f5{color:#43555f;padding-right:10px}.x{padding:2px 11px 8px;font-size:12.5px}.pick{display:flex;gap:1px;padding:2px 5px 6px;font-size:11.5px;font-weight:600}.pick label{padding:4px 8px;border-radius:5px;cursor:pointer;color:#4c5f69}
 @media(max-width:640px){.p{margin-bottom:52px!important}}`;
   return { type: 'HTMLControl', position: 'bottom-left', options: { html, css } };
 }
 
 // Symbol fuer Kopfzeile und Tab.
-const ICON = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="-26 -26 52 52"><circle r="25" fill="#fff"/><g fill="none" stroke-width="6"><circle r="20.5" stroke="#734a08" stroke-dasharray="55 130"/><circle r="20.5" stroke="#ac39ac" stroke-dasharray="30 130" stroke-dashoffset="-58"/><circle r="20.5" stroke="#C77400" stroke-dasharray="20 130" stroke-dashoffset="-91"/><circle r="20.5" stroke="#0d7a52" stroke-dasharray="12 130" stroke-dashoffset="-114"/></g><circle r="15.5" fill="#2E9E52"/></svg>');
+const ICON = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="-26 -26 52 52"><circle r="25" fill="#fff"/><g fill="none" stroke-width="6"><circle r="20.5" stroke="${CATS[0][1]}" stroke-dasharray="55 130"/><circle r="20.5" stroke="${CATS[1][1]}" stroke-dasharray="30 130" stroke-dashoffset="-58"/><circle r="20.5" stroke="${CATS[2][1]}" stroke-dasharray="20 130" stroke-dashoffset="-91"/><circle r="20.5" stroke="${CATS[3][1]}" stroke-dasharray="12 130" stroke-dashoffset="-114"/></g><circle r="15.5" fill="${SHADE[1][1]}"/></svg>`);
 
 function write(id, name, set = {}) {
   cur = { ...STIL, lang: 'auto', ...set, self: name };
