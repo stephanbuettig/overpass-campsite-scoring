@@ -54,14 +54,14 @@ function remember() {
   h.set('mode', mode); h.set('lang', lang);
   history.replaceState(null, '', '#' + decodeURIComponent(h.toString()));
 }
-// On phones the row of modes is wider than the screen: bring the active one
+// On phones the row is wider than the screen: bring the active one
 // into view and fade the side where more is waiting
 function edges() {
-  const m = $('#modes'), rest = m.scrollWidth - m.clientWidth;
+  const m = $('#row'), rest = m.scrollWidth - m.clientWidth;
   m.classList.toggle('left', m.scrollLeft > 4); m.classList.toggle('right', m.scrollLeft < rest - 4);
 }
 function reveal() {
-  const m = $('#modes'), b = $('#modes [aria-pressed=true]');
+  const m = $('#row'), b = $('#modes [aria-pressed=true]');
   if (b) m.scrollTo({ left: b.offsetLeft - (m.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' });
   edges();
 }
@@ -184,7 +184,8 @@ function at(point) {
 }
 const OWN = `:host{margin:0!important}:host::before,.tap,.all,.keep,.also,.pick{display:none!important}
 div:has(>div>.card){animation:none!important;width:auto!important;max-height:none!important;overflow:visible!important}
-.card .go{flex:1 1 100%!important}.sub .wide{display:inline!important}.name{padding-right:36px!important}`;
+.card .go{flex:1 1 100%!important}.sub .wide{display:inline!important}.name{padding-right:36px!important}
+.head{padding-bottom:4px}.head svg{margin:0 0 0 -4px!important}`;
 function render(f, full) {
   const host = document.createElement('div'), p = f.properties;
   host.className = 'host';
@@ -265,8 +266,8 @@ map.on('mousedown', fold); map.on('touchstart', fold);
 let rest;
 map.on('movestart', e => { if (e.originalEvent) { clearTimeout(rest); document.body.classList.add('moving'); } });
 map.on('moveend', () => { clearTimeout(rest); rest = setTimeout(() => document.body.classList.remove('moving'), 350); });
-$('#modes').addEventListener('scroll', edges, { passive: true });
-new ResizeObserver(reveal).observe($('#modes'));
+$('#row').addEventListener('scroll', edges, { passive: true });
+new ResizeObserver(reveal).observe($('#row'));
 // Credits show for a few seconds, then stay behind the small i
 setTimeout(() => { const c = document.querySelector('.maplibregl-ctrl-attrib'); c?.classList.remove('maplibregl-compact-show'); c?.removeAttribute('open'); }, 6000);
 // Pull the card down to close it

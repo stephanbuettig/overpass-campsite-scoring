@@ -43,5 +43,7 @@ test('page: the close button is easy to hit and help and language share a chip',
   const page = read('src/karte/index.html');
   assert.match(page, /#shut\{[^}]*width:30px;height:30px\}#shut::after\{content:"";position:absolute;inset:-7px\}/);
   assert.ok(!/data-design|design=/.test(page + app));
-  assert.match(page, /<div id="tools" class="glass"><button id="help"[^>]*><\/button><label id="pick">/);
+  assert.match(page, /<div id="tools"><button id="help"[^>]*><\/button><label id="pick">/);
+  // the number of stars hangs at the lower edge of the picture, so it must not reach below the head
+  assert.match(app, /\.head svg\{margin:0 0 0 -4px!important\}/);
 });

@@ -17,13 +17,13 @@ html,body{margin:0;height:100%;overflow:hidden;font:14px/1.4 system-ui,-apple-sy
 #map{position:absolute;inset:0}
 button,select{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer;padding:0}.i{flex:none;display:block}
 .glass,#legend,#say,#load:disabled,.maplibregl-ctrl-group:not(:empty){background:var(--glass)!important;backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);box-shadow:var(--lift)!important}
-/* bar: one chip per mode, help and language share a chip. It slides away while the map moves */
-#bar{position:absolute;z-index:3;top:max(4px,env(safe-area-inset-top));left:0;max-width:100%;display:flex;align-items:center;gap:7px;padding-right:var(--edge);pointer-events:none;transition:opacity .25s,transform .35s var(--ease)}#bar>*{pointer-events:auto}
-#modes{position:relative;display:flex;gap:7px;min-width:0;padding:6px 1px 16px var(--edge);margin-bottom:-10px;overflow:auto hidden;scrollbar-width:none;overscroll-behavior-x:contain}#modes::-webkit-scrollbar{display:none}
-#modes.right{-webkit-mask:linear-gradient(90deg,#000 calc(100% - 26px),#0000);mask:linear-gradient(90deg,#000 calc(100% - 26px),#0000)}#modes.left{-webkit-mask:linear-gradient(270deg,#000 calc(100% - 26px),#0000);mask:linear-gradient(270deg,#000 calc(100% - 26px),#0000)}#modes.left.right{-webkit-mask:linear-gradient(90deg,#0000,#000 26px calc(100% - 26px),#0000);mask:linear-gradient(90deg,#0000,#000 26px calc(100% - 26px),#0000)}
+/* bar: one chip per mode, help and language share a chip, all in one row to swipe. It slides away while the map moves */
+#bar{position:absolute;z-index:3;top:max(4px,env(safe-area-inset-top));left:0;max-width:100%;pointer-events:none;transition:opacity .25s,transform .35s var(--ease)}#bar>*{pointer-events:auto}
+#modes{display:contents}#row{position:relative;display:flex;gap:7px;padding:6px var(--edge) 16px;margin-bottom:-10px;overflow:auto hidden;scrollbar-width:none;overscroll-behavior-x:contain}#row::-webkit-scrollbar{display:none}
+#row.right{-webkit-mask:linear-gradient(90deg,#000 calc(100% - 26px),#0000);mask:linear-gradient(90deg,#000 calc(100% - 26px),#0000)}#row.left{-webkit-mask:linear-gradient(270deg,#000 calc(100% - 26px),#0000);mask:linear-gradient(270deg,#000 calc(100% - 26px),#0000)}#row.left.right{-webkit-mask:linear-gradient(90deg,#0000,#000 26px calc(100% - 26px),#0000);mask:linear-gradient(90deg,#0000,#000 26px calc(100% - 26px),#0000)}
 #modes button{flex:none;display:flex;align-items:center;gap:7px;height:40px;padding:0 14px 0 11px;border-radius:99px;font-weight:600;font-size:13.5px;white-space:nowrap;background:#fffffff0;box-shadow:var(--lift);transition:background .2s,color .2s,transform .15s}#modes button .i{width:18px}#modes button:active{transform:scale(.96)}
 #modes button[aria-pressed=true]{background:linear-gradient(180deg,#34798a,var(--petrol));color:#fff}
-#tools{flex:none;display:flex;align-items:center;height:40px;padding:0 3px;border-radius:99px}#tools>*{height:36px;min-width:36px;display:grid;place-items:center;border-radius:99px;color:var(--soft)}#help[aria-expanded=true]{background:#2a66751f;color:var(--petrol)}
+#tools{flex:none;display:flex;align-items:center;height:40px;padding:0 3px;border-radius:99px;background:#fffffff0;box-shadow:var(--lift)}#tools>*{height:36px;min-width:36px;display:grid;place-items:center;border-radius:99px;color:var(--soft)}#help[aria-expanded=true]{background:#2a66751f;color:var(--petrol)}
 #pick{position:relative;font-weight:700;font-size:12.5px}#lang{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer;font-size:16px}
 #pick:focus-within:has(:focus-visible){outline:2px solid #1d6fd1}
 #legend{position:absolute;top:56px;left:var(--edge);width:min(380px,calc(100vw - 20px));max-height:calc(100dvh - 150px);overflow:auto;border-radius:18px;padding:12px 14px;font-size:13px;animation:pop .22s var(--ease)}
@@ -66,8 +66,8 @@ body.open #mid{display:none}
 <body>
 <div id="map"></div>
 <div id="bar">
-  <div id="modes" role="group"></div>
-  <div id="tools" class="glass"><button id="help" type="button" aria-expanded="false" aria-controls="legend"></button><label id="pick"><span id="code"></span><select id="lang" aria-label="Language"></select></label></div>
+  <div id="row"><div id="modes" role="group"></div>
+  <div id="tools"><button id="help" type="button" aria-expanded="false" aria-controls="legend"></button><label id="pick"><span id="code"></span><select id="lang" aria-label="Language"></select></label></div></div>
   <div id="legend" hidden></div>
 </div>
 <div id="mid"><div id="say" role="status" hidden></div><button id="load" type="button" hidden></button></div>
