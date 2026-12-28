@@ -73,7 +73,7 @@ Three places to touch, in this order.
 Then add the colour to `poi-icon`'s `icon-color` match, and a branch in the info card.
 
 > [!TIP]
-> Check every new tag value against [taginfo](https://taginfo.openstreetmap.org/) first. Several plausible looking values proposed during development turned out not to exist at all. The header of the file lists them.
+> Check every new tag value against [taginfo](https://taginfo.openstreetmap.org/) first. Several plausible looking values proposed during development turned out not to exist at all. [scoring.md](scoring.md#values-that-do-not-exist) lists them.
 
 ## Change the colours
 
