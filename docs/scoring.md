@@ -80,7 +80,7 @@ Every value below was checked against [taginfo](https://taginfo.openstreetmap.or
 
 ### Values that do not exist
 
-Several plausible looking tags were proposed during development and turned out to be invented. They are listed in the file header so nobody adds them back.
+Several plausible looking tags were proposed during development and turned out to be invented. They are listed here so nobody adds them back.
 
 | Proposed | Reality |
 |---|---|

@@ -2,7 +2,14 @@
 
 All notable changes to this project.
 
-## v3.1.0 — unreleased
+## v3.1.1 — unreleased
+
+### Fixed
+- The two buttons at the top of the README were no longer links. With v3.1.0 the URL grew to 34 000 characters, and GitHub drops a link beyond about 32 000. The file header now holds only the essentials, the rest was in `docs/` already. `npm run verify` checks the length.
+
+The map itself is unchanged.
+
+## v3.1.0 — 2026-12-28
 
 Scores change with this version. Over Rügen, Müritz, Lake Garda and Denmark, 2419 places: 781 unchanged, 457 up, 1181 down, 171 by more than 20 points.
 

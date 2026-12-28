@@ -47,91 +47,10 @@
 #  access=private and no, access=members, group_only, motorhome=no,
 #  permanent_camping=only, shelter_type=lean_to.
 #
-#  ZOOM STAGING
-#    up to 12.3   dot sized by score. Where a star rating exists,
-#                 a star badge behind it with the count as a digit.
-#                 The digit scales with the dot.
-#    12.3 to 12.7 cross fade
-#    from 12.7    tent, name, camp outline and the matched POI
-#  Dot and tent never appear at the same time.
-#
-#  COLOURS by quality class, from camp_site and stars
-#    #2563C9 blue      deluxe, 4 to 5 stars
-#    #2E9E52 green     serviced, 3 to 3.5 stars
-#    #A03CB0 purple    glamping
-#    #E8A33D orange    standard, 2 to 2.5 stars
-#    #D4562B red       basic, 1 to 1.5 stars
-#    #7A8794 grey      pitch, camp_pitch
-#    #9AA5B1 pale grey no information
-#  Better classes are drawn on top. Category colours are taken
-#  from the OSM Carto source, verified in amenity-points.mss.
-#
-#  DRAWING ORDER IN THE DETAIL VIEW
-#  Camp area, outline, white disc, tent, then the POI, labels on
-#  top. The POI therefore sit above area and tent.
-#
-#  TAG VALUES VERIFIED AGAINST TAGINFO
-#  These do NOT exist and appear nowhere in this document:
-#    leisure=minigolf         correct is leisure=miniature_golf
-#    leisure=arcade           correct is leisure=amusement_arcade
-#    amenity=convenience_store  correct is shop=convenience
-#    amenity=swimming_pool, shop=hypermarket, shop=delicatessen
-#    amenity=dishwashing      the key has 5 uses worldwide
-#  Deliberately excluded:
-#    leisure=swimming_pool    3.0 M uses, 59.5 % access=private.
-#                             Those are garden pools, not an offer.
-#    leisure=adult_gaming_centre  gambling halls, not an attraction
-#    leisure=pitch            2.8 M uses, every ball court, too vague
-#    shop=clothes, mall, department_store, wholesale
-#                             not food supply
-#
-#  MEASURED on 28 December 2026, eight regions, 1310 places
-#    Region              places  p25  median  p75  max
-#    Lake Garda            163   51     69    82   97
-#    Baltic Sea Ruegen      65   41     60    69   95
-#    Mueritz                85   40     53    66   81
-#    Bernese Oberland       76   24     44    65   88
-#    Provence coast        234   15     31    49   94
-#    Danish west coast     133   13     30    40   91
-#    Eifel                 179   12     30    51   88
-#    Zealand               375    3     15    30   91
-#
-#  PERFORMANCE, median of five runs against openstreetmap.fr
-#    Region             v3.0.2   v3.1
-#    Ruegen             0.75 s  0.81 s
-#    Mueritz            0.85 s  0.84 s
-#    Lake Garda         1.18 s  1.09 s
-#    Denmark            2.64 s  2.73 s
-#  The view limits the places only, their surroundings come through
-#  around. Older timings and rejected ideas are in docs/query.md.
-#
-#  CATEGORY WHEN AN OBJECT CARRIES SEVERAL TAGS
-#  An object with shop=bakery AND amenity=cafe belongs to two
-#  categories but is drawn once. The first match in KINDS wins:
-#  sanitary, supply, eating out, attraction. A sanitary object that
-#  also carries shower=yes and the like serves those needs too.
-#
-#  QUERY LENGTH  823 characters raw, 1081 URL encoded. The
-#  practical GET limit is around 8000, so HTTP 414 is far away.
-#
-#  LANGUAGE OF THE INFO CARD
-#  The card speaks German, English, French, Spanish and Italian. The
-#  transform reads navigator.language and writes the result onto every
-#  feature, the template carries all five label sets and picks one.
-#  Verified inside Ultra's worker: navigator.language is available there
-#  and matches the browser.
-#    var UI = 'auto';   follows the browser, unknown falls back to English
-#    var UI = 'de';     forces one language
-#  Only the card is translated. Place names come from OpenStreetMap and
-#  stay in the local language, which is what a traveller wants on a map.
-#  Cost of the five language table: 9510 characters in this file.
-#
-#  MOUSE OVER AND CLICK
-#  Ultra routes hover and click through the same handler with the
-#  same template. With popupOnHover the card follows the cursor and
-#  survives moving into it, but a click cannot pin it. Set
-#  popupOnHover to false for the pinned card without hover. There
-#  is no way to have both.
+#  KEEP THIS HEADER SHORT. The whole file travels inside the links of
+#  the README, and GitHub drops a link beyond about 32000 characters.
+#  Zoom stages, colours, tag values, measurements, language and hover
+#  are in docs/. Card language: var UI in the transform.
 #
 #  Map data from OpenStreetMap, licensed ODbL.
 #  Full documentation at

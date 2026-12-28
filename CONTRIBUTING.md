@@ -25,7 +25,9 @@ A change to the rules needs a test in `test/map.test.mjs` and an entry in `test/
 
 **Check the query length.** Encoded, it must stay well under 8000 characters. Overpass answers longer requests with `HTTP 414`, which reaches the browser as `TypeError: Failed to fetch`. Keep prose in the YAML header, never in the OverpassQL body.
 
-**Check new tag values against [taginfo](https://taginfo.openstreetmap.org/).** Several plausible looking values proposed during development turned out not to exist. The file header lists them so they do not come back.
+**Check new tag values against [taginfo](https://taginfo.openstreetmap.org/).** Several plausible looking values proposed during development turned out not to exist. [docs/scoring.md](docs/scoring.md#values-that-do-not-exist) lists them so they do not come back.
+
+**Keep the link short.** The whole file travels inside the two links of the README, and GitHub drops a link beyond about 32 000 characters. `npm run verify` checks it. Documentation belongs in `docs/`, not in the file header.
 
 **Rebuild the link** if you changed the file:
 

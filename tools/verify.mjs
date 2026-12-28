@@ -98,6 +98,9 @@ const readme = fs.readFileSync(path.join(import.meta.dirname, '..', 'README.md')
 const links = [...readme.matchAll(/https:\/\/overpass-ultra\.us\/#run[^)\s]*&q=([^)\s]+)/g)];
 const stale = links.filter(l => lz.decompressFromEncodedURIComponent(l[1]) !== raw).length;
 console.log('8. links     %d in README.md, %d out of date', links.length, stale);
+const longest = Math.max(...links.map(l => l[0].length));
+console.log('             longest %d characters (GitHub drops links beyond about 32000)', longest);
+must(longest < 31500, 'link too long for GitHub, shorten the file header');
 must(links.length === 2 && !stale, 'run node tools/make-link.mjs --write');
 
 console.log(failures ? failures + ' check(s) failed' : 'all checks passed');
