@@ -34,6 +34,16 @@ test('page: every icon of the map is in the sprites', () => {
     for (const r of ['', '@2x']) assert.ok(JSON.parse(read(`karte/sprites/${set}${r}.json`))[icon], `${set}:${icon}${r}`);
 });
 test('page: text from OpenStreetMap is cleaned before it is shown', () => {
-  assert.equal((app.match(/innerHTML = /g) || []).length, 2);
-  assert.equal((app.match(/innerHTML = (`<div><div>\$\{)?DOMPurify\.sanitize\(/g) || []).length, 2);
+  const set = [...app.matchAll(/innerHTML = (.{0,45})/g)].map(m => m[1]);
+  assert.equal(set.filter(s => /^(`<div><div>\$\{)?DOMPurify\.sanitize\(/.test(s)).length, 2);
+  // everything else is an icon or a text of the page itself
+  for (const s of set) assert.match(s, /^(`<div><div>\$\{)?DOMPurify\.sanitize\(|^icon\(|^\(far \? '' : icon\(/);
+});
+test('page: the close button is easy to hit and help and language share a chip', () => {
+  const page = read('src/karte/index.html');
+  assert.match(page, /#shut\{[^}]*width:30px;height:30px\}#shut::after\{content:"";position:absolute;inset:-7px\}/);
+  assert.ok(!/data-design|design=/.test(page + app));
+  assert.match(page, /<div id="tools"><button id="help"[^>]*><\/button><label id="pick">/);
+  // the number of stars hangs at the lower edge of the picture, so it must not reach below the head
+  assert.match(app, /\.head svg\{margin:0 0 0 -4px!important\}/);
 });

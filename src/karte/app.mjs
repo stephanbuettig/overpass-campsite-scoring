@@ -8,6 +8,7 @@ import osm2geojson from 'osm2geojson-ultra';
 import { Liquid } from 'liquidjs';
 import DOMPurify from 'dompurify';
 import { TEXT, MODES, LANGS } from './text.mjs';
+import { icon, MODE_ICONS } from './icons.mjs';
 
 // Both allow use by any website. The server of the .ultra files does not.
 const SERVERS = [['https://overpass.private.coffee/api/interpreter', 30], ['https://overpass-api.de/api/interpreter', 60]];
@@ -39,16 +40,30 @@ function texts() {
   document.querySelectorAll('[data-t]').forEach(e => { e.textContent = T()[e.dataset.t]; });
   $('#modes').setAttribute('aria-label', T().mode);
   document.querySelectorAll('#modes button').forEach((b, i) => {
-    b.textContent = T().modes[i];
+    b.lastChild.textContent = b.title = T().modes[i];
+    b.setAttribute('aria-label', T().modes[i]);
     b.setAttribute('aria-pressed', MODES[i] === mode);
   });
-  $('#lang').value = lang;
+  $('#lang').value = lang; $('#code').textContent = lang.toUpperCase();
+  $('#help').title = T().help; $('#help').setAttribute('aria-label', T().help);
+  reveal();
   $('#shut').setAttribute('aria-label', T().close);
 }
 function remember() {
   const h = new URLSearchParams(location.hash.slice(1));
   h.set('mode', mode); h.set('lang', lang);
   history.replaceState(null, '', '#' + decodeURIComponent(h.toString()));
+}
+// On phones the row is wider than the screen: bring the active one
+// into view and fade the side where more is waiting
+function edges() {
+  const m = $('#row'), rest = m.scrollWidth - m.clientWidth;
+  m.classList.toggle('left', m.scrollLeft > 4); m.classList.toggle('right', m.scrollLeft < rest - 4);
+}
+function reveal() {
+  const m = $('#row'), b = $('#modes [aria-pressed=true]');
+  if (b) m.scrollTo({ left: b.offsetLeft - (m.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' });
+  edges();
 }
 const say = (key, kind = '') => { const e = $('#say'); e.textContent = key ? T()[key] : ''; e.className = kind; e.hidden = !key; };
 
@@ -98,7 +113,7 @@ function button() {
   const far = map.getZoom() < MIN_ZOOM, b = $('#load');
   b.hidden = !!busy || inside();
   b.disabled = far;
-  b.textContent = far ? T().closer : T().load;
+  b.innerHTML = (far ? '' : icon('again')) + `<span>${far ? T().closer : T().load}</span>`;
 }
 const pause = (s, signal) => new Promise((ok, no) => {
   const t = setTimeout(ok, s * 1000);
@@ -169,7 +184,8 @@ function at(point) {
 }
 const OWN = `:host{margin:0!important}:host::before,.tap,.all,.keep,.also,.pick{display:none!important}
 div:has(>div>.card){animation:none!important;width:auto!important;max-height:none!important;overflow:visible!important}
-.card .go{flex:1 1 100%!important}.sub .wide{display:inline!important}`;
+.card .go{flex:1 1 100%!important}.sub .wide{display:inline!important}.name{padding-right:36px!important}
+.head{padding-bottom:4px}.head svg{margin:0 0 0 -4px!important}`;
 function render(f, full) {
   const host = document.createElement('div'), p = f.properties;
   host.className = 'host';
@@ -183,10 +199,12 @@ function render(f, full) {
   root.addEventListener('change', e => { const m = e.target.className.match(/\bP(\d)/); if (m) setMode(MODES[m[1]]); });
   return host;
 }
-function clear() { popup?.remove(); popup = null; $('#sheet').hidden = true; $('#inner').replaceChildren(); document.body.classList.remove('open'); }
+function clear() { popup?.remove(); popup = null; $('#sheet').hidden = true; $('#sheet').style.transform = ''; $('#inner').replaceChildren(); document.body.classList.remove('open'); }
 function close() { card = null; clear(); }
 function open(f, full, where) {
+  const still = !$('#sheet').hidden;            // same card, other mode: no second entrance
   clear();
+  $('#sheet').classList.toggle('still', still);
   card = { key: key(f.properties), full, at: where };
   const host = render(f, full);
   if (phone.matches) {
@@ -227,20 +245,45 @@ map.on('click', e => {
   open(f, true, spot(f, e)); uncover();
 });
 addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
-$('#shut').onclick = close;
+$('#shut').innerHTML = icon('x'); $('#shut').onclick = close;
+$('#help').innerHTML = icon('help');
 phone.addEventListener('change', close);
 
 // ---- controls ----
-$('#modes').append(...MODES.map(m => { const b = document.createElement('button'); b.type = 'button'; b.onclick = () => setMode(m); return b; }));
+$('#modes').append(...MODES.map(m => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = icon(MODE_ICONS[MODES.indexOf(m)]) + '<span></span>'; b.onclick = () => { fold(); setMode(m); }; return b; }));
 $('#lang').append(...LANGS.map(l => new Option(l.toUpperCase(), l)));
-$('#lang').onchange = async e => { lang = e.target.value; texts(); remember(); button(); legend(); try { await draw(); } catch (x) { console.error(x); say('failed', 'bad'); } };
+$('#lang').onchange = async e => { lang = e.target.value; e.target.blur(); texts(); remember(); button(); legend(); try { await draw(); } catch (x) { console.error(x); say('failed', 'bad'); } };
 $('#load').onclick = load;
 async function legend() {
   if ($('#legend').hidden) return;
   const html = new DOMParser().parseFromString((await read(mode, lang)).doc.controls[0].options.html, 'text/html').querySelector(`details>.lang.l-${lang}`);
   $('#legend').innerHTML = DOMPurify.sanitize([...html.querySelectorAll('.h,.l,.l~.x')].map(e => e.outerHTML).join(''));
 }
-$('#help').onclick = () => { const b = $('#help'), on = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', on); $('#legend').hidden = !on; legend(); };
+const fold = () => { $('#legend').hidden = true; $('#help').setAttribute('aria-expanded', false); };
+$('#help').onclick = () => { const on = $('#legend').hidden; $('#legend').hidden = !on; $('#help').setAttribute('aria-expanded', on); legend(); };
+map.on('mousedown', fold); map.on('touchstart', fold);
+// While a finger or the mouse moves the map, everything above it steps back
+let rest;
+map.on('movestart', e => { if (e.originalEvent) { clearTimeout(rest); document.body.classList.add('moving'); } });
+map.on('moveend', () => { clearTimeout(rest); rest = setTimeout(() => document.body.classList.remove('moving'), 350); });
+$('#row').addEventListener('scroll', edges, { passive: true });
+new ResizeObserver(reveal).observe($('#row'));
+// Credits show for a few seconds, then stay behind the small i
+setTimeout(() => { const c = document.querySelector('.maplibregl-ctrl-attrib'); c?.classList.remove('maplibregl-compact-show'); c?.removeAttribute('open'); }, 6000);
+// Pull the card down to close it
+let from = null;
+$('#sheet').addEventListener('touchstart', e => { from = $('#inner').scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
+$('#sheet').addEventListener('touchmove', e => {
+  if (from === null) return;
+  const d = Math.max(0, e.touches[0].clientY - from);
+  $('#sheet').style.transition = 'none'; $('#sheet').style.transform = d > 6 ? `translateY(${d}px)` : '';
+}, { passive: true });
+$('#sheet').addEventListener('touchend', e => {
+  if (from === null) return;
+  $('#sheet').style.transition = '';
+  if (e.changedTouches[0].clientY - from > 70) close(); else $('#sheet').style.transform = '';
+  from = null;
+});
 map.on('moveend', button);
 addEventListener('hashchange', () => { const h = new URLSearchParams(location.hash.slice(1)), m = h.get('mode'); if (MODES.includes(m) && m !== mode) setMode(m); });
 here.on('geolocate', () => map.once('moveend', () => { if (!inside()) load(); }));
