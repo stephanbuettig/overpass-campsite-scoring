@@ -2,6 +2,11 @@
 
 All notable changes to this project.
 
+## Unreleased
+
+### Added
+- A start page, `index.html`. It opens the map at the visitor's location or in a region, in the chosen mode and language. It loads nothing from other servers and asks for the location only after a click. For GitHub Pages, not published yet.
+
 ## v3.2.1 — 2026-12-28
 
 ### Fixed

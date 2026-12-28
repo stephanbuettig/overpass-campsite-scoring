@@ -92,6 +92,7 @@ Keep the four maxima adding to 100. The card prints them as fixed text, `npm run
 ```
 campsite-scoring.ultra   the public map, built, one file with everything
 maps/                    the same for each scoring mode and language, built
+index.html               start page: location, mode and language, then the map
 src/base.ultra           rules, query, texts
 src/build.mjs            look, card, scoring modes; writes the files above
 assets/                  tab icon and app icon
