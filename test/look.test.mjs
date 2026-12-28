@@ -153,9 +153,25 @@ test('card, panel and buttons leave room for each other', () => {
   for (const [name, text] of Object.entries(files)) {
     // MapLibre puts the card beside a point: up to 1.5 times its width is needed
     assert.ok(text.includes('width:min(366px,calc(66vw - 20px))'), name);
-    // ... and below a point as deep as its own height, above the panel
-    assert.ok(text.includes('max-height:max(170px,calc(50dvh - 78px))!important'), name);
-    assert.ok(!text.includes('position: top-right') && text.split('position: bottom-right').length === 3, name);
+    // ... and below a point as deep as its own height
+    assert.ok(text.includes('max-height:max(170px,calc(50dvh - 29px))!important'), name);
+    assert.ok(!text.includes('position: top-right') && text.split('position: bottom-right').length === 4, name);
+  }
+});
+test('the credits start folded, OpenStreetMap stays readable, nothing is lost', () => {
+  for (const [name, text] of Object.entries(files)) {
+    assert.ok(text.includes('attributionControl: false'), `${name}: the built-in line starts open`);
+    const c = text.match(/<div class="maplibregl-ctrl c">.*?<\/details>/s)?.[0] || '';
+    assert.match(c, /<details><summary[^>]*>© OpenStreetMap /, name);
+    for (const w of ['openstreetmap.org/copyright', 'openfreemap.org', 'openmaptiles.org', 'maplibre.org', `#query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/${name}"`]) assert.ok(c.includes(w), `${name}: ${w}`);
+  }
+});
+test('the star badge ends above the modes and the card shows no scroll bar', () => {
+  for (const [name, text] of Object.entries(files)) {
+    // the badge reaches the lower edge of its drawing, a negative margin would push it into the row below
+    const m = [...text.matchAll(/\.head svg\{[^}]*margin:([^}]*)\}/g)].map(x => x[1].split(' '));
+    assert.ok(m.length === 2 && m.every(x => x.length === 4 && x[2] === '0'), name);
+    assert.ok(text.includes('scrollbar-width:none') && !text.includes('scrollbar-width:thin'), name);
   }
 });
 test('every map loads, a fixed language wins over the browser, the mode rules the bubble', async () => {

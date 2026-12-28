@@ -163,7 +163,11 @@ Ultra builds the same card for both events, so CSS makes the difference. An invi
 MapLibre keeps its buttons and the panel above every card, and Ultra gives a map no way to change that. So the sizes leave room instead.
 
 - **Width.** At the edge MapLibre puts the card beside the point, which takes up to 1.5 times its width. At two thirds of the screen it always fits.
-- **Height.** The card hangs below the point when there is no room above, so it reaches down to twice its height. On phones half the screen minus 78 px keeps it above the panel. The card is dense enough to fit there in most cases, only longer ones scroll.
+- **Height.** The card hangs below the point when there is no room above, so it reaches down to twice its height. On phones it gets half the screen minus 29 px. In five test regions with 639 places and five languages every card fits at 390 and 412 px width. At 360 x 640 one of 3195 is 2 px too tall and scrolls. A long card below the middle of the screen may reach under the panel.
 - **Buttons.** All of them sit at the bottom. The compass is gone, `bearingSnap: 180` turns the map back to north.
+
+- **Credits.** The built-in line starts open and folds only when the map moves. The option `attributionControl: false` turns it off, a small control of our own starts folded. *© OpenStreetMap* stays readable, as the [attribution guidelines](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines) ask, the *i* opens the rest.
+
+The panel cannot switch the mode in the visible area. It is plain HTML and does not know the area, and Ultra restores the last area only in the script view. The card can, because the query sends the loaded area along.
 
 Known rest: on a phone held sideways the card may still touch the panel, and next to the right edge the location button may cover a few pixels.

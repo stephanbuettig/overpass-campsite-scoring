@@ -8,6 +8,15 @@ All notable changes to this project.
 - **Test page** in `karte/`: the same map on a page of its own. The mode buttons at the top switch in place, in the visible area. On phones the card slides in from the bottom.
 - Test page: lighter look with one chip per mode. The bar slides away while the map moves, the card closes with a cross or by pulling it down.
 
+## v3.2.6 — 2026-12-28
+
+### Changed
+- The card shows everything at once on common phones, without a scroll bar. Website and e-mail are symbols there. On screens below 690 px height the operator and the list of missing facts are left out.
+- The credits start folded, only *© OpenStreetMap* stays visible. The panel moves down into the free space.
+
+### Fixed
+- The star badge no longer covers the row of modes.
+
 ## v3.2.5 — 2026-12-28
 
 ### Changed
