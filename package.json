@@ -6,17 +6,20 @@
   "private": true,
   "license": "MIT",
   "scripts": {
-    "build": "node src/build.mjs",
-    "test": "node --test test/map.test.mjs test/look.test.mjs test/start.test.mjs && node test/mutations.mjs",
+    "build": "node src/build.mjs && node src/karte/build.mjs",
+    "test": "node --test test/map.test.mjs test/look.test.mjs test/start.test.mjs test/karte.test.mjs && node test/mutations.mjs",
     "verify": "node tools/verify.mjs",
     "measure": "node tools/measure.mjs",
     "link": "node tools/make-link.mjs"
   },
   "devDependencies": {
     "@maplibre/maplibre-gl-style-spec": "^26.4.1",
+    "dompurify": "^3.5.2",
+    "esbuild": "^0.28.2",
     "js-yaml": "^5.4.1",
     "liquidjs": "^10.31.2",
     "lz-string": "^1.5.0",
+    "maplibre-gl": "^6.23.1",
     "osm2geojson-ultra": "^4.0.1"
   }
 }
