@@ -23,6 +23,10 @@ const P = {
 const ids = Object.keys(P);
 const CATS = [['san', '#734a08'], ['ver', '#ac39ac'], ['gas', '#C77400'], ['att', '#0d7a52']];
 
+// Anzahl der Sterne: Schild in der Luecke zwischen den unteren Zacken. Dort
+// verdeckt es weder den Ring noch die Punktzahl.
+const PILL = `<rect x="-14.5" y="22.5" width="29" height="15.5" rx="7.75" fill="#FFC21A" stroke="#fff" stroke-width="2"/><polygon points="${Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 2.2 : 5.2; return (6 + r * Math.cos(a)).toFixed(1) + ',' + (30.4 + r * Math.sin(a)).toFixed(1); }).join(' ')}" fill="#17262e"/>`;
+
 // Ein Platz bekommt eine Bewertung, auch wenn er mehrfach eingetragen ist.
 //   1. Flaeche in Flaeche: Teil des umgebenden Platzes, gleich wie sie heisst.
 //   2. Punkt in Flaeche: derselbe Platz ohne Namen, mit verwandtem Namen oder
@@ -136,13 +140,13 @@ function transform(id) {
         var a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 22 : 37;
         pts.push((r * Math.cos(a)).toFixed(1) + ',' + (r * Math.sin(a)).toFixed(1));
       }
-      star = '<polygon points="' + pts.join(' ') + '" fill="' + p.col + '" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>';
+      star = '<polygon points="' + pts.join(' ') + '" fill="#FFC21A" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>';
     }
     return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + 2 * m + '" height="' + 2 * m +
       '" viewBox="' + -m + ' ' + -m + ' ' + 2 * m + ' ' + 2 * m + '">' + star + '<circle r="25" fill="#fff"/><g transform="rotate(-90)">' + s +
       '</g><circle r="15.5" fill="' + p.col + '"/><text y="5.8" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="' +
       (p.score > 99 ? 14 : 16.5) + '" fill="' + (dark ? '#17262e' : '#fff') + '">' + p.score + '</text>' +
-      (p.st ? '<circle cx="21" cy="21" r="10" fill="#fff" stroke="' + p.col + '" stroke-width="2.5"/><text x="21" y="25.3" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="12" fill="#17262e">' + p.st + '</text>' : '') + '</svg>');
+      (p.st ? '${PILL}<text x="' + (p.st.length > 1 ? -4 : -5) + '" y="34.6" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="12.5" fill="#17262e">' + p.st + '</text>' : '') + '</svg>');
   }
 
   // Language of the info card.`);
@@ -204,14 +208,15 @@ const MORE = {
   open: ['Noch nicht eingetragen', 'Not recorded yet', 'Pas encore renseigné', 'Aún sin datos', 'Non ancora indicato'],
 };
 
+const STAR = Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 22 : 37; return (r * Math.cos(a)).toFixed(1) + ',' + (r * Math.sin(a)).toFixed(1); }).join(' ');
+
 function ring(n) {
   const R = 20.5, C = 2 * Math.PI * R; let o = 0;
   const arcs = CATS.map(([k, c], i) => {
     const m = P[ids[n]].max[i], L = C * m / 100, w = L - 2, off = (-o).toFixed(1); o += L;
     return `<circle r="${R}" stroke="#dde3e6" stroke-dasharray="${w.toFixed(1)} 130" stroke-dashoffset="${off}"/>{% if tags.s${n}_${k} > 0 %}<circle r="${R}" stroke="${c}" stroke-dasharray="{{tags.s${n}_${k} | times: ${(w / m).toFixed(4)} | round: 1}} 130" stroke-dashoffset="${off}"/>{% endif %}`;
   }).join('');
-  const star = Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 22 : 37; return (r * Math.cos(a)).toFixed(1) + ',' + (r * Math.sin(a)).toFixed(1); }).join(' ');
-  return `<svg class="only q${n}" viewBox="-39 -39 78 78" width="58" height="58">{% if tags.st %}<polygon points="${star}" fill="{{tags.col}}"/>{% endif %}<circle r="25" fill="#fff"/><g transform="rotate(-90)" fill="none" stroke-width="6">${arcs}</g><circle r="15.5" fill="{{tags.col}}"/><text y="5.8" text-anchor="middle" font-weight="700" font-size="{% if tags.s${n} > 99 %}14{% else %}16.5{% endif %}" fill="{% if tags.qr == 3 or tags.qr > 4 %}#17262e{% else %}#fff{% endif %}">{{tags.s${n}}}</text>{% if tags.st %}<circle cx="21" cy="21" r="10" fill="#fff" stroke="{{tags.col}}" stroke-width="2.5"/><text x="21" y="25.3" text-anchor="middle" font-weight="700" font-size="12" fill="#17262e">{{tags.st}}</text>{% endif %}</svg>`;
+  return `<svg class="only q${n}" viewBox="-39 -39 78 78" width="58" height="58">{% if tags.st %}<polygon points="${STAR}" fill="#FFC21A" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>{% endif %}<circle r="25" fill="#fff"/><g transform="rotate(-90)" fill="none" stroke-width="6">${arcs}</g><circle r="15.5" fill="{{tags.col}}"/><text y="5.8" text-anchor="middle" font-weight="700" font-size="{% if tags.s${n} > 99 %}14{% else %}16.5{% endif %}" fill="{% if tags.qr == 3 or tags.qr > 4 %}#17262e{% else %}#fff{% endif %}">{{tags.s${n}}}</text>{% if tags.st %}${PILL}<text x="{% if tags.st.size > 1 %}-4{% else %}-5{% endif %}" y="34.6" text-anchor="middle" font-weight="700" font-size="12.5" fill="#17262e">{{tags.st}}</text>{% endif %}</svg>`;
 }
 
 function score(n, id) {
@@ -267,7 +272,7 @@ function popup(id) {
   // Liegen mehrere Treffer unter der Maus, ist einer offen, die uebrigen stehen
   // als Knopf darunter. OPEN beschreibt die offene Karte.
   const OPEN = s => `.card:has(>.w:checked)>${s},div:not(:has(.w:checked))>div:first-child>.card>${s}`;
-  const css = `:host{display:block;position:relative;margin:-5px -6px -9px}:host::before{content:"";position:absolute;inset:-22px -12px;z-index:-1;pointer-events:auto}
+  const css = `:host{display:block;position:relative;margin:-5px -1px -9px}:host::before{content:"";position:absolute;inset:-22px -12px;z-index:-1;pointer-events:auto}
 div:has(>div>.card){display:flex;flex-wrap:wrap;gap:5px;width:min(366px,calc(100vw - 80px));overflow:visible!important}div>hr{display:none}div:has(>.card){max-width:100%}
 div:has(>.card>.w:checked),div:not(:has(.w:checked))>div:first-child:has(>.card){width:100%;order:-1}
 .card{font:12px/1.35 system-ui,sans-serif;color:#17262e}.r{position:absolute;opacity:0;pointer-events:none}.only,.lang{display:none}.body{display:none}${OPEN('.body')}{display:block}
@@ -282,6 +287,7 @@ ${ids.map((_, n) => `.P${n}:checked~.body .q${n}{display:block}.P${n}:checked~.b
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:3px 16px;margin:5px 0 6px}.grid>div{min-width:0}.g{display:flex;align-items:center}.g i{width:8px;height:8px;border-radius:2px;margin-right:5px}.g span{margin-left:auto;color:#43555f}.g b{color:#17262e}.d{color:#43555f;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:13px}
 .all{font-weight:600}.chips{display:flex;flex-wrap:wrap;gap:3px;font-size:11px}.chips span{border-radius:5px;padding:1px 6px;background:#eef1f3;white-space:nowrap}.chips .chipJa{background:#e2f1e7;color:#14512f}.chips .chipNein{background:#fbe3dc;color:#8c2f17;font-weight:600}.chips .chipFehlt{background:#fff;color:#7c4a39;box-shadow:inset 0 0 0 1px #dcc8c0}.chips .chipStern{background:#fff0c7;color:#5c4300;font-weight:600}
 .info .miss{color:#43555f}.info{display:flex;flex-wrap:wrap;align-items:center;gap:3px 12px;margin-top:6px;font-size:11.5px}.info span{overflow-wrap:anywhere}.card .go{margin-left:auto;background:#17262e;color:#fff;font-weight:600;text-decoration:none;padding:4px 11px;border-radius:6px;white-space:nowrap}.card .go:hover{background:#2c424d}
+@media(max-width:420px){.tabs b{display:block;line-height:1.1}.pick label{padding:2px 3px}.sub{flex-wrap:wrap;gap:2px 8px}.card .go{margin-left:0}}
 .r:focus-visible~.body .tabs,.r:focus-visible~.body .pick{outline:2px solid #1d6fd1}`;
   // Die Maus trifft auch die Flaeche unter der Bubble. Dann nur eine Karte.
   const one = '{% if tags.score %}{% unless tags.pt %}div:has(>.k-{{id}}p)~div:has(>.k-{{id}}){display:none}{% endunless %}{% endif %}';
@@ -303,6 +309,7 @@ function layers() {
     if (/^camp-(disc|tent)$/.test(l.id)) continue;
     if (old.includes(l.id)) {
       l.maxzoom = 10.2;
+      if (l.id === 'camp-star') l.paint['icon-color'] = '#FFC21A';
       for (const k of ['icon-opacity', 'text-opacity']) if (Array.isArray(l.paint[k])) l.paint[k] = ['interpolate', ['linear'], ['zoom'], 9.8, 1, 10.2, 0];
     }
     if (old.includes(l.id) || l.id === 'camp-label') l.filter = ['all', l.filter, ['has', 'pt']];
@@ -311,7 +318,7 @@ function layers() {
         layout: { 'icon-image': ['get', 'img'], 'icon-size': ['interpolate', ['linear'], ['zoom'], 10, size(0.42, 0.78), 12, size(0.52, 0.96), 16, size(0.66, 1.15)],
           'icon-overlap': 'always', 'icon-ignore-placement': true, 'symbol-sort-key': ['get', 'score'] },
         paint: { 'icon-opacity': ['interpolate', ['linear'], ['zoom'], 9.8, 0, 10.2, 1] } });
-      l.layout['text-offset'] = [0, 2.7];
+      l.layout['text-offset'] = ['case', ['has', 'st'], ['literal', [0, 3.2]], ['literal', [0, 2.4]]];
     }
     L.push(l);
   }
@@ -321,11 +328,11 @@ function layers() {
 // Bedienfeld unten links, dort verdeckt es die Fenster am wenigsten. Es ist von
 // ihnen technisch getrennt und hat deshalb eine eigene Sprachwahl.
 const PANEL = {
-  de: ['Bewertungsmodus', 'So liest du die Bubbles', 'Zahl', 'Punkte von 100', 'Ring', 'Lange Bögen zählen viel, volle Bögen sind erfüllt.', 'Mitte', 'Zacken', 'Platz mit Sternen, Anzahl in der kleinen Marke', 'unbekannt', 'Ausschnitt neu berechnen', 'Alle Angaben stammen aus OpenStreetMap. Was fehlt, kann dort jeder ergänzen.'],
-  en: ['Scoring mode', 'How to read the bubbles', 'Number', 'points out of 100', 'Ring', 'Long arcs weigh more, full arcs are fully met.', 'Centre', 'Points', 'site with stars, the small badge shows how many', 'unknown', 'Score this area again', 'All facts come from OpenStreetMap. Anyone can add what is missing there.'],
-  fr: ['Mode de notation', 'Lire les bulles', 'Chiffre', 'points sur 100', 'Anneau', 'Un arc long compte plus, un arc plein est entièrement rempli.', 'Centre', 'Pointes', 'camping étoilé, le badge indique le nombre', 'inconnu', 'Recalculer cette zone', 'Les données viennent d’OpenStreetMap. Chacun peut y compléter ce qui manque.'],
-  es: ['Modo de puntuación', 'Cómo leer las burbujas', 'Número', 'puntos de 100', 'Anillo', 'Un arco largo cuenta más, un arco lleno está cumplido.', 'Centro', 'Puntas', 'camping con estrellas, la insignia indica cuántas', 'desconocido', 'Recalcular esta zona', 'Los datos vienen de OpenStreetMap. Cualquiera puede completar lo que falta.'],
-  it: ['Modalità di valutazione', 'Come leggere le bolle', 'Numero', 'punti su 100', 'Anello', 'Un arco lungo conta di più, un arco pieno è soddisfatto.', 'Centro', 'Punte', 'campeggio con stelle, il distintivo ne indica il numero', 'sconosciuto', 'Ricalcola quest’area', 'I dati vengono da OpenStreetMap. Chiunque può aggiungere ciò che manca.'],
+  de: ['Bewertungsmodus', 'So liest du die Bubbles', 'Zahl', 'Punkte von 100', 'Ring', 'Lange Bögen zählen viel, volle Bögen sind erfüllt.', 'Mitte', 'Gelber Stern', 'Platz mit Sternen, die Anzahl steht darunter', 'unbekannt', 'Ausschnitt neu berechnen', 'Alle Angaben stammen aus OpenStreetMap. Was fehlt, kann dort jeder ergänzen.'],
+  en: ['Scoring mode', 'How to read the bubbles', 'Number', 'points out of 100', 'Ring', 'Long arcs weigh more, full arcs are fully met.', 'Centre', 'Yellow star', 'starred site, the number is shown below', 'unknown', 'Score this area again', 'All facts come from OpenStreetMap. Anyone can add what is missing there.'],
+  fr: ['Mode de notation', 'Lire les bulles', 'Chiffre', 'points sur 100', 'Anneau', 'Un arc long compte plus, un arc plein est entièrement rempli.', 'Centre', 'Étoile jaune', 'camping étoilé, le nombre est indiqué dessous', 'inconnu', 'Recalculer cette zone', 'Les données viennent d’OpenStreetMap. Chacun peut y compléter ce qui manque.'],
+  es: ['Modo de puntuación', 'Cómo leer las burbujas', 'Número', 'puntos de 100', 'Anillo', 'Un arco largo cuenta más, un arco lleno está cumplido.', 'Centro', 'Estrella amarilla', 'camping con estrellas, el número está debajo', 'desconocido', 'Recalcular esta zona', 'Los datos vienen de OpenStreetMap. Cualquiera puede completar lo que falta.'],
+  it: ['Modalità di valutazione', 'Come leggere le bolle', 'Numero', 'punti su 100', 'Anello', 'Un arco lungo conta di più, un arco pieno è soddisfatto.', 'Centro', 'Stella gialla', 'campeggio con stelle, il numero è sotto', 'sconosciuto', 'Ricalcola quest’area', 'I dati vengono da OpenStreetMap. Chiunque può aggiungere ciò che manca.'],
 };
 // Woerter, die schon in der oeffentlichen Karte uebersetzt sind.
 const word = (l, w) => doc.popupTemplate.split(l === 'en' ? '{%- else -%}' : `{%- when '${l}' -%}`)[1].match(new RegExp(`T_${w} = '([^']+)'`))[1];
@@ -335,7 +342,7 @@ function control(id) {
   const arcs = CATS.map(([, c], i) => { const L = C * P[id].max[i] / 100, a = (col, f) => `<circle r="20.5" stroke="${col}" stroke-dasharray="${((L - 2) * f).toFixed(1)} 130" stroke-dashoffset="${(-o).toFixed(1)}"/>`, s = a('#dde3e6', 1) + a(c, [1, 0.6, 0.8, 0.5][i]); o += L; return s; }).join('');
   const dot = (c, w) => `<span class="n"><i style="background:${c}"></i>${w}</span> `;
   const body = l => { const T = PANEL[l], n = k => P[k].n[LANGS.indexOf(l)]; return `<div class="lang l-${l}"><div class="s">${ids.map(k => k === id ? `<b>${n(k)}</b>` : `<a href="${link(k)}">${n(k)}&nbsp;↗</a>`).join('')}</div>
-<div class="h">${T[1]}</div><div class="l"><svg viewBox="-26 -26 52 52" width="58" height="58"><circle r="25" fill="#fff"/><g transform="rotate(-90)" fill="none" stroke-width="6">${arcs}</g><circle r="15.5" fill="#2E9E52"/><text y="5.8" text-anchor="middle" font-weight="700" font-size="16.5" fill="#fff">76</text></svg><div>
+<div class="h">${T[1]}</div><div class="l"><svg viewBox="-39 -39 78 78" width="74" height="74"><polygon points="${STAR}" fill="#FFC21A"/><circle r="25" fill="#fff"/><g transform="rotate(-90)" fill="none" stroke-width="6">${arcs}</g><circle r="15.5" fill="#2E9E52"/><text y="5.8" text-anchor="middle" font-weight="700" font-size="16.5" fill="#fff">76</text>${PILL}<text x="-5" y="34.6" text-anchor="middle" font-weight="700" font-size="12.5" fill="#17262e">4</text></svg><div>
 <b>${T[2]}</b> ${T[3]}<br><b>${T[4]}</b> ${CATS.map(([k, c]) => dot(c, word(l, k))).join('')}<br>${T[5]}<br><b>${T[6]}</b> ${[['#2563C9', 'deluxe'], ['#2E9E52', 'serviced'], ['#A03CB0', 'glamping'], ['#E8A33D', 'standard'], ['#D4562B', 'basic'], ['#7A8794', 'single']].map(([c, w]) => dot(c, word(l, w))).join('')}${dot('#9AA5B1', T[9])}<br><b>${T[7]}</b> ${T[8]}</div></div><div class="x">${T[11]}</div>
 <div class="pick">${LANGS.map(x => `<label for="b-${x}" class="l-${x}">${x.toUpperCase()}</label>`).join('')}</div></div>`; };
   const html = `<div class="maplibregl-ctrl maplibregl-ctrl-group p">${LANGS.map((l, i) => `<input class="r L-${l}" type="radio" name="b" id="b-${l}"${i ? '' : ' checked'}>`).join('')}<details><summary>${LANGS.map((l, i) => `<span class="lang l-${l}">${PANEL[l][0]}: <b>${P[id].n[i]}</b></span>`).join('')}</summary>${LANGS.map(body).join('')}</details>
