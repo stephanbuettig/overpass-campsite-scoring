@@ -16,7 +16,9 @@ const map = await load(fs.readFileSync(process.env.ULTRA_FILE || MAP, 'utf8'));
 const fixture = n => JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'fixtures', n + '.json'), 'utf8'));
 const placesOf = r => new Map(places(map.score(r)).map(p => [key(p), p]));
 const only = r => { const a = [...placesOf(r).values()]; assert.equal(a.length, 1); return a[0]; };
-const text = p => map.card(p).replace(/&nbsp;/g, ' ').replace(/<[^>]+>/g, '|').replace(/[|\s]*\|[|\s]*/g, '|');
+// The card holds all five languages, only the section of p.lg is visible
+const section = p => map.card(p).split(`class="lang l-${p.lg}"`)[1].split('class="lang l-')[0];
+const text = p => section(p).replace(/&nbsp;/g, ' ').replace(/<[^>]+>/g, '|').replace(/[|\s]*\|[|\s]*/g, '|');
 
 // Constructed answers, for the cases that need exact metres. 0.001 degrees of
 // latitude are 111.2 m, the whole scene sits on the equator so both axes agree.
@@ -217,19 +219,19 @@ test('8 restricted places are marked and stay on the map', () => {
   const src = fixture('marks'), m = placesOf(src);
   assert.equal(m.size, src.elements.length);
   const has = (k, label) => assert.ok(text(m.get(k)).includes(label), `${k} ${label}`);
-  has('way/677525429', '⚠️ Private');
-  has('way/117892357', '⚠️ Members only');
-  has('way/183392784', '⚠️ Groups only');
-  has('way/51885533', '⚠️ Permanent pitches only');
+  has('way/677525429', '✕ Private');
+  has('way/117892357', '✕ Members only');
+  has('way/183392784', '✕ Groups only');
+  has('way/51885533', '✕ Permanent pitches only');
   has('node/6497072428', 'Lean-to shelter');
-  assert.ok(!/⚠️ (Private|Members|Groups|Permanent)/.test(text(m.get('way/98286353'))));
+  assert.ok(!/✕ (Private|Members|Groups|Permanent)/.test(text(m.get('way/98286353'))));
 });
 
 test('8 motorhome is evaluated', () => {
   const m = placesOf(fixture('marks'));
   assert.equal(m.get('way/98286353').kind, 'motorhome');
-  assert.ok(text(m.get('way/98286353')).includes('✅ Motorhomes'));
-  assert.ok(text(m.get('node/8347705235')).includes('⚠️ No motorhomes'));
+  assert.ok(text(m.get('way/98286353')).includes('✓ Motorhomes'));
+  assert.ok(text(m.get('node/8347705235')).includes('✕ No motorhomes'));
   assert.equal(only(r(point({ motorhome: 'designated', tents: 'yes' }))).kind, 'motorhome');
   assert.equal(only(r(point({ tourism: 'caravan_site', motorhome: 'no', tents: 'yes' }))).kind, 'tent');
 });
@@ -269,7 +271,7 @@ test('8 a restricted corner keeps its own marker', () => {
   const inside = tags => ({ ...point(tags), lat: 50 * M, lon: 50 * M });
   const m = [...placesOf(r(square({ name: 'Camp' }), inside({ access: 'private' }))).values()];
   assert.deepEqual(m.map(p => p.r_acc).sort(), ['private', undefined]);
-  assert.equal(only(r(square({ name: 'Camp' }), inside({ name: 'Camp', access: 'private' }))).r_acc, 'private');
+  assert.equal(placesOf(r(square({ name: 'Camp' }), inside({ name: 'Camp', access: 'private' }))).size, 2);
 });
 
 test('8 names in other scripts are compared, unknown is a gap to fill', () => {
@@ -294,7 +296,7 @@ test('7 lists of access values', () => {
 
 test('4 the same goes for tents, caravans and dogs, and for unusable facilities', () => {
   const t = text(only(r(square({ tents: 'unknown', caravans: 'none', dog: 'No', toilets: 'closed', drinking_water: 'not_potable' }))));
-  assert.ok(!t.includes('Tents') && !t.includes('\u2705') && t.includes('No caravans') && t.includes('No dogs'));
+  assert.ok(!t.includes('Tents') && !t.includes('\u2713') && t.includes('No caravans') && t.includes('No dogs'));
   assert.ok(t.includes('\u2715 Toilets') && t.includes('\u2715 Drinking water'));
 });
 
@@ -306,9 +308,9 @@ test('an OSM tag cannot pass for a computed value', () => {
 test('9 missing and no are different, the card says what is known', () => {
   const p = only(r(square({ toilets: 'yes', shower: 'no', drinking_water: 'unknown' })));
   assert.deepEqual([p.a_wc, p.a_sh, p.a_dw, p.dk, p.dn], ['yes', 'no', undefined, 2, 6]);
-  assert.ok(text(p).includes('Data: 2 of 6 facts recorded, not recorded: Drinking water, Dump station, Power, Internet'));
+  assert.ok(text(p).includes('Not recorded yet: Drinking water, Dump station, Power, Internet|'));
   const all = only(r(square({ toilets: 'yes', shower: 'no', drinking_water: 'no', sanitary_dump_station: 'no', power_supply: 'no', internet_access: 'no' })));
-  assert.ok(text(all).includes('Data: 6 of 6 facts recorded|'));
+  assert.ok(!text(all).includes('Not recorded'));
   assert.equal(only(r(square({ drinking_water: 'boil' }))).a_dw, 'no');
   assert.equal(only(r(square(), poi(50, 50, { amenity: 'water_point' }))).a_dw, 'yes');
   assert.equal(only(r(square(), poi(50, 50, { amenity: 'water_point', drinking_water: 'no' }))).a_dw, undefined);
@@ -316,11 +318,10 @@ test('9 missing and no are different, the card says what is known', () => {
   assert.equal(only(r(square(), poi(50, 50, { amenity: 'toilets' }))).a_wc, 'yes');
 });
 
-test('9 the data line exists in all five languages', () => {
+test('9 the line of missing facts exists in all five languages', () => {
   const p = only(r(square({ toilets: 'yes' })));
-  const lines = ['de', 'fr', 'es', 'it', 'en'].map(lg => text({ ...p, lg }).match(/📋[^|]*/)[0]);
+  const lines = ['de', 'fr', 'es', 'it', 'en'].map(lg => text({ ...p, lg }).match(/[^|]+: [^|,]+(, [^|,]+){4}(?=\|)/)[0]);
   assert.equal(new Set(lines).size, 5);
-  for (const l of lines) assert.match(l, /📋 \S+: 1 \S+ 6 \S+.*, .+: .+, .+, .+, .+, .+$/);
 });
 
 test('10 the server address reaches the interpreter without a double slash', () => {

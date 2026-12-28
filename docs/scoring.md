@@ -48,14 +48,12 @@ Distance is **zero inside the site** and otherwise the distance to the **nearest
 
 | Key | Category | Max | Colour | Ring 1 (×1.0) | Ring 2 (×0.6) | Ring 3 (×0.3) |
 |---|---|---|---|---|---|---|
-| `san` | Sanitary | 45 | `#734a08` | 150 m | 350 m | 600 m |
-| `ver` | Food supply | 25 | `#ac39ac` | 150 m | 400 m | 1000 m |
-| `gas` | Eating out | 18 | `#C77400` | 200 m | 500 m | 1000 m |
-| `att` | Attractions | 12 | `#0d7a52` | 250 m | 550 m | 1000 m |
+| `san` | Sanitary | 45 | `#C65247` | 150 m | 350 m | 600 m |
+| `ver` | Food supply | 25 | `#A071CD` | 150 m | 400 m | 1000 m |
+| `gas` | Eating out | 18 | `#78BDFD` | 200 m | 500 m | 1000 m |
+| `att` | Attractions | 12 | `#EE9C5E` | 250 m | 550 m | 1000 m |
 
-The four ring sets drawn to the same scale: [README, how the score works](../README.md#how-the-score-works).
-
-Colours are the OSM Carto values for amenity brown, shop purple, gastronomy orange and leisure green, read out of `style/amenity-points.mss`. They are the colours people already associate with those things on the standard OSM map.
+The colours are explained in [rendering.md](rendering.md#colours).
 
 ### Which tags count
 
@@ -175,11 +173,17 @@ Rank correlation between the old weights and the new ones, over all eight region
 
 ## Duplicate places
 
-Some campsites exist in OSM twice, once as an area and once as a node inside it. A point that sits inside another camp's polygon is dropped when it has no name or when its name matches the enclosing area.
+Some campsites exist in OSM several times. One place gets one score and one bubble, and the entries are merged when
 
-Before it goes, its tags fill the gaps of the area. The tags of the area always win. A point may also describe only a corner of the site, such as the motorhome strip of a campsite. That is assumed when it is nameless, has another `tourism` value or a different name. From such a point the area takes what exists there, but no `no`, no capacity, price, class or stars. If such a corner carries a restriction, for example `access=private`, it keeps its own marker instead.
+1. an area lies in another one, by at least half of its corners, whatever it is called,
+2. a point lies in an area and has no name, a related name, or the operator is called like the place,
+3. two entries have the same name and are at most 500 m apart. Their areas are united.
 
-Measured over 1084 places: **8 such points**, of which 7 were genuine duplicates. A motorhome harbour with its own name inside a larger campsite is kept, because it is a separate offer.
+On their own stay places with a foreign name, such as a harbour pitch inside a campsite, generic names like *Shelterplads*, and entries that differ in access. A part with `access=private` keeps its own marker, otherwise its mark would be lost.
+
+The tags of the part fill the gaps of the main entry, whose own tags always win. A point may describe only a corner of the site, such as the motorhome strip. That is assumed when it is nameless, has another `tourism` value or a different name. From such a point the area takes what exists there, but no `no`, no capacity, price, class or stars.
+
+Measured over Denmark and its surroundings: **23 of 2106 entries** merged. Up to v3.1 only points inside an area were dropped, so a site with a second area had two scores.
 
 ## Multiple tags on one object
 

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Structural checks for campsite-scoring.ultra.
+// Structural checks for campsite-scoring.ultra. The maps in maps/ come from the
+// same build, test/look.test.mjs compares them.
 //
 //   npm install
 //   npm run verify
@@ -12,7 +13,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import * as yaml from 'js-yaml';
 import * as spec from '@maplibre/maplibre-gl-style-spec';
-import lz from 'lz-string';
 import { Liquid } from 'liquidjs';
 
 let failures = 0;
@@ -93,15 +93,13 @@ const dateien = process.argv.length > 2 ? process.argv.slice(2)
   must(empty.every(id => /^camp-stars?$/.test(id)), 'layers without a feature: ' + empty);
 }
 
-// 8. The one click links in the README carry exactly this document
+// 8. The links in the README load this file from the main branch
 const readme = fs.readFileSync(path.join(import.meta.dirname, '..', 'README.md'), 'utf8');
-const links = [...readme.matchAll(/https:\/\/overpass-ultra\.us\/#run[^)\s]*&q=([^)\s]+)/g)];
-const stale = links.filter(l => lz.decompressFromEncodedURIComponent(l[1]) !== raw).length;
-console.log('8. links     %d in README.md, %d out of date', links.length, stale);
-const longest = Math.max(...links.map(l => l[0].length));
-console.log('             longest %d characters (GitHub drops links beyond about 32000)', longest);
-must(longest < 31500, 'link too long for GitHub, shorten the file header');
-must(links.length === 2 && !stale, 'run node tools/make-link.mjs --write');
+const FILE = 'https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/campsite-scoring.ultra';
+const links = [...readme.matchAll(/https:\/\/overpass-ultra\.us\/#[^)\s]+/g)].map(m => new URLSearchParams(m[0].split('#')[1]));
+const wrong = links.filter(l => !l.has('run') || l.get('query') !== 'url:' + FILE || !/^\d+(\.\d+)?\/-?\d+(\.\d+)?\/-?\d+(\.\d+)?$/.test(l.get('m'))).length;
+console.log('8. links     %d in README.md, %d wrong', links.length, wrong);
+must(links.some(l => l.has('map')) && links.some(l => !l.has('map')) && !wrong, 'README links must load the file from main, see tools/make-link.mjs');
 
 console.log(failures ? failures + ' check(s) failed' : 'all checks passed');
 process.exit(failures ? 1 : 0);

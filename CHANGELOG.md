@@ -2,12 +2,38 @@
 
 All notable changes to this project.
 
+## v3.2.0 — 2026-12-28
+
+The scores are unchanged. Compared over 356 places in Rügen, western Denmark and Lake Garda: none differs.
+
+### Added
+- **The bubble.** One symbol per place with the score, a ring of four arcs that shows where the points come from, and a star with the number of stars.
+- **Labels in the overview** show the best places from far away, all others are small dots.
+- **Language and scoring mode switch inside the card.** Four modes: balanced, motorhome, family, no car. `maps/` holds one map per mode and fixed language.
+- The card names the nearest hit per category, and other places under the cursor are one click away.
+- An icon for the browser tab and an app icon, shown in the panel of the map and in the README. Files in `assets/`.
+- A panel with the legend, the modes and a link to score the visible area again.
+
+### Fixed
+- **A place mapped several times was scored several times.** Area in area, a related name inside an area and the same name within 500 m are now one place. See [scoring.md](docs/scoring.md#duplicate-places).
+- Large sites had several symbols when zoomed in.
+- `tools/measure.mjs` called an address that does not exist since v3.1.1.
+
+### Changed
+- **New colours**, softer and safe for colour vision deficiencies, after a published set. The colour no longer shows the quality class, the card still names it.
+- The card fits on the screen without scrolling in the usual cases, and the route button has a fixed place.
+- The map is built: `src/base.ultra` and `src/build.mjs`, `npm run build`. The address of the public file is the same.
+
 ## v3.1.1 — unreleased
 
 ### Fixed
 - The two buttons at the top of the README were no longer links. With v3.1.0 the URL grew to 34 000 characters, and GitHub drops a link beyond about 32 000. The file header now holds only the essentials, the rest was in `docs/` already. `npm run verify` checks the length.
 
 - **The server address had a double slash.** Ultra turned `/api/` into `/api//interpreter`, which the server partly answers with 404. The address is now written out. Outages of the server itself can still show `TypeError: Failed to fetch`.
+
+### Changed
+- The README is shorter, starts with the map and offers direct links to five regions. New screenshots show the scores of v3.1.
+- The links load the map file from the `main` branch instead of carrying it. They stay below 200 characters and always show the current version. `make-link.mjs --write` is gone, `--inline` prints the self-contained link.
 
 Query, scores and appearance are unchanged.
 
