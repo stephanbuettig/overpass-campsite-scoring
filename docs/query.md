@@ -116,9 +116,13 @@ Measured in August 2026 from a normal residential connection, not from a data ce
 
 France it is. The `server:` line in the file header is one line to change if that ever stops being true.
 
+**Write the address out to `/api/interpreter`.** Ultra appends `/interpreter` to anything else, so `/api/` became `/api//interpreter`. On 28 December 2026 the server answered that spelling outside the browser with 404 or not at all, while `/api/interpreter` worked. In the browser both spellings mostly worked and both failed now and then with 502. Such errors carry no CORS headers, so the visitor sees `TypeError: Failed to fetch`. Reloading after some seconds helps.
+
+The [terms](https://overpass.openstreetmap.fr/k/) of the server reserve it for contributing to OSM and give no guarantee of service. If it closes, `overpass.private.coffee` allows any project, but was often busy that day.
+
 ## Query length
 
-823 characters raw, 1081 URL encoded. Ultra sends the query as a GET request, and the practical limit before an instance answers `HTTP 414 Request-URI Too Large` is around 8000.
+823 characters raw, 1081 URL encoded. Ultra sends the query as a POST request today, checked on 28 December 2026. Staying below about 8000 keeps it safe for GET as well, where an instance answers `HTTP 414 Request-URI Too Large` beyond that.
 
 > [!WARNING]
 > A 414 does not look like a 414 in the browser. The error page carries no CORS headers, so `fetch` rejects it before the status is ever visible, and what you see is `TypeError: Failed to fetch`. If the map stops loading after you added a long comment, check the encoded query length first. This cost an afternoon.

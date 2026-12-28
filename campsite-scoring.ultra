@@ -56,7 +56,7 @@
 #  Full documentation at
 #  https://github.com/stephanbuettig/overpass-campsite-scoring
 #
-server: https://overpass.openstreetmap.fr/api/
+server: https://overpass.openstreetmap.fr/api/interpreter
 popupOnHover: true
 popupTemplate: |
   {%- comment -%}Card language. The transform writes tags.lg from the browser or

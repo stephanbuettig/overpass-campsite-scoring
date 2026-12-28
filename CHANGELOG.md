@@ -7,7 +7,9 @@ All notable changes to this project.
 ### Fixed
 - The two buttons at the top of the README were no longer links. With v3.1.0 the URL grew to 34 000 characters, and GitHub drops a link beyond about 32 000. The file header now holds only the essentials, the rest was in `docs/` already. `npm run verify` checks the length.
 
-The map itself is unchanged.
+- **The server address had a double slash.** Ultra turned `/api/` into `/api//interpreter`, which the server partly answers with 404. The address is now written out. Outages of the server itself can still show `TypeError: Failed to fetch`.
+
+Query, scores and appearance are unchanged.
 
 ## v3.1.0 — 2026-12-28
 
