@@ -414,7 +414,7 @@ summary{padding:7px 11px;cursor:pointer;font-size:14px;border-radius:9px}summary
 }
 
 // Icon for the title and the tab.
-const ICON = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="-26 -26 52 52"><circle r="25" fill="#fff"/><g fill="none" stroke-width="6"><circle r="20.5" stroke="${CATS[0][1]}" stroke-dasharray="55 130"/><circle r="20.5" stroke="${CATS[1][1]}" stroke-dasharray="30 130" stroke-dashoffset="-58"/><circle r="20.5" stroke="${CATS[2][1]}" stroke-dasharray="20 130" stroke-dashoffset="-91"/><circle r="20.5" stroke="${CATS[3][1]}" stroke-dasharray="12 130" stroke-dashoffset="-114"/></g><circle r="15.5" fill="${SHADE[1][1]}"/></svg>`);
+const ICON = 'data:image/svg+xml,' + encodeURIComponent(fs.readFileSync(path.join(ROOT, 'assets', 'favicon.svg'), 'utf8').trim());
 
 function map(id, lang) {
   cur = { lang, self: fileOf(id, lang) };

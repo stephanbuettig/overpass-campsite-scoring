@@ -1,3 +1,5 @@
+<img src="assets/app-icon.svg" width="96" alt="">
+
 # Campsite Scoring
 
 **Which campsite has a shower, a bakery and a playground within walking distance? This map shows it at a glance, anywhere in the world.**
@@ -92,6 +94,7 @@ campsite-scoring.ultra   the public map, built, one file with everything
 maps/                    the same for each scoring mode and language, built
 src/base.ultra           rules, query, texts
 src/build.mjs            look, card, scoring modes; writes the files above
+assets/                  tab icon and app icon
 tools/                   make-link, verify, measure, load
 test/                    rules of the map, counter checks, small OSM extracts (ODbL)
 docs/                    see below
