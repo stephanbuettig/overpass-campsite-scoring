@@ -305,6 +305,7 @@ function popup(id) {
       <div class="sub"><span>{% if tags.kind == "motorhome" %}🚐{% elsif tags.kind == "tent" %}⛺{% elsif tags.kind == "shelter" %}🛖{% elsif tags.kind == "wild" %}🌲{% else %}🏕️{% endif %}&nbsp;{% if tags.tourism == "camp_site" %}{{T_campsite}}{% else %}{{T_pitchsite}}{% endif %}</span>${pick}</div>
     </div></div>
     <div class="tabs">${ids.map((_, n) => `<label for="p${n}-{{K}}" class="t${n}"><b>{{tags.s${n}}}</b> {{T_p${n}}}</label>`).join('')}</div>
+    ${ids.map((k, n) => { const a = `<a class="only q${n} all" href="${link(k, '&m={{tags.view}}', '{{L}}').replace(/&/g, '&amp;')}">`; return k === id ? `{% if L != tags.lg %}${a}{{T_keep}}&nbsp;↗</a>{% endif %}` : `${a}{{T_whole}}&nbsp;↗</a>`; }).join('')}
     ${ids.map((_, n) => score(n, id)).join('\n    ')}
     <div class="chips">${chips}</div>
     ${offen}<div class="info">${route}
@@ -314,7 +315,6 @@ function popup(id) {
       {% if tags.website %}<span>🌐&nbsp;<a href="{{tags.website}}">{{T_website}}</a></span>{% endif %}
       {% if tags.phone %}<span>📞&nbsp;<a href="tel:{{tags.phone}}">{{tags.phone}}</a></span>{% endif %}
       {% if tags.email %}<span>✉️&nbsp;<a href="mailto:{{tags.email}}">{{T_email}}</a></span>{% endif %}
-      ${ids.map((k, n) => { const a = `<a class="only q${n} all" href="${link(k, '&m={{tags.view}}', '{{L}}').replace(/&/g, '&amp;')}">`; return k === id ? `{% if L != tags.lg %}${a}{{T_keep}}&nbsp;↗</a>{% endif %}` : `${a}{{T_whole}}&nbsp;↗</a>`; }).join('')}
       {% if offen != "" %}<span class="miss">{{T_open}}: {{offen | remove_first: ", "}}</span>{% endif %}
     </div>`;
 
@@ -322,21 +322,22 @@ function popup(id) {
   // OPEN describes the open one.
   const OPEN = s => `.card:has(>.w:checked)>${s},div:not(:has(.w:checked))>div:first-child>.card>${s}`;
   const css = `:host{display:block;position:relative;margin:-5px -1px -9px}:host::before{content:"";position:absolute;inset:-22px -12px;z-index:-1;pointer-events:auto}
-div:has(>div>.card){display:flex;flex-wrap:wrap;gap:5px;width:min(366px,calc(100vw - 80px));overflow:visible!important}div>hr{display:none}div:has(>.card){max-width:100%}
+div:has(>div>.card){display:flex;flex-wrap:wrap;gap:5px;width:min(366px,calc(66vw - 20px));}div:has(>div>.card){max-height:max(170px,calc(50dvh - 100px))!important;overflow:hidden auto!important;overscroll-behavior:contain;scrollbar-width:thin}div>hr{display:none}div:has(>.card){max-width:100%}
 div:has(>.card>.w:checked),div:not(:has(.w:checked))>div:first-child:has(>.card){width:100%;order:-1}
 .card{font:12px/1.35 system-ui,sans-serif;color:#17262e}.r{position:absolute;opacity:0;pointer-events:none}.only,.lang{display:none}.body{display:none}${OPEN('.body')}{display:block}
 .also{display:block;max-width:175px;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 8px;border-radius:6px;background:#eef1f3;cursor:pointer;font-size:11.5px}.also:hover{background:#d9e0e4}${OPEN('.also')}{display:none}
 .card a{color:#0a58a8;text-decoration:underline}
 ${LANGS.map(l => `.L-${l}:checked~.body .lang.l-${l}{display:block}.L-${l}:checked~.body .pick .l-${l}{background:#dfe5e8;color:#17262e}`).join('')}
-${ids.map((_, n) => `.P${n}:checked~.body .q${n}{display:block}.P${n}:checked~.body .all.q${n}{display:inline-block}.P${n}:checked~.body .t${n}{background:${SHADE[0][1]};color:#fff}`).join('')}
+${ids.map((_, n) => `.P${n}:checked~.body .q${n}{display:block}.P${n}:checked~.body .all.q${n}{display:block}.P${n}:checked~.body .t${n}{background:${SHADE[0][1]};color:#fff}`).join('')}
 .head{display:flex;align-items:center;gap:8px}.head svg{flex:none;margin:-5px 0 -5px -6px}.head>div{flex:1;min-width:0}.name{font-weight:700;font-size:16px;line-height:1.2;padding-right:12px;overflow-wrap:anywhere}.kind{font-weight:600}.kind i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
 .sub{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:3px;color:#43555f}.pick{flex:none;font-size:10.5px;font-weight:600}.pick label{display:inline-block;padding:2px 4px;border-radius:4px;cursor:pointer;color:#43555f}
 .tabs{display:flex;gap:2px;margin:5px 0;border-radius:6px;overflow:hidden;text-align:center;font-size:10.5px;white-space:nowrap}.tabs label{flex:1 1 auto;padding:4px 2px;background:#eef1f3;cursor:pointer}.tabs label:hover,.pick label:hover{background:#d9e0e4}.tabs b{font-size:13px}
 .bar{display:flex;gap:2px;height:7px;border-radius:4px;overflow:hidden}.bar>div{background:#E6ECEE}.bar>div>div{height:100%}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;margin:4px 0 5px}.grid>div{min-width:0}.g{display:flex;align-items:center}.g i{width:8px;height:8px;border-radius:2px;margin-right:5px}.g span{margin-left:auto;color:#43555f}.g b{color:#17262e}.d{color:#43555f;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:13px}
-.card .all{font-weight:600;text-decoration:none;background:#dcebee;color:#1F5563;padding:3px 10px;border-radius:6px;margin-top:3px}.card .all:hover{background:#c9dfe4}.chips{display:flex;flex-wrap:wrap;gap:3px;font-size:11px}.chips span{border-radius:5px;padding:1px 6px;background:#eef1f3;white-space:nowrap}.chips .chipJa{background:#e2f1e7;color:#14512f}.chips .chipNein{background:#fbe3dc;color:#8c2f17;font-weight:600}.chips .chipFehlt{background:#fff;color:#7c4a39;box-shadow:inset 0 0 0 1px #dcc8c0}.chips .chipStern{background:#fff0c7;color:#5c4300;font-weight:600}
-.info .miss{color:#43555f}.info{display:flow-root;margin-top:4px;font-size:11.5px;line-height:17px}.info>span{display:inline-block}.info>span,.info>.all{margin-right:12px}.info>.miss{display:block;margin:0}.chips:not(:has(span)){display:none}.info span{overflow-wrap:anywhere}.card .go{float:right;margin-left:8px;background:${SHADE[0][1]};color:#fff;font-weight:600;text-decoration:none;padding:3px 11px;border-radius:6px;white-space:nowrap}.card .go:hover{background:#1F5563}
-@media(max-width:420px){.tabs b{display:block;line-height:1.1}.pick label{padding:2px 3px}.sub{flex-wrap:wrap;gap:2px 8px}}
+.card .all{font-weight:600;text-decoration:none;background:#dcebee;color:#1F5563;padding:4px 10px;border-radius:6px;margin:0 0 5px;text-align:center}.card .all:hover{background:#c9dfe4}.chips{display:flex;flex-wrap:wrap;gap:3px;font-size:11px}.chips span{border-radius:5px;padding:1px 6px;background:#eef1f3;white-space:nowrap}.chips .chipJa{background:#e2f1e7;color:#14512f}.chips .chipNein{background:#fbe3dc;color:#8c2f17;font-weight:600}.chips .chipFehlt{background:#fff;color:#7c4a39;box-shadow:inset 0 0 0 1px #dcc8c0}.chips .chipStern{background:#fff0c7;color:#5c4300;font-weight:600}
+.info .miss{color:#43555f}.info{display:flow-root;margin-top:4px;font-size:11.5px;line-height:17px}.info>span{display:inline-block}.info>span{margin-right:12px}.info>.miss{display:block;margin:0}.chips:not(:has(span)){display:none}.info span{overflow-wrap:anywhere}.card .go{float:right;margin-left:8px;background:${SHADE[0][1]};color:#fff;font-weight:600;text-decoration:none;padding:3px 11px;border-radius:6px;white-space:nowrap}.card .go:hover{background:#1F5563}
+@media(max-width:580px){.tabs{font-size:10px}.tabs label{padding:3px 0}.tabs b{display:block;line-height:1.1}.pick label{padding:2px 5px 2px 0}.sub{flex-wrap:wrap;gap:0 8px;margin-top:1px}.name{font-size:15px}.head svg{width:50px;height:50px}.head{gap:5px}
+.grid{grid-template-columns:1fr;gap:1px;margin:3px 0 4px}.grid>div{position:relative}.d{position:absolute;left:99px;right:50px;top:1px;padding:0}.also{max-width:100%}.info>span{display:inline}}
 .r:focus-visible~.body .tabs,.r:focus-visible~.body .pick{outline:2px solid #1d6fd1}`;
   // The cursor also hits the area below the bubble. One card is enough.
   const one = '{% if tags.score %}{% unless tags.pt %}div:has(>.k-{{id}}p)~div:has(>.k-{{id}}){display:none}{% endunless %}{% endif %}';
@@ -398,25 +399,37 @@ const FAR = {
   it: ['Panoramica', 'le etichette mostrano i luoghi migliori'],
 };
 
-// The panel cannot know the visible area. Ultra's editor view remembers it in
-// the browser, its map view would jump to the start area. So the links lead there.
+// The panel is plain HTML and cannot know the visible area. Two ways keep it.
+// A form without an address sends to the page itself, "#map&m=" included, so
+// reloading opens the full map right here. The mode sits in the same address
+// behind "query=", a link cannot change one and keep the other. Only the editor
+// view restores the area seen last, hence the quiet row at the end of the panel.
 const here = file => `https://overpass-ultra.us/#run&amp;query=url:${RAW}${file}`;
+// Short word for reloading, the way to another mode, label of the quiet row
+const HOW = {
+  de: ['Neu berechnen', 'Anderer Modus: Platz antippen, Modus wählen, dann <b>Für alle Plätze</b>.', 'Direkt hier wechseln, mit Skriptansicht'],
+  en: ['Score again', 'Other mode: tap a place, choose a mode, then <b>For all places</b>.', 'Switch right here, with script view'],
+  fr: ['Recalculer', 'Autre mode : touchez un lieu, choisissez un mode, puis <b>Pour tous</b>.', 'Changer ici même, avec le script'],
+  es: ['Recalcular', 'Otro modo: toca un lugar, elige un modo y luego <b>Para todos</b>.', 'Cambiar aquí mismo, con el script'],
+  it: ['Ricalcola', 'Altra modalità: tocca un luogo, scegli una modalità, poi <b>Per tutti</b>.', 'Cambia qui, con lo script'],
+};
 
 function control(id) {
   const C = 2 * Math.PI * 20.5; let o = 0;
   const arcs = CATS.map(([, c], i) => { const L = C * P[id].max[i] / 100, a = (col, f) => `<circle r="20.5" stroke="${col}" stroke-dasharray="${((L - 2) * f).toFixed(1)} 130" stroke-dashoffset="${(-o).toFixed(1)}"/>`, s = a('#E6ECEE', 1) + a(c, [1, 0.6, 0.8, 0.5][i]); o += L; return s; }).join('');
   const dot = (c, w) => `<span class="n"><i style="background:${c}"></i>${w}</span> `;
-  const body = l => { const T = PANEL[l], n = k => P[k].n[LANGS.indexOf(l)]; return `<div class="lang l-${l}"><div class="s">${ids.map(k => k === id ? `<b>${n(k)}</b>` : `<a href="${here(fileOf(k, l))}">${n(k)}&nbsp;↗</a>`).join('')}</div>
+  const body = l => { const T = PANEL[l], n = k => P[k].n[LANGS.indexOf(l)]; return `<div class="lang l-${l}"><div class="x">${HOW[l][1]}</div>
 <div class="h">${T[1]}</div><div class="l"><svg viewBox="-40 -40 80 80" width="76" height="76">${deco('4')}<circle r="25" fill="#fff"/><g transform="rotate(-90)" fill="none" stroke-width="6">${arcs}</g><circle r="15.5" fill="${SHADE[1][1]}"/><text y="5.8" text-anchor="middle" font-weight="700" font-size="16.5" fill="#fff">76</text></svg><div>
 <b>${T[2]}</b> ${T[3]}<br><b>${T[4]}</b> ${CATS.map(([k, c]) => dot(c, word(l, k))).join('')}<br>${T[5]}<br><b>${T[6]}</b> ${T[9]}<br><span class="n sc">0 ${SHADE.toReversed().map(([, c]) => `<i style="background:${c}"></i>`).join('')} 100</span><br><b>${T[7]}</b> ${T[8]}<br><b>${FAR[l][0]}</b> ${FAR[l][1]}</div></div><div class="x">${T[11]}</div>
-<div class="pick">${LANGS.map(x => `<label for="b-${x}" class="l-${x}">${x.toUpperCase()}</label>`).join('')}</div></div>`; };
-  const html = `<div class="maplibregl-ctrl maplibregl-ctrl-group p">${LANGS.map((l, i) => `<input class="r L-${l}" type="radio" name="b" id="b-${l}"${l === (cur.lang === 'auto' ? 'en' : cur.lang) ? ' checked' : ''}>`).join('')}<details><summary><img src="${LOGO}" width="26" height="26" alt="">${LANGS.map((l, i) => `<span class="lang l-${l}">${PANEL[l][0]}: <b>${P[id].n[i]}</b></span>`).join('')}</summary>${LANGS.map(body).join('')}</details>
-<a class="re" href="${here(cur.self)}">↻&nbsp;${LANGS.map(l => `<span class="lang l-${l}">${PANEL[l][10]}</span>`).join('')}&nbsp;↗</a><span class="f5">(F5)</span></div>`;
+<div class="pick">${LANGS.map(x => `<label for="b-${x}" class="l-${x}">${x.toUpperCase()}</label>`).join('')}</div>
+<div class="s">${HOW[l][2]}<br>${ids.filter(k => k !== id).map(k => `<a href="${here(fileOf(k, l))}">${n(k)}&nbsp;↗</a>`).join('')}</div></div>`; };
+  const html = `<div class="maplibregl-ctrl maplibregl-ctrl-group p">${LANGS.map((l, i) => `<input class="r L-${l}" type="radio" name="b" id="b-${l}"${l === (cur.lang === 'auto' ? 'en' : cur.lang) ? ' checked' : ''}>`).join('')}<details><summary><img src="${LOGO}" width="26" height="26" alt="">${LANGS.map((l, i) => `<span class="lang l-${l}"><span class="w">${PANEL[l][0]}: </span><b>${P[id].n[i]}</b></span>`).join('')}</summary>${LANGS.map(body).join('')}</details>
+<form action="" method="get"><button class="re">↻&nbsp;${LANGS.map(l => `<span class="lang l-${l}"><span class="w">${PANEL[l][10]}</span><span class="m">${HOW[l][0]}</span></span>`).join('')}&nbsp;↗</button><span class="f5">(F5)</span></form></div>`;
   const css = `.p{padding:3px;border-radius:12px;font:13px/1.5 system-ui,sans-serif;color:#17262e;max-width:min(390px,calc(100vw - 20px));max-height:calc(100vh - 60px);overflow:auto}.r{position:absolute;opacity:0;pointer-events:none}.lang{display:none}
-${LANGS.map(l => `.L-${l}:checked~details .lang.l-${l}{display:block}.L-${l}:checked~details summary .lang.l-${l},.L-${l}:checked~.re .lang.l-${l}{display:inline}.L-${l}:checked~details .pick .l-${l}{background:#eef1f3;color:#17262e}`).join('')}
-summary{padding:7px 11px;cursor:pointer;font-size:14px;border-radius:9px}summary:hover{background:#eef1f3}summary img{vertical-align:middle;margin:-3px 7px -1px 3px}.s{display:flex;flex-wrap:wrap;gap:3px;padding:4px 7px}.s a,.s b{padding:7px 10px;border-radius:8px;color:inherit;text-decoration:none;font-weight:600;background:#eef1f3}.s b{background:${SHADE[0][1]};color:#fff}.s a:hover{background:#d9e0e4}
-.h{font-weight:600;padding:8px 11px 2px}.l{display:flex;gap:12px;padding:2px 11px 6px;font-size:12.5px;line-height:1.65}.l svg{flex:none}.n{white-space:nowrap}.l i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 2px}.l .sc i{width:22px;margin:0;border-radius:0}.re{display:inline-block;padding:5px 11px 7px;color:#0a58a8;font-weight:600;font-size:13.5px}@media(hover:none){.f5{display:none}}.f5{color:#43555f;padding-right:10px}.x{padding:2px 11px 8px;font-size:12.5px}.pick{display:flex;gap:1px;padding:2px 5px 6px;font-size:11.5px;font-weight:600}.pick label{padding:4px 8px;border-radius:5px;cursor:pointer;color:#4c5f69}
-@media(max-width:640px){.p{margin-bottom:52px!important}}`;
+${LANGS.map(l => `.L-${l}:checked~details .lang.l-${l}{display:block}.L-${l}:checked~details summary .lang.l-${l},.L-${l}:checked~form .lang.l-${l}{display:inline}.L-${l}:checked~details .pick .l-${l}{background:#eef1f3;color:#17262e}`).join('')}
+summary{padding:7px 11px;cursor:pointer;font-size:14px;border-radius:9px}summary:hover{background:#eef1f3}summary img{vertical-align:middle;margin:-3px 7px -1px 3px}.s{padding:5px 11px 7px;font-size:11.5px;color:#5d6e77;border-top:1px solid #e6ecee}.s a{display:inline-block;padding:3px 12px 3px 0;color:#43555f}.m{display:none}
+.h{font-weight:600;padding:8px 11px 2px}.l{display:flex;gap:12px;padding:2px 11px 6px;font-size:12.5px;line-height:1.65}.l svg{flex:none}.n{white-space:nowrap}.l i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 2px}.l .sc i{width:22px;margin:0;border-radius:0}.p form{margin:0;padding:3px 8px 6px}.p .re{all:unset;box-sizing:border-box;padding:6px 11px;border-radius:8px;background:#dcebee;color:#1F5563;font-weight:600;font-size:13.5px;cursor:pointer;white-space:nowrap}.p .re:hover{background:#c9dfe4}.p .re:focus-visible{outline:2px solid #1d6fd1}@media(hover:none){.f5{display:none}}.f5{color:#43555f;padding:0 6px}.x{padding:2px 11px 8px;font-size:12.5px}.pick{display:flex;gap:1px;padding:2px 5px 6px;font-size:11.5px;font-weight:600}.pick label{padding:4px 8px;border-radius:5px;cursor:pointer;color:#4c5f69}
+@media(max-width:640px),(max-height:480px){.p{margin-bottom:56px!important;max-width:calc(100vw - 66px)}.p:not(:has([open])){display:flex;align-items:center}.p form{padding:3px 6px}.p:not(:has([open])) .w{display:none}.p:not(:has([open])) .m{display:inline}summary{padding:7px 6px;white-space:nowrap}}`;
   return { type: 'HTMLControl', position: 'bottom-left', options: { html, css } };
 }
 
@@ -426,8 +439,8 @@ const ICON = asset('favicon.svg'), LOGO = asset('app-icon.svg');
 
 function map(id, lang) {
   cur = { lang, self: fileOf(id, lang) };
-  const o = { server: doc.server, popupOnHover: true, title: lang === 'de' ? 'Campingkarte' : 'Campsite Scoring', icon: ICON, options: { hash: 'm', center: [8.2, 56], zoom: 11 },
-    controls: [control(id), { type: 'NavigationControl', position: 'top-right' }, { type: 'GeolocateControl', position: 'top-right', options: { zoomToUserAccuracy: false } }],
+  const o = { server: doc.server, popupOnHover: true, title: lang === 'de' ? 'Campingkarte' : 'Campsite Scoring', icon: ICON, options: { hash: 'm', center: [8.2, 56], zoom: 11, bearingSnap: 180, maxPitch: 0 },
+    controls: [control(id), { type: 'NavigationControl', position: 'bottom-right', options: { showCompass: false } }, { type: 'GeolocateControl', position: 'bottom-right', options: { zoomToUserAccuracy: false } }],
     popupTemplate: popup(id), transform: transform(id), style: { layers: layers() } };
   const text = yaml.dump(o, { lineWidth: -1 });
   if (/^---/m.test(text)) throw Error('--- in the front matter');

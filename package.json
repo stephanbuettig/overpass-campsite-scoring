@@ -1,6 +1,6 @@
 {
   "name": "overpass-campsite-scoring",
-  "version": "3.2.2",
+  "version": "3.2.3",
   "description": "An Overpass Ultra map that scores campsites and motorhome pitches by what is within walking distance",
   "type": "module",
   "private": true,
