@@ -2,6 +2,16 @@
 
 All notable changes to this project.
 
+## v3.2.3 — 2026-12-28
+
+### Changed
+- **Reloading keeps the visible area in the full map**, also after dragging. The script view is only a quiet option at the end of the panel.
+- *For all places* sits right below the modes in the card.
+- Zoom and location buttons moved to the bottom right, the panel is one slim row on phones.
+
+### Fixed
+- On phones the card was cut off at the left edge or lay below the panel.
+
 ## v3.2.2 — 2026-12-28
 
 ### Changed

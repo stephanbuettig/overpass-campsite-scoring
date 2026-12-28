@@ -39,7 +39,7 @@
 
 **Point at a place** to open its card, with the nearest hit per category, the facilities and a route link.
 
-**Dragged the map?** Reload the page (F5) to score the new area.
+**Dragged the map?** *Score this area again* at the bottom left scores what you see.
 
 <br clear="right"><br>
 
@@ -79,9 +79,9 @@ The reasons and the measured distribution are in [docs/scoring.md](docs/scoring.
 
 ![The weights of the four scoring modes as rings. The same numbers are in the table below.](images/modes.svg)
 
-**Switch the mode at the bottom left of the map.** A new tab opens with the area you are looking at. It is the editor view of Overpass Ultra, the arrows at the top right hide the text.
+The card shows all four scores of a place. **Click a place, choose a mode, then *For all places*** opens the whole map in that mode.
 
-The card shows all four scores of a place. *For all places* there applies a mode to the whole map.
+The last row of the panel switches at once in the area you see. It opens the editor view of Overpass Ultra, the arrows at the top right hide the text.
 
 <details>
 <summary><b>The modes as a table</b></summary>

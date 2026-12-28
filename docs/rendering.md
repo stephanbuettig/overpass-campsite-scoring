@@ -99,7 +99,7 @@ Without the second one, MapLibre assigns placement from the topmost layer downwa
 
 Rendered by Ultra's Liquid engine, then sanitised with DOMPurify. Inline `style` attributes, emoji, tables and underlines all survive. `<script>` and `javascript:` do not, so there is no script in the card. Radio buttons and `<style>` do survive, and CSS with `:checked` and `:has()` makes the switches for language and scoring mode. All five languages and four modes are in every card, the choice decides what is visible.
 
-Every card and the panel have a shadow root of their own. A choice cannot reach the next card, that is why *Always in English* and *For all places* are links to another map file. They carry the loaded area with its zoom. The panel cannot know the area. Its mode links open Ultra's editor view, `#run` without `map`, because only that view restores the area seen last from the browser storage.
+Every card and the panel have a shadow root of their own. A choice cannot reach the next card, that is why *Always in English* and *For all places* are links to another map file. They carry the loaded area with its zoom. The panel cannot know the area. Its reload button is a form with an empty action: the browser sends it to the page itself and keeps everything behind `#`, so the full map opens with the visible area. The mode sits in the same part of the address, so it cannot change this way. The quiet mode links at the end open Ultra's editor view, `#run` without `map`, because only that view restores the area seen last from the browser storage.
 
 The URI allow list is `https`, `http`, `mailto`, `tel`, `callto`, `sms`, `cid`, `xmpp` and `geo`.
 
@@ -151,3 +151,13 @@ You get hover or you get pinning, not both. The card surviving a move into it is
 ---
 
 [← the query](query.md) · [back to the README](../README.md) · [tuning →](tuning.md)
+
+## Nothing covers the card
+
+MapLibre keeps its buttons and the panel above every card, and Ultra gives a map no way to change that. So the sizes leave room instead.
+
+- **Width.** At the edge MapLibre puts the card beside the point, which takes up to 1.5 times its width. At two thirds of the screen it always fits.
+- **Height.** The card hangs below the point when there is no room above, so it reaches down to twice its height. Half the screen minus 100 px keeps it above the buttons. Longer cards scroll.
+- **Buttons.** All of them sit at the bottom. The compass is gone, `bearingSnap: 180` turns the map back to north.
+
+Known rest: on a phone held sideways the card may still touch the panel, and next to the right edge the location button may cover a few pixels.

@@ -106,13 +106,33 @@ test('the link to another mode or language keeps area and zoom', async () => {
   // an answer without the view falls back to the place
   assert.ok(links(places(m.score(answer([dot(0, 0, { name: 'A' })])))[0]).every(x => x === '13/0/10'));
 });
-test('the panel leads to the other modes and keeps the visible area', () => {
+const panelOf = text => text.slice(text.indexOf('type: HTMLControl'), text.indexOf('type: NavigationControl'));
+test('reloading sends to the page itself and so keeps the visible area in the full map', () => {
   for (const [name, text] of Object.entries(files)) {
-    const panel = text.slice(text.indexOf('type: HTMLControl'), text.indexOf('type: NavigationControl'));
-    const own = name.match(/(motorhome|family|no-car)/)?.[1] || 'balanced';
-    for (const l of ['de', 'en', 'fr', 'es', 'it']) for (const m of ['balanced', 'motorhome', 'family', 'no-car'])
-      // only the editor view, "#run" without "map", takes over the area seen last
-      assert.equal(panel.replace(/<a class="re"[^>]*>/, '').includes(`href="https://overpass-ultra.us/#run&amp;query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/maps/${m}-${l}.ultra"`), m !== own, `${name}: ${m}-${l}`);
+    // an empty action keeps "#map&m=…", any address in it would drop that part
+    assert.match(panelOf(text), /<form action="" method="get"><button class="re">/, name);
+    assert.ok(!/class="re"[^>]*href/.test(panelOf(text)), name);
+  }
+});
+test('the editor view is only offered for other modes, at the end of the panel', () => {
+  for (const [name, text] of Object.entries(files)) {
+    const panel = panelOf(text), own = name.match(/(motorhome|family|no-car)/)?.[1] || 'balanced';
+    for (const [l, w] of [['de', 'Skriptansicht'], ['en', 'script view'], ['fr', 'avec le script'], ['es', 'con el script'], ['it', 'con lo script']]) {
+      assert.ok(panel.includes(w), `${name}: ${w}`);
+      for (const m of ['balanced', 'motorhome', 'family', 'no-car'])
+        assert.equal(panel.includes(`href="https://overpass-ultra.us/#run&amp;query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/maps/${m}-${l}.ultra"`), m !== own, `${name}: ${m}-${l}`);
+    }
+    for (const w of ['Für alle Plätze', 'For all places', 'Pour tous', 'Para todos', 'Per tutti'])
+      assert.ok(panel.includes(`<b>${w}</b>`) && text.includes(`T_whole = '${w}'`), `${name}: ${w}`);
+  }
+});
+test('card, panel and buttons leave room for each other', () => {
+  for (const [name, text] of Object.entries(files)) {
+    // MapLibre puts the card beside a point: up to 1.5 times its width is needed
+    assert.ok(text.includes('width:min(366px,calc(66vw - 20px))'), name);
+    // ... and below a point as deep as its own height, above 150 px of buttons
+    assert.ok(text.includes('calc(50dvh - 100px))!important;overflow:hidden auto!important'), name);
+    assert.ok(!text.includes('position: top-right') && text.split('position: bottom-right').length === 3, name);
   }
 });
 test('every map loads, a fixed language wins over the browser, the mode rules the bubble', async () => {
