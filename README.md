@@ -79,7 +79,9 @@ The reasons and the measured distribution are in [docs/scoring.md](docs/scoring.
 
 ![The weights of the four scoring modes as rings. The same numbers are in the table below.](images/modes.svg)
 
-The card shows all four scores of a place. Click a place, choose a mode, then *For all places* applies it to the whole map. Area and zoom stay.
+**Switch the mode at the bottom left of the map.** A new tab opens with the area you are looking at. It is the editor view of Overpass Ultra, the arrows at the top right hide the text.
+
+The card shows all four scores of a place. *For all places* there applies a mode to the whole map.
 
 <details>
 <summary><b>The modes as a table</b></summary>

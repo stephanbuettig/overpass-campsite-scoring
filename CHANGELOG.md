@@ -2,10 +2,14 @@
 
 All notable changes to this project.
 
-## Unreleased
+## v3.2.2 — 2026-12-28
+
+### Changed
+- **The mode buttons are back in the panel** and keep the visible area, also after dragging. They open the editor view of Overpass Ultra, the only one that remembers the area.
+- *For all places* in the card is a button now.
 
 ### Added
-- A start page, `index.html`. It opens the map at the visitor's location or in a region, in the chosen mode and language. It loads nothing from other servers and asks for the location only after a click. For GitHub Pages. `?lang=de` opens it in a language.
+- A start page, `index.html`. It opens the map at the visitor's location or in a region, in the chosen mode and language. It loads nothing from other servers and asks for the location only after a click. On GitHub Pages. `?lang=de` opens it in a language.
 - The README has a banner, language buttons, and pictures of distances and scoring modes. `npm run build` draws those from the rules, so a changed weight or distance changes them too.
 
 ## v3.2.1 — 2026-12-28
