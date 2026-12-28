@@ -105,6 +105,14 @@ The radius result is the interesting one. Overpass's proximity filter costs the 
 
 ## Server choice
 
+The map uses `https://overpass.private.coffee/api/interpreter`. Its operator allows [any project](https://overpass.private.coffee/), commercial ones included. Too many requests in a short time still get an HTTP 429 with a block of some seconds.
+
+**Do not go back to `overpass.openstreetmap.fr`.** Its [terms](https://overpass.openstreetmap.fr/k/) reserve it for contributing to OSM and say "Do not build any apps or websites that use this API". On 28 December 2026 it also answered the same query with 200, 404, 405 and 502 in turn. Those errors carry no CORS headers, so the visitor sees `TypeError: Failed to fetch`.
+
+`overpass-api.de` discourages use by websites. The VK Maps instance allows any project, but took 6 to 10 seconds and answered every third request with a 504 in a short test.
+
+### Earlier measurement
+
 Measured in August 2026 from a normal residential connection, not from a data centre.
 
 | Server | Camps query | Full query on Zealand |
@@ -114,11 +122,11 @@ Measured in August 2026 from a normal residential connection, not from a data ce
 | `overpass.kumi.systems` | unreachable | unreachable |
 | `overpass.private.coffee` | unreachable | unreachable |
 
-France it is. The `server:` line in the file header is one line to change if that ever stops being true.
+That made France the choice until v3.1.1. The terms of the server were not checked then.
 
 ## Query length
 
-823 characters raw, 1081 URL encoded. Ultra sends the query as a GET request, and the practical limit before an instance answers `HTTP 414 Request-URI Too Large` is around 8000.
+823 characters raw, 1081 URL encoded. Ultra sends the query as a POST request today, checked on 28 December 2026. Staying below about 8000 keeps it safe for GET as well, where an instance answers `HTTP 414 Request-URI Too Large` beyond that.
 
 > [!WARNING]
 > A 414 does not look like a 414 in the browser. The error page carries no CORS headers, so `fetch` rejects it before the status is ever visible, and what you see is `TypeError: Failed to fetch`. If the map stops loading after you added a long comment, check the encoded query length first. This cost an afternoon.

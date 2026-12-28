@@ -323,6 +323,14 @@ test('9 the data line exists in all five languages', () => {
   for (const l of lines) assert.match(l, /📋 \S+: 1 \S+ 6 \S+.*, .+: .+, .+, .+, .+, .+$/);
 });
 
+test('10 the server allows public maps', () => {
+  const server = fs.readFileSync(process.env.ULTRA_FILE || MAP, 'utf8').match(/^server: (\S+)$/m)?.[1];
+  // Both reserve themselves for the OSM community, see docs/query.md.
+  assert.doesNotMatch(server, /openstreetmap\.fr|overpass-api\.de/);
+  // Ultra appends "/interpreter" unless it is there, a trailing slash gives "//".
+  assert.match(server, /^https:\/\/[^/]+(\/[^/]+)*\/interpreter$/);
+});
+
 test('a multipolygon campsite with a label node does not blank the map', () => {
   assert.equal(only(fixture('multipolygon')).name, 'Campingplatz Zum Hexenwäldchen');
 });

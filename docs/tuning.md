@@ -125,7 +125,7 @@ There is no setting that gives both. See [rendering.md](rendering.md#hover-and-c
 ## Change the server
 
 ```yaml
-server: https://overpass.openstreetmap.fr/api/
+server: https://overpass.private.coffee/api/interpreter
 ```
 
 Note the trailing `/api/`, Ultra appends `interpreter` itself. If you run your own instance, this is the only line that changes, and it is also the single biggest performance lever available.
