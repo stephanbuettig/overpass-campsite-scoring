@@ -1,56 +1,227 @@
-import fs from 'node:fs';import * as yaml from 'js-yaml';
-const [out,base]=process.argv.slice(2);const R=new URL('../',import.meta.url).pathname;
-const src=fs.readFileSync(R+'campsite-scoring.ultra','utf8');const m=src.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);const doc=yaml.load(m[1]);
-const P={ausgewogen:['Ausgewogen',null],wohnmobil:['Wohnmobil',`{max:[50,25,17,8],san:[[.5,{sanitary_dump_station:1}],[.3,{drinking_water:1,water_point:1}],[.1,{toilets:1}],[.1,{shower:1,public_bath:.6}]]}`],familie:['Familie',`{max:[38,22,12,28],san:[[.4,{toilets:1}],[.35,{shower:1,public_bath:.6}],[.15,{drinking_water:1,water_point:1}],[.1,{laundry:1}]]}`],'ohne-auto':['Ohne Auto',`{max:[35,45,15,5],ver:[[.55,CAT.ver.slots[0].use],[.3,{bakery:1,pastry:.5}],[.1,CAT.ver.slots[2].use],[.1,CAT.ver.slots[3].use]]}`]};
-for(const id of Object.keys(P)){let t=doc.transform;
- const cut=(a,b)=>{if(t.split(a).length!==2)throw Error('Stelle nicht eindeutig: '+a);t=t.replace(a,()=>b)};
- cut('// Language of the info card.',`// ENTWURF: vier Maßstäbe, einer davon steuert die Karte.
-var PROFILES = { ${Object.entries(P).map(([k,[n,c]])=>`'${k}': ${c||'null'}`).join(',\n    ')} };
-var ACTIVE = '${id}', ALL = {};
-Object.keys(PROFILES).forEach(function (id) {
-  var P = PROFILES[id], c = {};
-  Object.keys(CAT).forEach(function (k, i) {
-    c[k] = Object.assign({}, CAT[k]);
-    if (P) { c[k].max = P.max[i]; if (P[k]) c[k].slots = P[k].map(function (s) { return { share: s[0], use: s[1] }; }); }
+// Baut die Testkarten aus campsite-scoring.ultra: alte Karte und Ringe verschmolzen.
+//   node entwurf/bauen.mjs <Zielordner> <Adresse, unter der die Dateien liegen, mit / am Ende>
+// Die öffentliche Karte wird nur gelesen. Trifft eine Ersetzung nicht genau
+// einmal, bricht der Bau ab.
+import fs from 'node:fs';
+import * as yaml from 'js-yaml';
+
+const [out, base] = process.argv.slice(2);
+const src = fs.readFileSync(new URL('../campsite-scoring.ultra', import.meta.url), 'utf8');
+const [, head, query] = src.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+const doc = yaml.load(head);
+const once = (t, a, b) => { if (t.split(a).length !== 2) throw Error('Stelle nicht eindeutig: ' + a.slice(0, 70)); return t.replace(a, () => b); };
+
+const P = {
+  ausgewogen: { n: ['Ausgewogen', 'Balanced', 'Équilibré', 'Equilibrado', 'Equilibrato'], max: [45, 25, 18, 12], js: 'null' },
+  wohnmobil: { n: ['Wohnmobil', 'Motorhome', 'Camping-car', 'Autocaravana', 'Camper'], max: [50, 25, 17, 8],
+    js: '{ max: [50, 25, 17, 8], san: [[0.5, { sanitary_dump_station: 1 }], [0.3, { drinking_water: 1, water_point: 1 }], [0.1, { toilets: 1 }], [0.1, { shower: 1, public_bath: 0.6 }]] }' },
+  familie: { n: ['Familie', 'Family', 'Famille', 'Familia', 'Famiglia'], max: [38, 22, 12, 28],
+    js: '{ max: [38, 22, 12, 28], san: [[0.4, { toilets: 1 }], [0.35, { shower: 1, public_bath: 0.6 }], [0.15, { drinking_water: 1, water_point: 1 }], [0.1, { laundry: 1 }]] }' },
+  'ohne-auto': { n: ['Ohne Auto', 'No car', 'Sans voiture', 'Sin coche', 'Senza auto'], max: [35, 45, 15, 5],
+    js: '{ max: [35, 45, 15, 5], ver: [[0.55, CAT.ver.slots[0].use], [0.3, { bakery: 1, pastry: 0.5 }], [0.1, CAT.ver.slots[2].use], [0.1, CAT.ver.slots[3].use]] }' },
+};
+const ids = Object.keys(P);
+const CATS = [['san', '#734a08'], ['ver', '#ac39ac'], ['gas', '#C77400'], ['att', '#0d7a52']];
+
+function transform(id) {
+  let t = doc.transform;
+  t = once(t, '// Language of the info card.', `// TEST: vier Massstaebe, ACTIVE steuert die Bubbles.
+  var PROFILES = { ${ids.map(k => `'${k}': ${P[k].js}`).join(',\n    ')} };
+  var ACTIVE = '${id}', ALL = {};
+  Object.keys(PROFILES).forEach(function (id) {
+    var P = PROFILES[id], c = {};
+    Object.keys(CAT).forEach(function (k, i) {
+      c[k] = Object.assign({}, CAT[k]);
+      if (P) c[k].max = P.max[i];
+      if (P && P[k]) c[k].slots = P[k].map(function (s) { return { share: s[0], use: s[1] }; });
+    });
+    ALL[id] = c;
   });
-  ALL[id] = c;
-});
-CAT = ALL[ACTIVE];
-var HUE = { san: '#734a08', ver: '#ac39ac', gas: '#C77400', att: '#0d7a52' };
-// Bubble: vier Bögen, Länge = Gewicht, Farbe = erreichte Punkte, Zahl = Summe.
-function seal(p) {
-  var C = 125.66, o = 0, s = '';
-  Object.keys(CAT).forEach(function (k) {
-    var L = C * CAT[k].max / 100, w = L - 2.2, f = w * Math.min(1, p['score_' + k] / CAT[k].max);
-    function arc(c, l) { return '<circle r="20" cx="25" cy="25" fill="none" stroke="' + c + '" stroke-width="6" stroke-dasharray="' + l.toFixed(1) + ' 126" stroke-dashoffset="' + (-o).toFixed(1) + '"/>'; }
-    s += arc('#e3e8ea', w) + (f > 0.4 ? arc(HUE[k], f) : ''); o += L;
-  });
-  var star = p.st ? '<circle cx="42" cy="8" r="8" fill="' + p.col + '" stroke="#fff" stroke-width="1.5"/><text x="42" y="11.6" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="10" fill="#fff">' + p.st + '</text>' : '';
-  return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 50 50"><circle cx="25" cy="25" r="24.5" fill="#fff"/><g transform="rotate(-90 25 25)">' + s + '</g><text x="25" y="31" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="17" fill="#17262e">' + p.score + '</text>' + star + '</svg>');
-}
+  CAT = ALL[ACTIVE];
+  var HUE = { san: '#734a08', ver: '#ac39ac', gas: '#C77400', att: '#0d7a52' };
+
+  // Bubble. Mitte: Farbe der Klasse und Punktzahl. Ring: ein Bogen je Gruppe,
+  // Laenge = Gewicht, Fuellung = erreichte Punkte. Zacken und Marke: Sterne.
+  function seal(p) {
+    var R = 20.5, C = 2 * Math.PI * R, o = 0, s = '', star = '';
+    var m = p.st ? 39 : 26, dark = p.qr === 3 || p.qr > 4;
+    Object.keys(CAT).forEach(function (k) {
+      var L = C * CAT[k].max / 100, w = L - 2, f = w * Math.min(1, p['score_' + k] / CAT[k].max);
+      function arc(c, l) {
+        return '<circle r="' + R + '" fill="none" stroke="' + c + '" stroke-width="6" stroke-dasharray="' +
+               l.toFixed(1) + ' 130" stroke-dashoffset="' + (-o).toFixed(1) + '"/>';
+      }
+      s += arc('#dde3e6', w) + (f > 0.4 ? arc(HUE[k], f) : '');
+      o += L;
+    });
+    if (p.st) {
+      var pts = [];
+      for (var i = 0; i < 10; i++) {
+        var a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 22 : 37;
+        pts.push((r * Math.cos(a)).toFixed(1) + ',' + (r * Math.sin(a)).toFixed(1));
+      }
+      star = '<polygon points="' + pts.join(' ') + '" fill="' + p.col + '" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>';
+    }
+    return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + 2 * m + '" height="' + 2 * m +
+      '" viewBox="' + -m + ' ' + -m + ' ' + 2 * m + ' ' + 2 * m + '">' + star + '<circle r="25" fill="#fff"/><g transform="rotate(-90)">' + s +
+      '</g><circle r="15.5" fill="' + p.col + '"/><text y="5.8" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="' +
+      (p.score > 99 ? 14 : 16.5) + '" fill="' + (dark ? '#17262e' : '#fff') + '">' + p.score + '</text>' +
+      (p.st ? '<circle cx="21" cy="21" r="10" fill="#fff" stroke="' + p.col + '" stroke-width="2.5"/><text x="21" y="25.3" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="12" fill="#17262e">' + p.st + '</text>' : '') + '</svg>');
+  }
 
   // Language of the info card.`);
- cut("p.score = Math.round(total);",`p.score = Math.round(total);
+  t = once(t, '|score(_\\w+)?|[ar]_\\w+)$/', '|score(_\\w+)?|[ardw]_\\w+|s[0-3](_\\w+)?|img)$/');
+  t = once(t, "dry: answer(p.drinking_water) === 'no' });", "dry: answer(p.drinking_water) === 'no', name: p.name });");
+  t = once(t, 'var here = {};', 'var closest = {};\n      var here = {};');
+  t = once(t, 'if (!f) return;\n', 'if (!f) return;\n        if (!closest[q.k] || d < closest[q.k].d) closest[q.k] = { d: d, name: q.name };\n');
+  t = once(t, 'p.score = Math.round(total);', `p.score = Math.round(total);
       Object.keys(ALL).forEach(function (id) {
-        var t = 0;
-        Object.keys(ALL[id]).forEach(function (k) { t += categoryShare(ALL[id][k], acc[k]) * ALL[id][k].max; });
-        p['p_' + id.replace('-', '_')] = Math.round(t);
+        var sum = 0, n = Object.keys(ALL).indexOf(id);
+        Object.keys(ALL[id]).forEach(function (k) {
+          var pts = categoryShare(ALL[id][k], acc[k]) * ALL[id][k].max;
+          p['s' + n + '_' + k] = Math.round(pts * 10) / 10;
+          sum += pts;
+        });
+        p['s' + n] = Math.round(sum);
+      });
+      // Das naechste Ziel je Gruppe. d_ in Metern, w_ sein Name.
+      Object.keys(ONSITE).forEach(function (k) { if (answer(p[k]) === 'yes') closest.san = { d: 0 }; });
+      Object.keys(closest).forEach(function (k) {
+        p['d_' + k] = Math.round(closest[k].d);
+        if (closest[k].name) p['w_' + k] = closest[k].name;
       });`);
- cut("if (z) p.st = z;","if (z) p.st = z;\n      p.img = seal(p);");
- t=t.replace(/[^\x00-\xff]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
- const L=doc.style.layers.filter(l=>!/^camp-(hitarea|star|dot|stars|disc|tent)$/.test(l.id));
- const size=(a,b)=>['interpolate',['linear'],['get','score'],0,a,100,b];
- L.splice(L.findIndex(l=>l.id==='camp-label'),0,{id:'camp-seal',type:'symbol',filter:['has','score'],layout:{'icon-image':['get','img'],'icon-size':['interpolate',['linear'],['zoom'],7,size(.28,.62),11,size(.46,.96),16,size(.6,1.15)],'icon-overlap':'always','icon-ignore-placement':true,'symbol-sort-key':['get','score']}});
- const lab=L.find(l=>l.id==='camp-label');lab.layout['text-offset']=[0,1.9];
- const chip=(k,n)=>`{% if tags.${k} == "yes" %}<span class="y" style="${C}background:#e6f1ea;color:#165234">${n}</span> {% elsif tags.${k} == "no" %}<span style="${C}background:#fbe9e4;color:#8c2f17">✕ ${n}</span> {% else %}<span style="${C}background:#eff2f3;color:#5a6b74">${n} unbekannt</span> {% endif %}`,C='display:inline-block;font-size:12px;padding:3px 7px;border-radius:5px;margin:0 1px 4px 0;';
- const camp=`<div style="width:280px;font-family:sans-serif;font-size:13px;color:#17262e"><div style="font-size:17px;font-weight:700;line-height:1.25;margin-bottom:3px">{{tags.name | default: "Platz ohne Namen"}}</div><div style="color:#4c5f69;margin-bottom:9px">{{tags.score}} von 100 Punkten{% if tags.st %}, {{tags.st}} Sterne{% endif %}</div>
-${chip('a_wc','Toilette')}${chip('a_sh','Dusche')}${chip('a_dw','Trinkwasser')}${chip('a_du','Entsorgung')}${chip('a_el','Strom')}${chip('a_net','Internet')}
-<table style="width:100%;border-collapse:collapse;margin:9px 0;text-align:center;font-size:11px;color:#4c5f69"><tr>${Object.entries(P).map(([k,[n]])=>`<td style="border:1px solid #dde3e6;padding:5px 2px;width:25%${k===id?';background:#eef4f3':''}"><b style="display:block;font-size:17px;color:#17262e">{{tags.p_${k.replace('-','_')}}}</b>${n}</td>`).join('')}</tr></table>
-{% if tags.r_acc or tags.r_grp or tags.r_perm %}<div style="color:#8c2f17;margin-bottom:6px">Eingeschränkt nutzbar</div>{% endif %}<a href="https://www.google.com/maps/dir/?api=1&destination={{tags.nav_lat}},{{tags.nav_lon}}" style="font-weight:700">Route</a>{% if tags.website %} &nbsp; <a href="{{tags.website | escape}}" style="font-weight:700">Website</a>{% endif %} &nbsp; <a href="https://www.openstreetmap.org/{{type}}/{{id}}" style="font-weight:700">OSM</a></div>`;
- const old=doc.popupTemplate,mk='{% elsif tags.tourism == "camp_site" or tags.tourism == "caravan_site" %}',i=old.indexOf(mk);if(i<0)throw Error('popup');
- const popup=old.slice(0,i)+mk+camp+'{% endif %}';
- const link=k=>`https://overpass-ultra.us/#run&map&query=url:${base}karte-${k}.ultra`;
- const html=`<div class="maplibregl-ctrl maplibregl-ctrl-group p"><div class="s">${Object.entries(P).map(([k,[n]])=>k===id?`<b>${n}</b>`:`<a href="${link(k)}">${n}</a>`).join('')}</div><details><summary>So liest du die Bubbles</summary><p>Die Zahl ist die Punktzahl. Jeder Bogen steht für eine Gruppe, seine Länge für ihr Gewicht, die Farbe für die erreichten Punkte.</p><p><i style="background:#734a08"></i>Sanitär <i style="background:#ac39ac"></i>Einkauf <i style="background:#C77400"></i>Essen gehen <i style="background:#0d7a52"></i>Freizeit</p></details></div>`;
- const css=`.p{padding:5px;border-radius:12px;font:600 14px sans-serif;color:#17262e;max-width:380px}.s{display:flex;flex-wrap:wrap}.s a,.s b{padding:8px 11px;border-radius:8px;color:inherit;text-decoration:none;font-weight:600}.s b{background:#17262e;color:#fff}.s a:hover{background:#eef1f2}summary{padding:6px 11px;cursor:pointer;font-size:13px}p{margin:4px 11px 9px;font-weight:400;font-size:13px;line-height:1.45}i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 8px}`;
- const o={server:doc.server,popupOnHover:false,options:{center:[8.2,56],zoom:11},controls:[{type:'HTMLControl',position:'top-left',options:{html,css}},{type:'NavigationControl',position:'top-right'},{type:'GeolocateControl',position:'top-right'},{type:'ScaleControl',position:'bottom-left'}],popupTemplate:popup,transform:t,style:{layers:L}};
- fs.mkdirSync(out,{recursive:true});fs.writeFileSync(`${out}/karte-${id}.ultra`,`---\n# ENTWURF 1 "Ultra Plus", Maßstab ${P[id][0]}. Nicht die öffentliche Karte.\n${yaml.dump(o,{lineWidth:-1})}---\n${m[2]}`)}
+  t = once(t, 'if (z) p.st = z;', 'if (z) p.st = z;\n      p.img = seal(p);');
+  if (/[^\x00-\xff]/.test(t)) throw Error('Zeichen jenseits von Latin-1');
+  return t;
+}
+
+const link = (k, view = '') => `https://overpass-ultra.us/#run&map${view}&query=url:${base}karte-${k}.ultra`;
+
+// Das Fenster. Ultra erlaubt darin kein JavaScript, wohl aber Auswahlknoepfe und
+// CSS. Sprache und Massstab stehen deshalb alle im Fenster, sichtbar ist die Wahl.
+const LANGS = ['de', 'en', 'fr', 'es', 'it'];
+const MORE = {
+  here: ['am Platz', 'on site', 'sur place', 'en el lugar', 'sul posto'],
+  none: ['nichts in der Nähe', 'nothing nearby', 'rien à proximité', 'nada cerca', 'nulla vicino'],
+  whole: ['Ganze Karte so bewerten', 'Score the whole map this way', 'Noter toute la carte ainsi', 'Puntuar así todo el mapa', 'Valuta così tutta la mappa'],
+};
+const A = 'color:#0a58a8; font-weight:600; text-decoration:underline; white-space:nowrap;';
+
+function ring(n) {
+  const R = 20.5, C = 2 * Math.PI * R; let o = 0;
+  const arcs = CATS.map(([k, c], i) => {
+    const m = P[ids[n]].max[i], L = C * m / 100, w = L - 2, off = (-o).toFixed(1); o += L;
+    return `<circle r="${R}" stroke="#dde3e6" stroke-dasharray="${w.toFixed(1)} 130" stroke-dashoffset="${off}"/>{% if tags.s${n}_${k} > 0 %}<circle r="${R}" stroke="${c}" stroke-dasharray="{{tags.s${n}_${k} | times: ${(w / m).toFixed(4)} | round: 1}} 130" stroke-dashoffset="${off}"/>{% endif %}`;
+  }).join('');
+  const star = Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 22 : 37; return (r * Math.cos(a)).toFixed(1) + ',' + (r * Math.sin(a)).toFixed(1); }).join(' ');
+  return `<svg class="only q${n}" viewBox="-39 -39 78 78" width="86" height="86" style="margin:-10px -9px -10px -13px;">{% if tags.st %}<polygon points="${star}" fill="{{tags.col}}"/>{% endif %}<circle r="25" fill="#fff"/><g transform="rotate(-90)" fill="none" stroke-width="6">${arcs}</g><circle r="15.5" fill="{{tags.col}}"/><text y="5.8" text-anchor="middle" font-weight="700" font-size="{% if tags.s${n} > 99 %}14{% else %}16.5{% endif %}" fill="{% if tags.qr == 3 or tags.qr > 4 %}#17262e{% else %}#fff{% endif %}">{{tags.s${n}}}</text>{% if tags.st %}<circle cx="21" cy="21" r="10" fill="#fff" stroke="{{tags.col}}" stroke-width="2.5"/><text x="21" y="25.3" text-anchor="middle" font-weight="700" font-size="12" fill="#17262e">{{tags.st}}</text>{% endif %}</svg>`;
+}
+
+function score(n, id) {
+  const max = P[ids[n]].max;
+  return `<div class="only q${n}">
+      <div style="display:flex; gap:2px; height:10px; margin:9px 0 6px;">${CATS.map(([k, c], i) => `<div style="flex:${max[i]} 0 0; background:#dde3e6; overflow:hidden;${i === 0 ? ' border-radius:5px 0 0 5px;' : i === 3 ? ' border-radius:0 5px 5px 0;' : ''}"><div style="height:100%; width:{{tags.s${n}_${k} | times: 100 | divided_by: ${max[i]}}}%; background:${c};"></div></div>`).join('')}</div>
+      <table style="width:100%; border-collapse:collapse; margin-bottom:9px;">${CATS.map(([k, c], i) => `
+        <tr><td style="padding:2px 6px 2px 0; white-space:nowrap; vertical-align:top;"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; background:${c}; margin-right:6px;"></span>{{T_${k}}}</td><td style="padding:2px 6px; width:99%; color:#4c5f69;">{% if tags.d_${k} == 0 %}{% if tags.w_${k} %}{{tags.w_${k} | truncate: 24, "…"}}, {% endif %}{{T_here}}{% elsif tags.d_${k} %}{% if tags.w_${k} %}{{tags.w_${k} | truncate: 24, "…"}}, {% endif %}{{tags.d_${k}}}&nbsp;m{% else %}{{T_none}}{% endif %}</td><td style="padding:2px 0; text-align:right; white-space:nowrap; vertical-align:top;"><b>{{tags.s${n}_${k} | replace: ".", T_dec}}</b><span style="color:#5d6e77;">/${max[i]}</span></td></tr>`).join('')}
+      </table>${ids[n] === id ? '' : `
+      <div style="margin:-3px 0 9px;"><a href="${link(ids[n], '&m=13/{{tags.nav_lat}}/{{tags.nav_lon}}').replace(/&/g, '&amp;')}" style="${A}">{{T_whole}}</a></div>`}
+    </div>`;
+}
+
+function popup(id) {
+  let t = doc.popupTemplate;
+  const words = i => Object.entries(MORE).map(([k, a]) => `{%- assign T_${k} = '${a[i]}' -%}`).join('') + ids.map((k, n) => `{%- assign T_p${n} = '${P[k].n[i]}' -%}`).join('');
+  t = once(t, '{%- case tags.lg -%}', '{%- case L -%}');
+  t = once(t, '{%- assign chip = ', `{%- case L -%}${LANGS.filter(l => l !== 'en').map(l => `{%- when '${l}' -%}${words(LANGS.indexOf(l))}`).join('\n  ')}\n  {%- else -%}${words(1)}{%- endcase -%}\n  {%- assign chip = `);
+  // Chips ruhiger: gleiche Angaben, gleiche Reihenfolge, einheitliche Zeichen.
+  const C = 'display:inline-block; border-radius:6px; padding:3px 8px; margin:0 1px 5px 0; line-height:1.35; white-space:nowrap;';
+  t = t.replace(/(assign (chip\w*) = ')[^']*'/g, (_, a, n) => a + C + { chip: ' background:#eef1f3; color:#26363f;', chipJa: ' background:#e2f1e7; color:#14512f;', chipNein: ' background:#fbe3dc; color:#8c2f17; font-weight:600;',
+    chipFehlt: ' background:#fff; color:#7c4a39; box-shadow:inset 0 0 0 1px #dcc8c0;', chipStern: ' background:#fff0c7; color:#5c4300; font-weight:600;' }[n] + "'");
+  t = t.replaceAll('✅&nbsp;', '✓&nbsp;').replaceAll('⚠️&nbsp;{{T_no', '✕&nbsp;{{T_no').replace('⭐&nbsp;{{tags.st}}', '★&nbsp;{{tags.st}}');
+  // Kopf mit Ring, dann Massstaebe, Balken, naechste Ziele.
+  const a = t.indexOf('<div style="max-width:320px;'), chips = '<div style="margin-top:8px; line-height:2.1;">', b = t.indexOf(chips);
+  if (a < 0 || b < a) throw Error('Kopf der Karte nicht gefunden');
+  const top = `<div>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <div style="flex:none;">${ids.map((_, n) => ring(n)).join('')}</div>
+      <div style="min-width:0;">
+        <div style="font-weight:700; font-size:17px; line-height:1.22;">{{tags.name | default: T_place}}</div>
+        <div style="color:#4c5f69; margin-top:2px;">{% if tags.kind == "motorhome" %}🚐{% elsif tags.kind == "tent" %}⛺{% elsif tags.kind == "shelter" %}🛖{% elsif tags.kind == "wild" %}🌲{% else %}🏕️{% endif %} {% if tags.tourism == "camp_site" %}{{T_campsite}}{% else %}{{T_pitchsite}}{% endif %}${ids.map((_, n) => `<span class="only in q${n}">, <b style="color:#17262e;">{{tags.s${n}}}/100</b></span>`).join('')}</div>
+      </div>
+    </div>
+    <div class="tabs">${ids.map((_, n) => `<label for="p${n}-{{id}}" class="t${n}"><b>{{tags.s${n}}}</b>{{T_p${n}}}</label>`).join('')}</div>
+    ${ids.map((_, n) => score(n, id)).join('\n    ')}
+    <div style="margin-bottom:1px;">`;
+  t = t.slice(0, a) + top + t.slice(b + chips.length);
+  // Die Art des Platzes steht jetzt im Kopf.
+  t = once(t, '<span style="{{chip}}">{% if tags.tourism == "camp_site" %}{{T_campsite}}{% else %}{{T_pitchsite}}{% endif %}</span>\n', '\n');
+  t = once(t, '📋&nbsp;{{T_data}}: ', '<span style="letter-spacing:1px; color:#17262e;">{% for i in (1..tags.dn) %}{% if i <= tags.dk %}●{% else %}○{% endif %}{% endfor %}</span> {{T_data}}: ');
+  t = t.replaceAll('color:#777; font-size:11px;', 'color:#4c5f69; font-size:11.5px;').replaceAll('margin-top:7px; color:#555;', 'margin-top:5px; color:#4c5f69; font-size:11.5px;');
+  // Fuss: Route als Knopf, der Rest als Verweise.
+  const f = t.lastIndexOf('<div style="margin-top:8px; padding-top:6px;'), g = t.lastIndexOf('{% endif %}');
+  const foot = `<div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-top:11px;">
+      <a href="{{gmaps}}{{tags.nav_lat}},{{tags.nav_lon}}" style="background:#17262e; color:#fff; font-weight:600; text-decoration:none; padding:8px 14px; border-radius:7px;">🧭&nbsp;{{T_route}}</a>
+      {% if tags.website %}<a href="{{tags.website}}" style="${A}">{{T_website}}</a>{% endif %}
+      {% if tags.phone %}<a href="tel:{{tags.phone}}" style="${A}">{{tags.phone}}</a>{% endif %}
+      {% if tags.email %}<a href="mailto:{{tags.email}}" style="${A}">{{T_email}}</a>{% endif %}
+      <a href="https://www.openstreetmap.org/{{type}}/{{id}}" style="${A}">OSM</a>
+    </div>
+  </div>
+  `;
+  t = t.slice(0, f) + foot + t.slice(g);
+  const css = `.card{width:300px;max-width:100%;font:12.5px/1.4 system-ui,sans-serif;color:#17262e}.r{position:absolute;opacity:0;pointer-events:none}.only,.lang{display:none}
+${LANGS.map(l => `.L-${l}:checked~.lang.l-${l}{display:block}.L-${l}:checked~.pick .l-${l}{background:#17262e;color:#fff}.L-${l}:focus-visible~.pick .l-${l}{outline:3px solid #1d6fd1;outline-offset:1px}`).join('')}
+${ids.map((_, n) => `.P${n}:checked~.lang .q${n}{display:block}.P${n}:checked~.lang .in.q${n}{display:inline}.P${n}:checked~.lang .t${n}{background:#17262e;color:#fff}.P${n}:focus-visible~.lang .t${n}{outline:3px solid #1d6fd1;outline-offset:-3px}`).join('')}
+.tabs{display:flex;gap:2px;margin-top:11px;border-radius:8px;overflow:hidden;text-align:center;font-size:10.5px}.tabs label{flex:1 1 0;min-width:0;padding:6px 1px;background:#eef1f3;cursor:pointer}.tabs label:hover,.pick label:hover{background:#d9e0e4}.tabs b{display:block;font-size:16px;line-height:1.2}
+.pick{display:flex;gap:2px;margin-top:11px;font-size:11px;font-weight:600}.pick label{padding:4px 7px;border-radius:5px;cursor:pointer;color:#4c5f69}`;
+  // Die Kennungen tragen die OSM-Nummer: an einer Stelle koennen mehrere Fenster stehen.
+  return `{% if tags.c or tags.score %}<div class="card"><style>${css}</style>
+  ${LANGS.map(l => `<input class="r L-${l}" type="radio" name="l-{{id}}" id="l-${l}-{{id}}"{% if tags.lg == "${l}" %} checked{% endif %}>`).join('')}
+  {% if tags.score %}${ids.map((k, n) => `<input class="r P${n}" type="radio" name="p-{{id}}" id="p${n}-{{id}}"${k === id ? ' checked' : ''}>`).join('')}{% endif %}
+  {%- assign LS = "${LANGS.join(',')}" | split: "," -%}
+  {% for L in LS %}<div class="lang l-{{L}}">
+  ${t}
+  </div>{% endfor %}
+  <div class="pick">${LANGS.map(l => `<label for="l-${l}-{{id}}" class="l-${l}">${l.toUpperCase()}</label>`).join('')}</div>
+  </div>{% endif %}`;
+}
+
+// Bis Zoom 10 die bisherigen Punkte und Sterne, darueber die Ringe.
+function layers() {
+  const old = ['camp-hitarea', 'camp-star', 'camp-dot', 'camp-stars'], L = [];
+  const size = (a, b) => ['interpolate', ['linear'], ['get', 'score'], 0, a, 100, b];
+  for (const l of structuredClone(doc.style.layers)) {
+    if (/^camp-(disc|tent)$/.test(l.id)) continue;
+    if (old.includes(l.id)) {
+      l.maxzoom = 10.2;
+      for (const k of ['icon-opacity', 'text-opacity']) if (Array.isArray(l.paint[k])) l.paint[k] = ['interpolate', ['linear'], ['zoom'], 9.8, 1, 10.2, 0];
+    }
+    if (l.id === 'camp-label') {
+      L.push({ id: 'camp-seal', type: 'symbol', minzoom: 9.8, filter: ['has', 'score'],
+        layout: { 'icon-image': ['get', 'img'], 'icon-size': ['interpolate', ['linear'], ['zoom'], 10, size(0.42, 0.78), 12, size(0.52, 0.96), 16, size(0.66, 1.15)],
+          'icon-overlap': 'always', 'icon-ignore-placement': true, 'symbol-sort-key': ['get', 'score'] },
+        paint: { 'icon-opacity': ['interpolate', ['linear'], ['zoom'], 9.8, 0, 10.2, 1] } });
+      l.layout['text-offset'] = [0, 2];
+    }
+    L.push(l);
+  }
+  return L;
+}
+
+function control(id) {
+  const html = `<div class="maplibregl-ctrl maplibregl-ctrl-group p"><div class="s">${ids.map(k => k === id ? `<b>${P[k].n[0]}</b>` : `<a href="${link(k)}">${P[k].n[0]}</a>`).join('')}</div>
+<details><summary>So liest du die Bubbles</summary><div class="l"><svg viewBox="-26 -26 52 52" width="58" height="58"><circle r="25" fill="#fff"/><g transform="rotate(-90)" fill="none" stroke-width="6">${(() => { const C = 2 * Math.PI * 20.5; let o = 0; return CATS.map(([, c], i) => { const L = C * P[id].max[i] / 100, s = `<circle r="20.5" stroke="#dde3e6" stroke-dasharray="${(L - 2).toFixed(1)} 130" stroke-dashoffset="${(-o).toFixed(1)}"/><circle r="20.5" stroke="${c}" stroke-dasharray="${((L - 2) * [1, .6, .8, .5][i]).toFixed(1)} 130" stroke-dashoffset="${(-o).toFixed(1)}"/>`; o += L; return s; }).join(''); })()}</g><circle r="15.5" fill="#2E9E52"/></svg>
+<div><b>Zahl</b> Punkte von 100<br><b>Ring</b> ${['Sanitär', 'Versorgung', 'Gastronomie', 'Attraktion'].map((n, i) => `<i style="background:${CATS[i][1]}"></i>${n}`).join(' ')}. Lange Bögen zählen viel, volle Bögen sind erfüllt.<br><b>Mitte</b> <i style="background:#2563C9"></i>Deluxe <i style="background:#2E9E52"></i>Komfort <i style="background:#A03CB0"></i>Glamping <i style="background:#E8A33D"></i>Standard <i style="background:#D4562B"></i>Einfach <i style="background:#7A8794"></i>Einzelplatz <i style="background:#9AA5B1"></i>unbekannt<br><b>Zacken</b> Platz mit Sternen, Anzahl in der kleinen Marke</div></div></details></div>`;
+  const css = '.p{padding:5px;border-radius:12px;font:14px system-ui,sans-serif;color:#17262e;max-width:min(400px,calc(100vw - 70px))}.s{display:flex;flex-wrap:wrap}.s a,.s b{padding:8px 11px;border-radius:8px;color:inherit;text-decoration:none;font-weight:600}.s b{background:#17262e;color:#fff}.s a:hover{background:#eef1f3}summary{padding:6px 11px;cursor:pointer;font-size:13px;font-weight:600}.l{display:flex;gap:12px;padding:4px 11px 10px;font-size:12.5px;line-height:1.65}.l svg{flex:none}.l i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 3px}';
+  return { type: 'HTMLControl', position: 'top-left', options: { html, css } };
+}
+
+fs.mkdirSync(out, { recursive: true });
+for (const id of ids) {
+  const o = { server: doc.server, popupOnHover: false, options: { center: [8.2, 56], zoom: 11 },
+    controls: [control(id), { type: 'NavigationControl', position: 'top-right' }, { type: 'GeolocateControl', position: 'top-right' }, { type: 'ScaleControl', position: 'bottom-left' }],
+    popupTemplate: popup(id), transform: transform(id), style: { layers: layers() } };
+  const text = yaml.dump(o, { lineWidth: -1 });
+  if (/^---/m.test(text)) throw Error('--- im Kopf');
+  fs.writeFileSync(`${out}/karte-${id}.ultra`, `---\n# TESTKARTE, Maßstab ${P[id].n[0]}. Gebaut von entwurf/bauen.mjs, nicht von Hand ändern.\n${text}---\n${query}`);
+}

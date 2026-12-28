@@ -1,5 +1,5 @@
 ---
-# ENTWURF 1 "Ultra Plus", Maßstab Familie. Nicht die öffentliche Karte.
+# TESTKARTE, Maßstab Familie. Gebaut von entwurf/bauen.mjs, nicht von Hand ändern.
 server: https://overpass.openstreetmap.fr/api/interpreter
 popupOnHover: false
 options:
@@ -11,8 +11,11 @@ controls:
   - type: HTMLControl
     position: top-left
     options:
-      html: <div class="maplibregl-ctrl maplibregl-ctrl-group p"><div class="s"><a href="https://overpass-ultra.us/#run&map&query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/claude/entwurf-ultra-plus-1798458555/entwurf/karte-ausgewogen.ultra">Ausgewogen</a><a href="https://overpass-ultra.us/#run&map&query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/claude/entwurf-ultra-plus-1798458555/entwurf/karte-wohnmobil.ultra">Wohnmobil</a><b>Familie</b><a href="https://overpass-ultra.us/#run&map&query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/claude/entwurf-ultra-plus-1798458555/entwurf/karte-ohne-auto.ultra">Ohne Auto</a></div><details><summary>So liest du die Bubbles</summary><p>Die Zahl ist die Punktzahl. Jeder Bogen steht für eine Gruppe, seine Länge für ihr Gewicht, die Farbe für die erreichten Punkte.</p><p><i style="background:#734a08"></i>Sanitär <i style="background:#ac39ac"></i>Einkauf <i style="background:#C77400"></i>Essen gehen <i style="background:#0d7a52"></i>Freizeit</p></details></div>
-      css: .p{padding:5px;border-radius:12px;font:600 14px sans-serif;color:#17262e;max-width:380px}.s{display:flex;flex-wrap:wrap}.s a,.s b{padding:8px 11px;border-radius:8px;color:inherit;text-decoration:none;font-weight:600}.s b{background:#17262e;color:#fff}.s a:hover{background:#eef1f2}summary{padding:6px 11px;cursor:pointer;font-size:13px}p{margin:4px 11px 9px;font-weight:400;font-size:13px;line-height:1.45}i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 8px}
+      html: |-
+        <div class="maplibregl-ctrl maplibregl-ctrl-group p"><div class="s"><a href="https://overpass-ultra.us/#run&map&query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/claude/entwurf-ultra-plus-1798458555/entwurf/karte-ausgewogen.ultra">Ausgewogen</a><a href="https://overpass-ultra.us/#run&map&query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/claude/entwurf-ultra-plus-1798458555/entwurf/karte-wohnmobil.ultra">Wohnmobil</a><b>Familie</b><a href="https://overpass-ultra.us/#run&map&query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/claude/entwurf-ultra-plus-1798458555/entwurf/karte-ohne-auto.ultra">Ohne Auto</a></div>
+        <details><summary>So liest du die Bubbles</summary><div class="l"><svg viewBox="-26 -26 52 52" width="58" height="58"><circle r="25" fill="#fff"/><g transform="rotate(-90)" fill="none" stroke-width="6"><circle r="20.5" stroke="#dde3e6" stroke-dasharray="46.9 130" stroke-dashoffset="0.0"/><circle r="20.5" stroke="#734a08" stroke-dasharray="46.9 130" stroke-dashoffset="0.0"/><circle r="20.5" stroke="#dde3e6" stroke-dasharray="26.3 130" stroke-dashoffset="-48.9"/><circle r="20.5" stroke="#ac39ac" stroke-dasharray="15.8 130" stroke-dashoffset="-48.9"/><circle r="20.5" stroke="#dde3e6" stroke-dasharray="13.5 130" stroke-dashoffset="-77.3"/><circle r="20.5" stroke="#C77400" stroke-dasharray="10.8 130" stroke-dashoffset="-77.3"/><circle r="20.5" stroke="#dde3e6" stroke-dasharray="34.1 130" stroke-dashoffset="-92.7"/><circle r="20.5" stroke="#0d7a52" stroke-dasharray="17.0 130" stroke-dashoffset="-92.7"/></g><circle r="15.5" fill="#2E9E52"/></svg>
+        <div><b>Zahl</b> Punkte von 100<br><b>Ring</b> <i style="background:#734a08"></i>Sanitär <i style="background:#ac39ac"></i>Versorgung <i style="background:#C77400"></i>Gastronomie <i style="background:#0d7a52"></i>Attraktion. Lange Bögen zählen viel, volle Bögen sind erfüllt.<br><b>Mitte</b> <i style="background:#2563C9"></i>Deluxe <i style="background:#2E9E52"></i>Komfort <i style="background:#A03CB0"></i>Glamping <i style="background:#E8A33D"></i>Standard <i style="background:#D4562B"></i>Einfach <i style="background:#7A8794"></i>Einzelplatz <i style="background:#9AA5B1"></i>unbekannt<br><b>Zacken</b> Platz mit Sternen, Anzahl in der kleinen Marke</div></div></details></div>
+      css: .p{padding:5px;border-radius:12px;font:14px system-ui,sans-serif;color:#17262e;max-width:min(400px,calc(100vw - 70px))}.s{display:flex;flex-wrap:wrap}.s a,.s b{padding:8px 11px;border-radius:8px;color:inherit;text-decoration:none;font-weight:600}.s b{background:#17262e;color:#fff}.s a:hover{background:#eef1f3}summary{padding:6px 11px;cursor:pointer;font-size:13px;font-weight:600}.l{display:flex;gap:12px;padding:4px 11px 10px;font-size:12.5px;line-height:1.65}.l svg{flex:none}.l i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 3px}
   - type: NavigationControl
     position: top-right
   - type: GeolocateControl
@@ -20,10 +23,19 @@ controls:
   - type: ScaleControl
     position: bottom-left
 popupTemplate: |-
-  {%- comment -%}Card language. The transform writes tags.lg from the browser or
+  {% if tags.c or tags.score %}<div class="card"><style>.card{width:300px;max-width:100%;font:12.5px/1.4 system-ui,sans-serif;color:#17262e}.r{position:absolute;opacity:0;pointer-events:none}.only,.lang{display:none}
+  .L-de:checked~.lang.l-de{display:block}.L-de:checked~.pick .l-de{background:#17262e;color:#fff}.L-de:focus-visible~.pick .l-de{outline:3px solid #1d6fd1;outline-offset:1px}.L-en:checked~.lang.l-en{display:block}.L-en:checked~.pick .l-en{background:#17262e;color:#fff}.L-en:focus-visible~.pick .l-en{outline:3px solid #1d6fd1;outline-offset:1px}.L-fr:checked~.lang.l-fr{display:block}.L-fr:checked~.pick .l-fr{background:#17262e;color:#fff}.L-fr:focus-visible~.pick .l-fr{outline:3px solid #1d6fd1;outline-offset:1px}.L-es:checked~.lang.l-es{display:block}.L-es:checked~.pick .l-es{background:#17262e;color:#fff}.L-es:focus-visible~.pick .l-es{outline:3px solid #1d6fd1;outline-offset:1px}.L-it:checked~.lang.l-it{display:block}.L-it:checked~.pick .l-it{background:#17262e;color:#fff}.L-it:focus-visible~.pick .l-it{outline:3px solid #1d6fd1;outline-offset:1px}
+  .P0:checked~.lang .q0{display:block}.P0:checked~.lang .in.q0{display:inline}.P0:checked~.lang .t0{background:#17262e;color:#fff}.P0:focus-visible~.lang .t0{outline:3px solid #1d6fd1;outline-offset:-3px}.P1:checked~.lang .q1{display:block}.P1:checked~.lang .in.q1{display:inline}.P1:checked~.lang .t1{background:#17262e;color:#fff}.P1:focus-visible~.lang .t1{outline:3px solid #1d6fd1;outline-offset:-3px}.P2:checked~.lang .q2{display:block}.P2:checked~.lang .in.q2{display:inline}.P2:checked~.lang .t2{background:#17262e;color:#fff}.P2:focus-visible~.lang .t2{outline:3px solid #1d6fd1;outline-offset:-3px}.P3:checked~.lang .q3{display:block}.P3:checked~.lang .in.q3{display:inline}.P3:checked~.lang .t3{background:#17262e;color:#fff}.P3:focus-visible~.lang .t3{outline:3px solid #1d6fd1;outline-offset:-3px}
+  .tabs{display:flex;gap:2px;margin-top:11px;border-radius:8px;overflow:hidden;text-align:center;font-size:10.5px}.tabs label{flex:1 1 0;min-width:0;padding:6px 1px;background:#eef1f3;cursor:pointer}.tabs label:hover,.pick label:hover{background:#d9e0e4}.tabs b{display:block;font-size:16px;line-height:1.2}
+  .pick{display:flex;gap:2px;margin-top:11px;font-size:11px;font-weight:600}.pick label{padding:4px 7px;border-radius:5px;cursor:pointer;color:#4c5f69}</style>
+    <input class="r L-de" type="radio" name="l-{{id}}" id="l-de-{{id}}"{% if tags.lg == "de" %} checked{% endif %}><input class="r L-en" type="radio" name="l-{{id}}" id="l-en-{{id}}"{% if tags.lg == "en" %} checked{% endif %}><input class="r L-fr" type="radio" name="l-{{id}}" id="l-fr-{{id}}"{% if tags.lg == "fr" %} checked{% endif %}><input class="r L-es" type="radio" name="l-{{id}}" id="l-es-{{id}}"{% if tags.lg == "es" %} checked{% endif %}><input class="r L-it" type="radio" name="l-{{id}}" id="l-it-{{id}}"{% if tags.lg == "it" %} checked{% endif %}>
+    {% if tags.score %}<input class="r P0" type="radio" name="p-{{id}}" id="p0-{{id}}"><input class="r P1" type="radio" name="p-{{id}}" id="p1-{{id}}"><input class="r P2" type="radio" name="p-{{id}}" id="p2-{{id}}" checked><input class="r P3" type="radio" name="p-{{id}}" id="p3-{{id}}">{% endif %}
+    {%- assign LS = "de,en,fr,es,it" | split: "," -%}
+    {% for L in LS %}<div class="lang l-{{L}}">
+    {%- comment -%}Card language. The transform writes tags.lg from the browser or
   from the UI setting at the top of the transform. Unknown falls back to English.
   {%- endcomment -%}
-  {%- case tags.lg -%}
+  {%- case L -%}
   {%- when 'de' -%}
   {%- assign T_dec = ',' -%}
   {%- assign T_san = 'Sanitär' -%}{%- assign T_ver = 'Versorgung' -%}{%- assign T_gas = 'Gastronomie' -%}
@@ -120,11 +132,16 @@ popupTemplate: |-
   {%- assign T_customers = 'Guests only' -%}{%- assign T_data = 'Data' -%}{%- assign T_of = 'of' -%}
   {%- assign T_known = 'facts recorded' -%}{%- assign T_unknown = 'not recorded' -%}
   {%- endcase -%}
-  {%- assign chip = 'background:#eef1f4; border-radius:9px; padding:2px 7px; white-space:nowrap;' -%}
-  {%- assign chipJa = 'background:#e4f2e8; border-radius:9px; padding:2px 7px; white-space:nowrap;' -%}
-  {%- assign chipNein = 'background:#fbe3dc; color:#9c3316; border-radius:9px; padding:2px 7px; white-space:nowrap;' -%}
-  {%- assign chipFehlt = 'background:#f3f0ee; color:#8a5a4a; border-radius:9px; padding:2px 7px; white-space:nowrap;' -%}
-  {%- assign chipStern = 'background:#fff4d6; border-radius:9px; padding:2px 7px; white-space:nowrap;' -%}
+  {%- case L -%}{%- when 'de' -%}{%- assign T_here = 'am Platz' -%}{%- assign T_none = 'nichts in der Nähe' -%}{%- assign T_whole = 'Ganze Karte so bewerten' -%}{%- assign T_p0 = 'Ausgewogen' -%}{%- assign T_p1 = 'Wohnmobil' -%}{%- assign T_p2 = 'Familie' -%}{%- assign T_p3 = 'Ohne Auto' -%}
+    {%- when 'fr' -%}{%- assign T_here = 'sur place' -%}{%- assign T_none = 'rien à proximité' -%}{%- assign T_whole = 'Noter toute la carte ainsi' -%}{%- assign T_p0 = 'Équilibré' -%}{%- assign T_p1 = 'Camping-car' -%}{%- assign T_p2 = 'Famille' -%}{%- assign T_p3 = 'Sans voiture' -%}
+    {%- when 'es' -%}{%- assign T_here = 'en el lugar' -%}{%- assign T_none = 'nada cerca' -%}{%- assign T_whole = 'Puntuar así todo el mapa' -%}{%- assign T_p0 = 'Equilibrado' -%}{%- assign T_p1 = 'Autocaravana' -%}{%- assign T_p2 = 'Familia' -%}{%- assign T_p3 = 'Sin coche' -%}
+    {%- when 'it' -%}{%- assign T_here = 'sul posto' -%}{%- assign T_none = 'nulla vicino' -%}{%- assign T_whole = 'Valuta così tutta la mappa' -%}{%- assign T_p0 = 'Equilibrato' -%}{%- assign T_p1 = 'Camper' -%}{%- assign T_p2 = 'Famiglia' -%}{%- assign T_p3 = 'Senza auto' -%}
+    {%- else -%}{%- assign T_here = 'on site' -%}{%- assign T_none = 'nothing nearby' -%}{%- assign T_whole = 'Score the whole map this way' -%}{%- assign T_p0 = 'Balanced' -%}{%- assign T_p1 = 'Motorhome' -%}{%- assign T_p2 = 'Family' -%}{%- assign T_p3 = 'No car' -%}{%- endcase -%}
+    {%- assign chip = 'display:inline-block; border-radius:6px; padding:3px 8px; margin:0 1px 5px 0; line-height:1.35; white-space:nowrap; background:#eef1f3; color:#26363f;' -%}
+  {%- assign chipJa = 'display:inline-block; border-radius:6px; padding:3px 8px; margin:0 1px 5px 0; line-height:1.35; white-space:nowrap; background:#e2f1e7; color:#14512f;' -%}
+  {%- assign chipNein = 'display:inline-block; border-radius:6px; padding:3px 8px; margin:0 1px 5px 0; line-height:1.35; white-space:nowrap; background:#fbe3dc; color:#8c2f17; font-weight:600;' -%}
+  {%- assign chipFehlt = 'display:inline-block; border-radius:6px; padding:3px 8px; margin:0 1px 5px 0; line-height:1.35; white-space:nowrap; background:#fff; color:#7c4a39; box-shadow:inset 0 0 0 1px #dcc8c0;' -%}
+  {%- assign chipStern = 'display:inline-block; border-radius:6px; padding:3px 8px; margin:0 1px 5px 0; line-height:1.35; white-space:nowrap; background:#fff0c7; color:#5c4300; font-weight:600;' -%}
   {%- assign link = 'color:#0066cc; text-decoration:none;' -%}
   {%- assign linkGrau = 'color:#8a94a0; text-decoration:none;' -%}
   {%- assign u = 'text-decoration:underline;' -%}
@@ -136,7 +153,7 @@ popupTemplate: |-
       {% if tags.c == "san" %}{{T_san}}{% elsif tags.c == "ver" %}{{T_ver}}{% elsif tags.c == "gas" %}{{T_gas}}{% else %}{{T_att}}{% endif %}
     </div>
     <div style="font-weight:700; color:#1c2b3a; font-size:14px;">{{tags.n | default: tags.v}}</div>
-    <div style="color:#777; font-size:11px; margin-top:1px;">{{tags.v}}</div>
+    <div style="color:#4c5f69; font-size:11.5px; margin-top:1px;">{{tags.v}}</div>
     {% if tags.acc %}<div style="margin-top:4px; color:#9c3316;">⚠️&nbsp;{% if tags.acc == "customers" %}{{T_customers}}{% else %}{{T_private}}{% endif %}</div>{% endif %}
     {% if tags.opening_hours %}<div style="margin-top:4px; color:#555;">🕐&nbsp;{{tags.opening_hours}}</div>{% endif %}
     <div style="margin-top:6px; padding-top:5px; border-top:1px solid #e2e6ea; font-size:11px;">
@@ -144,10 +161,116 @@ popupTemplate: |-
       <a href="https://www.openstreetmap.org/{{type}}/{{id}}" target="_blank" style="{{linkGrau}}">🗺️&nbsp;<span style="{{u}}">OSM</span></a>
     </div>
   </div>
-  {% elsif tags.tourism == "camp_site" or tags.tourism == "caravan_site" %}<div style="width:280px;font-family:sans-serif;font-size:13px;color:#17262e"><div style="font-size:17px;font-weight:700;line-height:1.25;margin-bottom:3px">{{tags.name | default: "Platz ohne Namen"}}</div><div style="color:#4c5f69;margin-bottom:9px">{{tags.score}} von 100 Punkten{% if tags.st %}, {{tags.st}} Sterne{% endif %}</div>
-  {% if tags.a_wc == "yes" %}<span class="y" style="display:inline-block;font-size:12px;padding:3px 7px;border-radius:5px;margin:0 1px 4px 0;background:#e6f1ea;color:#165234">Toilette</span> {% elsif tags.a_wc == "no" %}<span style="display:inline-block;font-size:12px;padding:3px 7px;border-radius:5px;margin:0 1px 4px 0;background:#fbe9e4;color:#8c2f17">✕ Toilette</span> {% else %}<span style="display:inline-block;font-size:12px;padding:3px 7px;border-radius:5px;margin:0 1px 4px 0;background:#eff2f3;color:#5a6b74">Toilette unbekannt</span> {% endif %}{% if tags.a_sh == "yes" %}<span class="y" style="display:inline-block;font-size:12px;padding:3px 7px;border-radius:5px;margin:0 1px 4px 0;background:#e6f1ea;color:#165234">Dusche</span> {% elsif tags.a_sh == "no" %}<span style="display:inline-block;font-size:12px;padding:3px 7px;border-radius:5px;margin:0 1px 4px 0;background:#fbe9e4;color:#8c2f17">✕ Dusche</span> {% else %}<span style="display:inline-block;font-size:12px;padding:3px 7px;border-radius:5px;margin:0 1px 4px 0;background:#eff2f3;color:#5a6b74">Dusche unbekannt</span> {% endif %}{% if tags.a_dw == "yes" %}<span class="y" style="display:inline-block;font-size:12px;padding:3px 7px;border-radius:5px;margin:0 1px 4px 0;background:#e6f1ea;color:#165234">Trinkwasser</span> {% elsif tags.a_dw == "no" %}<span style="display:inline-block;font-size:12px;padding:3px 7px;border-radius:5px;margin:0 1px 4px 0;background:#fbe9e4;color:#8c2f17">✕ Trinkwasser</span> {% else %}<span style="display:inline-block;font-size:12px;padding:3px 7px;border-radius:5px;margin:0 1px 4px 0;background:#eff2f3;color:#5a6b74">Trinkwasser unbekannt</span> {% endif %}{% if tags.a_du == "yes" %}<span class="y" style="display:inline-block;font-size:12px;padding:3px 7px;border-radius:5px;margin:0 1px 4px 0;background:#e6f1ea;color:#165234">Entsorgung</span> {% elsif tags.a_du == "no" %}<span style="display:inline-block;font-size:12px;padding:3px 7px;border-radius:5px;margin:0 1px 4px 0;background:#fbe9e4;color:#8c2f17">✕ Entsorgung</span> {% else %}<span style="display:inline-block;font-size:12px;padding:3px 7px;border-radius:5px;margin:0 1px 4px 0;background:#eff2f3;color:#5a6b74">Entsorgung unbekannt</span> {% endif %}{% if tags.a_el == "yes" %}<span class="y" style="display:inline-block;font-size:12px;padding:3px 7px;border-radius:5px;margin:0 1px 4px 0;background:#e6f1ea;color:#165234">Strom</span> {% elsif tags.a_el == "no" %}<span style="display:inline-block;font-size:12px;padding:3px 7px;border-radius:5px;margin:0 1px 4px 0;background:#fbe9e4;color:#8c2f17">✕ Strom</span> {% else %}<span style="display:inline-block;font-size:12px;padding:3px 7px;border-radius:5px;margin:0 1px 4px 0;background:#eff2f3;color:#5a6b74">Strom unbekannt</span> {% endif %}{% if tags.a_net == "yes" %}<span class="y" style="display:inline-block;font-size:12px;padding:3px 7px;border-radius:5px;margin:0 1px 4px 0;background:#e6f1ea;color:#165234">Internet</span> {% elsif tags.a_net == "no" %}<span style="display:inline-block;font-size:12px;padding:3px 7px;border-radius:5px;margin:0 1px 4px 0;background:#fbe9e4;color:#8c2f17">✕ Internet</span> {% else %}<span style="display:inline-block;font-size:12px;padding:3px 7px;border-radius:5px;margin:0 1px 4px 0;background:#eff2f3;color:#5a6b74">Internet unbekannt</span> {% endif %}
-  <table style="width:100%;border-collapse:collapse;margin:9px 0;text-align:center;font-size:11px;color:#4c5f69"><tr><td style="border:1px solid #dde3e6;padding:5px 2px;width:25%"><b style="display:block;font-size:17px;color:#17262e">{{tags.p_ausgewogen}}</b>Ausgewogen</td><td style="border:1px solid #dde3e6;padding:5px 2px;width:25%"><b style="display:block;font-size:17px;color:#17262e">{{tags.p_wohnmobil}}</b>Wohnmobil</td><td style="border:1px solid #dde3e6;padding:5px 2px;width:25%;background:#eef4f3"><b style="display:block;font-size:17px;color:#17262e">{{tags.p_familie}}</b>Familie</td><td style="border:1px solid #dde3e6;padding:5px 2px;width:25%"><b style="display:block;font-size:17px;color:#17262e">{{tags.p_ohne_auto}}</b>Ohne Auto</td></tr></table>
-  {% if tags.r_acc or tags.r_grp or tags.r_perm %}<div style="color:#8c2f17;margin-bottom:6px">Eingeschränkt nutzbar</div>{% endif %}<a href="https://www.google.com/maps/dir/?api=1&destination={{tags.nav_lat}},{{tags.nav_lon}}" style="font-weight:700">Route</a>{% if tags.website %} &nbsp; <a href="{{tags.website | escape}}" style="font-weight:700">Website</a>{% endif %} &nbsp; <a href="https://www.openstreetmap.org/{{type}}/{{id}}" style="font-weight:700">OSM</a></div>{% endif %}
+  {% elsif tags.tourism == "camp_site" or tags.tourism == "caravan_site" %}
+  <div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div style="flex:none;"><svg class="only q0" viewBox="-39 -39 78 78" width="86" height="86" style="margin:-10px -9px -10px -13px;">{% if tags.st %}<polygon points="0.0,-37.0 12.9,-17.8 35.2,-11.4 20.9,6.8 21.7,29.9 0.0,22.0 -21.7,29.9 -20.9,6.8 -35.2,-11.4 -12.9,-17.8" fill="{{tags.col}}"/>{% endif %}<circle r="25" fill="#fff"/><g transform="rotate(-90)" fill="none" stroke-width="6"><circle r="20.5" stroke="#dde3e6" stroke-dasharray="56.0 130" stroke-dashoffset="0.0"/>{% if tags.s0_san > 0 %}<circle r="20.5" stroke="#734a08" stroke-dasharray="{{tags.s0_san | times: 1.2436 | round: 1}} 130" stroke-dashoffset="0.0"/>{% endif %}<circle r="20.5" stroke="#dde3e6" stroke-dasharray="30.2 130" stroke-dashoffset="-58.0"/>{% if tags.s0_ver > 0 %}<circle r="20.5" stroke="#ac39ac" stroke-dasharray="{{tags.s0_ver | times: 1.2081 | round: 1}} 130" stroke-dashoffset="-58.0"/>{% endif %}<circle r="20.5" stroke="#dde3e6" stroke-dasharray="21.2 130" stroke-dashoffset="-90.2"/>{% if tags.s0_gas > 0 %}<circle r="20.5" stroke="#C77400" stroke-dasharray="{{tags.s0_gas | times: 1.1769 | round: 1}} 130" stroke-dashoffset="-90.2"/>{% endif %}<circle r="20.5" stroke="#dde3e6" stroke-dasharray="13.5 130" stroke-dashoffset="-113.3"/>{% if tags.s0_att > 0 %}<circle r="20.5" stroke="#0d7a52" stroke-dasharray="{{tags.s0_att | times: 1.1214 | round: 1}} 130" stroke-dashoffset="-113.3"/>{% endif %}</g><circle r="15.5" fill="{{tags.col}}"/><text y="5.8" text-anchor="middle" font-weight="700" font-size="{% if tags.s0 > 99 %}14{% else %}16.5{% endif %}" fill="{% if tags.qr == 3 or tags.qr > 4 %}#17262e{% else %}#fff{% endif %}">{{tags.s0}}</text>{% if tags.st %}<circle cx="21" cy="21" r="10" fill="#fff" stroke="{{tags.col}}" stroke-width="2.5"/><text x="21" y="25.3" text-anchor="middle" font-weight="700" font-size="12" fill="#17262e">{{tags.st}}</text>{% endif %}</svg><svg class="only q1" viewBox="-39 -39 78 78" width="86" height="86" style="margin:-10px -9px -10px -13px;">{% if tags.st %}<polygon points="0.0,-37.0 12.9,-17.8 35.2,-11.4 20.9,6.8 21.7,29.9 0.0,22.0 -21.7,29.9 -20.9,6.8 -35.2,-11.4 -12.9,-17.8" fill="{{tags.col}}"/>{% endif %}<circle r="25" fill="#fff"/><g transform="rotate(-90)" fill="none" stroke-width="6"><circle r="20.5" stroke="#dde3e6" stroke-dasharray="62.4 130" stroke-dashoffset="0.0"/>{% if tags.s1_san > 0 %}<circle r="20.5" stroke="#734a08" stroke-dasharray="{{tags.s1_san | times: 1.2481 | round: 1}} 130" stroke-dashoffset="0.0"/>{% endif %}<circle r="20.5" stroke="#dde3e6" stroke-dasharray="30.2 130" stroke-dashoffset="-64.4"/>{% if tags.s1_ver > 0 %}<circle r="20.5" stroke="#ac39ac" stroke-dasharray="{{tags.s1_ver | times: 1.2081 | round: 1}} 130" stroke-dashoffset="-64.4"/>{% endif %}<circle r="20.5" stroke="#dde3e6" stroke-dasharray="19.9 130" stroke-dashoffset="-96.6"/>{% if tags.s1_gas > 0 %}<circle r="20.5" stroke="#C77400" stroke-dasharray="{{tags.s1_gas | times: 1.1704 | round: 1}} 130" stroke-dashoffset="-96.6"/>{% endif %}<circle r="20.5" stroke="#dde3e6" stroke-dasharray="8.3 130" stroke-dashoffset="-118.5"/>{% if tags.s1_att > 0 %}<circle r="20.5" stroke="#0d7a52" stroke-dasharray="{{tags.s1_att | times: 1.0381 | round: 1}} 130" stroke-dashoffset="-118.5"/>{% endif %}</g><circle r="15.5" fill="{{tags.col}}"/><text y="5.8" text-anchor="middle" font-weight="700" font-size="{% if tags.s1 > 99 %}14{% else %}16.5{% endif %}" fill="{% if tags.qr == 3 or tags.qr > 4 %}#17262e{% else %}#fff{% endif %}">{{tags.s1}}</text>{% if tags.st %}<circle cx="21" cy="21" r="10" fill="#fff" stroke="{{tags.col}}" stroke-width="2.5"/><text x="21" y="25.3" text-anchor="middle" font-weight="700" font-size="12" fill="#17262e">{{tags.st}}</text>{% endif %}</svg><svg class="only q2" viewBox="-39 -39 78 78" width="86" height="86" style="margin:-10px -9px -10px -13px;">{% if tags.st %}<polygon points="0.0,-37.0 12.9,-17.8 35.2,-11.4 20.9,6.8 21.7,29.9 0.0,22.0 -21.7,29.9 -20.9,6.8 -35.2,-11.4 -12.9,-17.8" fill="{{tags.col}}"/>{% endif %}<circle r="25" fill="#fff"/><g transform="rotate(-90)" fill="none" stroke-width="6"><circle r="20.5" stroke="#dde3e6" stroke-dasharray="46.9 130" stroke-dashoffset="0.0"/>{% if tags.s2_san > 0 %}<circle r="20.5" stroke="#734a08" stroke-dasharray="{{tags.s2_san | times: 1.2354 | round: 1}} 130" stroke-dashoffset="0.0"/>{% endif %}<circle r="20.5" stroke="#dde3e6" stroke-dasharray="26.3 130" stroke-dashoffset="-48.9"/>{% if tags.s2_ver > 0 %}<circle r="20.5" stroke="#ac39ac" stroke-dasharray="{{tags.s2_ver | times: 1.1971 | round: 1}} 130" stroke-dashoffset="-48.9"/>{% endif %}<circle r="20.5" stroke="#dde3e6" stroke-dasharray="13.5 130" stroke-dashoffset="-77.3"/>{% if tags.s2_gas > 0 %}<circle r="20.5" stroke="#C77400" stroke-dasharray="{{tags.s2_gas | times: 1.1214 | round: 1}} 130" stroke-dashoffset="-77.3"/>{% endif %}<circle r="20.5" stroke="#dde3e6" stroke-dasharray="34.1 130" stroke-dashoffset="-92.7"/>{% if tags.s2_att > 0 %}<circle r="20.5" stroke="#0d7a52" stroke-dasharray="{{tags.s2_att | times: 1.2166 | round: 1}} 130" stroke-dashoffset="-92.7"/>{% endif %}</g><circle r="15.5" fill="{{tags.col}}"/><text y="5.8" text-anchor="middle" font-weight="700" font-size="{% if tags.s2 > 99 %}14{% else %}16.5{% endif %}" fill="{% if tags.qr == 3 or tags.qr > 4 %}#17262e{% else %}#fff{% endif %}">{{tags.s2}}</text>{% if tags.st %}<circle cx="21" cy="21" r="10" fill="#fff" stroke="{{tags.col}}" stroke-width="2.5"/><text x="21" y="25.3" text-anchor="middle" font-weight="700" font-size="12" fill="#17262e">{{tags.st}}</text>{% endif %}</svg><svg class="only q3" viewBox="-39 -39 78 78" width="86" height="86" style="margin:-10px -9px -10px -13px;">{% if tags.st %}<polygon points="0.0,-37.0 12.9,-17.8 35.2,-11.4 20.9,6.8 21.7,29.9 0.0,22.0 -21.7,29.9 -20.9,6.8 -35.2,-11.4 -12.9,-17.8" fill="{{tags.col}}"/>{% endif %}<circle r="25" fill="#fff"/><g transform="rotate(-90)" fill="none" stroke-width="6"><circle r="20.5" stroke="#dde3e6" stroke-dasharray="43.1 130" stroke-dashoffset="0.0"/>{% if tags.s3_san > 0 %}<circle r="20.5" stroke="#734a08" stroke-dasharray="{{tags.s3_san | times: 1.2309 | round: 1}} 130" stroke-dashoffset="0.0"/>{% endif %}<circle r="20.5" stroke="#dde3e6" stroke-dasharray="56.0 130" stroke-dashoffset="-45.1"/>{% if tags.s3_ver > 0 %}<circle r="20.5" stroke="#ac39ac" stroke-dasharray="{{tags.s3_ver | times: 1.2436 | round: 1}} 130" stroke-dashoffset="-45.1"/>{% endif %}<circle r="20.5" stroke="#dde3e6" stroke-dasharray="17.3 130" stroke-dashoffset="-103.0"/>{% if tags.s3_gas > 0 %}<circle r="20.5" stroke="#C77400" stroke-dasharray="{{tags.s3_gas | times: 1.1547 | round: 1}} 130" stroke-dashoffset="-103.0"/>{% endif %}<circle r="20.5" stroke="#dde3e6" stroke-dasharray="4.4 130" stroke-dashoffset="-122.4"/>{% if tags.s3_att > 0 %}<circle r="20.5" stroke="#0d7a52" stroke-dasharray="{{tags.s3_att | times: 0.8881 | round: 1}} 130" stroke-dashoffset="-122.4"/>{% endif %}</g><circle r="15.5" fill="{{tags.col}}"/><text y="5.8" text-anchor="middle" font-weight="700" font-size="{% if tags.s3 > 99 %}14{% else %}16.5{% endif %}" fill="{% if tags.qr == 3 or tags.qr > 4 %}#17262e{% else %}#fff{% endif %}">{{tags.s3}}</text>{% if tags.st %}<circle cx="21" cy="21" r="10" fill="#fff" stroke="{{tags.col}}" stroke-width="2.5"/><text x="21" y="25.3" text-anchor="middle" font-weight="700" font-size="12" fill="#17262e">{{tags.st}}</text>{% endif %}</svg></div>
+        <div style="min-width:0;">
+          <div style="font-weight:700; font-size:17px; line-height:1.22;">{{tags.name | default: T_place}}</div>
+          <div style="color:#4c5f69; margin-top:2px;">{% if tags.kind == "motorhome" %}🚐{% elsif tags.kind == "tent" %}⛺{% elsif tags.kind == "shelter" %}🛖{% elsif tags.kind == "wild" %}🌲{% else %}🏕️{% endif %} {% if tags.tourism == "camp_site" %}{{T_campsite}}{% else %}{{T_pitchsite}}{% endif %}<span class="only in q0">, <b style="color:#17262e;">{{tags.s0}}/100</b></span><span class="only in q1">, <b style="color:#17262e;">{{tags.s1}}/100</b></span><span class="only in q2">, <b style="color:#17262e;">{{tags.s2}}/100</b></span><span class="only in q3">, <b style="color:#17262e;">{{tags.s3}}/100</b></span></div>
+        </div>
+      </div>
+      <div class="tabs"><label for="p0-{{id}}" class="t0"><b>{{tags.s0}}</b>{{T_p0}}</label><label for="p1-{{id}}" class="t1"><b>{{tags.s1}}</b>{{T_p1}}</label><label for="p2-{{id}}" class="t2"><b>{{tags.s2}}</b>{{T_p2}}</label><label for="p3-{{id}}" class="t3"><b>{{tags.s3}}</b>{{T_p3}}</label></div>
+      <div class="only q0">
+        <div style="display:flex; gap:2px; height:10px; margin:9px 0 6px;"><div style="flex:45 0 0; background:#dde3e6; overflow:hidden; border-radius:5px 0 0 5px;"><div style="height:100%; width:{{tags.s0_san | times: 100 | divided_by: 45}}%; background:#734a08;"></div></div><div style="flex:25 0 0; background:#dde3e6; overflow:hidden;"><div style="height:100%; width:{{tags.s0_ver | times: 100 | divided_by: 25}}%; background:#ac39ac;"></div></div><div style="flex:18 0 0; background:#dde3e6; overflow:hidden;"><div style="height:100%; width:{{tags.s0_gas | times: 100 | divided_by: 18}}%; background:#C77400;"></div></div><div style="flex:12 0 0; background:#dde3e6; overflow:hidden; border-radius:0 5px 5px 0;"><div style="height:100%; width:{{tags.s0_att | times: 100 | divided_by: 12}}%; background:#0d7a52;"></div></div></div>
+        <table style="width:100%; border-collapse:collapse; margin-bottom:9px;">
+          <tr><td style="padding:2px 6px 2px 0; white-space:nowrap; vertical-align:top;"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; background:#734a08; margin-right:6px;"></span>{{T_san}}</td><td style="padding:2px 6px; width:99%; color:#4c5f69;">{% if tags.d_san == 0 %}{% if tags.w_san %}{{tags.w_san | truncate: 24, "…"}}, {% endif %}{{T_here}}{% elsif tags.d_san %}{% if tags.w_san %}{{tags.w_san | truncate: 24, "…"}}, {% endif %}{{tags.d_san}}&nbsp;m{% else %}{{T_none}}{% endif %}</td><td style="padding:2px 0; text-align:right; white-space:nowrap; vertical-align:top;"><b>{{tags.s0_san | replace: ".", T_dec}}</b><span style="color:#5d6e77;">/45</span></td></tr>
+          <tr><td style="padding:2px 6px 2px 0; white-space:nowrap; vertical-align:top;"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; background:#ac39ac; margin-right:6px;"></span>{{T_ver}}</td><td style="padding:2px 6px; width:99%; color:#4c5f69;">{% if tags.d_ver == 0 %}{% if tags.w_ver %}{{tags.w_ver | truncate: 24, "…"}}, {% endif %}{{T_here}}{% elsif tags.d_ver %}{% if tags.w_ver %}{{tags.w_ver | truncate: 24, "…"}}, {% endif %}{{tags.d_ver}}&nbsp;m{% else %}{{T_none}}{% endif %}</td><td style="padding:2px 0; text-align:right; white-space:nowrap; vertical-align:top;"><b>{{tags.s0_ver | replace: ".", T_dec}}</b><span style="color:#5d6e77;">/25</span></td></tr>
+          <tr><td style="padding:2px 6px 2px 0; white-space:nowrap; vertical-align:top;"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; background:#C77400; margin-right:6px;"></span>{{T_gas}}</td><td style="padding:2px 6px; width:99%; color:#4c5f69;">{% if tags.d_gas == 0 %}{% if tags.w_gas %}{{tags.w_gas | truncate: 24, "…"}}, {% endif %}{{T_here}}{% elsif tags.d_gas %}{% if tags.w_gas %}{{tags.w_gas | truncate: 24, "…"}}, {% endif %}{{tags.d_gas}}&nbsp;m{% else %}{{T_none}}{% endif %}</td><td style="padding:2px 0; text-align:right; white-space:nowrap; vertical-align:top;"><b>{{tags.s0_gas | replace: ".", T_dec}}</b><span style="color:#5d6e77;">/18</span></td></tr>
+          <tr><td style="padding:2px 6px 2px 0; white-space:nowrap; vertical-align:top;"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; background:#0d7a52; margin-right:6px;"></span>{{T_att}}</td><td style="padding:2px 6px; width:99%; color:#4c5f69;">{% if tags.d_att == 0 %}{% if tags.w_att %}{{tags.w_att | truncate: 24, "…"}}, {% endif %}{{T_here}}{% elsif tags.d_att %}{% if tags.w_att %}{{tags.w_att | truncate: 24, "…"}}, {% endif %}{{tags.d_att}}&nbsp;m{% else %}{{T_none}}{% endif %}</td><td style="padding:2px 0; text-align:right; white-space:nowrap; vertical-align:top;"><b>{{tags.s0_att | replace: ".", T_dec}}</b><span style="color:#5d6e77;">/12</span></td></tr>
+        </table>
+        <div style="margin:-3px 0 9px;"><a href="https://overpass-ultra.us/#run&amp;map&amp;m=13/{{tags.nav_lat}}/{{tags.nav_lon}}&amp;query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/claude/entwurf-ultra-plus-1798458555/entwurf/karte-ausgewogen.ultra" style="color:#0a58a8; font-weight:600; text-decoration:underline; white-space:nowrap;">{{T_whole}}</a></div>
+      </div>
+      <div class="only q1">
+        <div style="display:flex; gap:2px; height:10px; margin:9px 0 6px;"><div style="flex:50 0 0; background:#dde3e6; overflow:hidden; border-radius:5px 0 0 5px;"><div style="height:100%; width:{{tags.s1_san | times: 100 | divided_by: 50}}%; background:#734a08;"></div></div><div style="flex:25 0 0; background:#dde3e6; overflow:hidden;"><div style="height:100%; width:{{tags.s1_ver | times: 100 | divided_by: 25}}%; background:#ac39ac;"></div></div><div style="flex:17 0 0; background:#dde3e6; overflow:hidden;"><div style="height:100%; width:{{tags.s1_gas | times: 100 | divided_by: 17}}%; background:#C77400;"></div></div><div style="flex:8 0 0; background:#dde3e6; overflow:hidden; border-radius:0 5px 5px 0;"><div style="height:100%; width:{{tags.s1_att | times: 100 | divided_by: 8}}%; background:#0d7a52;"></div></div></div>
+        <table style="width:100%; border-collapse:collapse; margin-bottom:9px;">
+          <tr><td style="padding:2px 6px 2px 0; white-space:nowrap; vertical-align:top;"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; background:#734a08; margin-right:6px;"></span>{{T_san}}</td><td style="padding:2px 6px; width:99%; color:#4c5f69;">{% if tags.d_san == 0 %}{% if tags.w_san %}{{tags.w_san | truncate: 24, "…"}}, {% endif %}{{T_here}}{% elsif tags.d_san %}{% if tags.w_san %}{{tags.w_san | truncate: 24, "…"}}, {% endif %}{{tags.d_san}}&nbsp;m{% else %}{{T_none}}{% endif %}</td><td style="padding:2px 0; text-align:right; white-space:nowrap; vertical-align:top;"><b>{{tags.s1_san | replace: ".", T_dec}}</b><span style="color:#5d6e77;">/50</span></td></tr>
+          <tr><td style="padding:2px 6px 2px 0; white-space:nowrap; vertical-align:top;"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; background:#ac39ac; margin-right:6px;"></span>{{T_ver}}</td><td style="padding:2px 6px; width:99%; color:#4c5f69;">{% if tags.d_ver == 0 %}{% if tags.w_ver %}{{tags.w_ver | truncate: 24, "…"}}, {% endif %}{{T_here}}{% elsif tags.d_ver %}{% if tags.w_ver %}{{tags.w_ver | truncate: 24, "…"}}, {% endif %}{{tags.d_ver}}&nbsp;m{% else %}{{T_none}}{% endif %}</td><td style="padding:2px 0; text-align:right; white-space:nowrap; vertical-align:top;"><b>{{tags.s1_ver | replace: ".", T_dec}}</b><span style="color:#5d6e77;">/25</span></td></tr>
+          <tr><td style="padding:2px 6px 2px 0; white-space:nowrap; vertical-align:top;"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; background:#C77400; margin-right:6px;"></span>{{T_gas}}</td><td style="padding:2px 6px; width:99%; color:#4c5f69;">{% if tags.d_gas == 0 %}{% if tags.w_gas %}{{tags.w_gas | truncate: 24, "…"}}, {% endif %}{{T_here}}{% elsif tags.d_gas %}{% if tags.w_gas %}{{tags.w_gas | truncate: 24, "…"}}, {% endif %}{{tags.d_gas}}&nbsp;m{% else %}{{T_none}}{% endif %}</td><td style="padding:2px 0; text-align:right; white-space:nowrap; vertical-align:top;"><b>{{tags.s1_gas | replace: ".", T_dec}}</b><span style="color:#5d6e77;">/17</span></td></tr>
+          <tr><td style="padding:2px 6px 2px 0; white-space:nowrap; vertical-align:top;"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; background:#0d7a52; margin-right:6px;"></span>{{T_att}}</td><td style="padding:2px 6px; width:99%; color:#4c5f69;">{% if tags.d_att == 0 %}{% if tags.w_att %}{{tags.w_att | truncate: 24, "…"}}, {% endif %}{{T_here}}{% elsif tags.d_att %}{% if tags.w_att %}{{tags.w_att | truncate: 24, "…"}}, {% endif %}{{tags.d_att}}&nbsp;m{% else %}{{T_none}}{% endif %}</td><td style="padding:2px 0; text-align:right; white-space:nowrap; vertical-align:top;"><b>{{tags.s1_att | replace: ".", T_dec}}</b><span style="color:#5d6e77;">/8</span></td></tr>
+        </table>
+        <div style="margin:-3px 0 9px;"><a href="https://overpass-ultra.us/#run&amp;map&amp;m=13/{{tags.nav_lat}}/{{tags.nav_lon}}&amp;query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/claude/entwurf-ultra-plus-1798458555/entwurf/karte-wohnmobil.ultra" style="color:#0a58a8; font-weight:600; text-decoration:underline; white-space:nowrap;">{{T_whole}}</a></div>
+      </div>
+      <div class="only q2">
+        <div style="display:flex; gap:2px; height:10px; margin:9px 0 6px;"><div style="flex:38 0 0; background:#dde3e6; overflow:hidden; border-radius:5px 0 0 5px;"><div style="height:100%; width:{{tags.s2_san | times: 100 | divided_by: 38}}%; background:#734a08;"></div></div><div style="flex:22 0 0; background:#dde3e6; overflow:hidden;"><div style="height:100%; width:{{tags.s2_ver | times: 100 | divided_by: 22}}%; background:#ac39ac;"></div></div><div style="flex:12 0 0; background:#dde3e6; overflow:hidden;"><div style="height:100%; width:{{tags.s2_gas | times: 100 | divided_by: 12}}%; background:#C77400;"></div></div><div style="flex:28 0 0; background:#dde3e6; overflow:hidden; border-radius:0 5px 5px 0;"><div style="height:100%; width:{{tags.s2_att | times: 100 | divided_by: 28}}%; background:#0d7a52;"></div></div></div>
+        <table style="width:100%; border-collapse:collapse; margin-bottom:9px;">
+          <tr><td style="padding:2px 6px 2px 0; white-space:nowrap; vertical-align:top;"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; background:#734a08; margin-right:6px;"></span>{{T_san}}</td><td style="padding:2px 6px; width:99%; color:#4c5f69;">{% if tags.d_san == 0 %}{% if tags.w_san %}{{tags.w_san | truncate: 24, "…"}}, {% endif %}{{T_here}}{% elsif tags.d_san %}{% if tags.w_san %}{{tags.w_san | truncate: 24, "…"}}, {% endif %}{{tags.d_san}}&nbsp;m{% else %}{{T_none}}{% endif %}</td><td style="padding:2px 0; text-align:right; white-space:nowrap; vertical-align:top;"><b>{{tags.s2_san | replace: ".", T_dec}}</b><span style="color:#5d6e77;">/38</span></td></tr>
+          <tr><td style="padding:2px 6px 2px 0; white-space:nowrap; vertical-align:top;"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; background:#ac39ac; margin-right:6px;"></span>{{T_ver}}</td><td style="padding:2px 6px; width:99%; color:#4c5f69;">{% if tags.d_ver == 0 %}{% if tags.w_ver %}{{tags.w_ver | truncate: 24, "…"}}, {% endif %}{{T_here}}{% elsif tags.d_ver %}{% if tags.w_ver %}{{tags.w_ver | truncate: 24, "…"}}, {% endif %}{{tags.d_ver}}&nbsp;m{% else %}{{T_none}}{% endif %}</td><td style="padding:2px 0; text-align:right; white-space:nowrap; vertical-align:top;"><b>{{tags.s2_ver | replace: ".", T_dec}}</b><span style="color:#5d6e77;">/22</span></td></tr>
+          <tr><td style="padding:2px 6px 2px 0; white-space:nowrap; vertical-align:top;"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; background:#C77400; margin-right:6px;"></span>{{T_gas}}</td><td style="padding:2px 6px; width:99%; color:#4c5f69;">{% if tags.d_gas == 0 %}{% if tags.w_gas %}{{tags.w_gas | truncate: 24, "…"}}, {% endif %}{{T_here}}{% elsif tags.d_gas %}{% if tags.w_gas %}{{tags.w_gas | truncate: 24, "…"}}, {% endif %}{{tags.d_gas}}&nbsp;m{% else %}{{T_none}}{% endif %}</td><td style="padding:2px 0; text-align:right; white-space:nowrap; vertical-align:top;"><b>{{tags.s2_gas | replace: ".", T_dec}}</b><span style="color:#5d6e77;">/12</span></td></tr>
+          <tr><td style="padding:2px 6px 2px 0; white-space:nowrap; vertical-align:top;"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; background:#0d7a52; margin-right:6px;"></span>{{T_att}}</td><td style="padding:2px 6px; width:99%; color:#4c5f69;">{% if tags.d_att == 0 %}{% if tags.w_att %}{{tags.w_att | truncate: 24, "…"}}, {% endif %}{{T_here}}{% elsif tags.d_att %}{% if tags.w_att %}{{tags.w_att | truncate: 24, "…"}}, {% endif %}{{tags.d_att}}&nbsp;m{% else %}{{T_none}}{% endif %}</td><td style="padding:2px 0; text-align:right; white-space:nowrap; vertical-align:top;"><b>{{tags.s2_att | replace: ".", T_dec}}</b><span style="color:#5d6e77;">/28</span></td></tr>
+        </table>
+      </div>
+      <div class="only q3">
+        <div style="display:flex; gap:2px; height:10px; margin:9px 0 6px;"><div style="flex:35 0 0; background:#dde3e6; overflow:hidden; border-radius:5px 0 0 5px;"><div style="height:100%; width:{{tags.s3_san | times: 100 | divided_by: 35}}%; background:#734a08;"></div></div><div style="flex:45 0 0; background:#dde3e6; overflow:hidden;"><div style="height:100%; width:{{tags.s3_ver | times: 100 | divided_by: 45}}%; background:#ac39ac;"></div></div><div style="flex:15 0 0; background:#dde3e6; overflow:hidden;"><div style="height:100%; width:{{tags.s3_gas | times: 100 | divided_by: 15}}%; background:#C77400;"></div></div><div style="flex:5 0 0; background:#dde3e6; overflow:hidden; border-radius:0 5px 5px 0;"><div style="height:100%; width:{{tags.s3_att | times: 100 | divided_by: 5}}%; background:#0d7a52;"></div></div></div>
+        <table style="width:100%; border-collapse:collapse; margin-bottom:9px;">
+          <tr><td style="padding:2px 6px 2px 0; white-space:nowrap; vertical-align:top;"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; background:#734a08; margin-right:6px;"></span>{{T_san}}</td><td style="padding:2px 6px; width:99%; color:#4c5f69;">{% if tags.d_san == 0 %}{% if tags.w_san %}{{tags.w_san | truncate: 24, "…"}}, {% endif %}{{T_here}}{% elsif tags.d_san %}{% if tags.w_san %}{{tags.w_san | truncate: 24, "…"}}, {% endif %}{{tags.d_san}}&nbsp;m{% else %}{{T_none}}{% endif %}</td><td style="padding:2px 0; text-align:right; white-space:nowrap; vertical-align:top;"><b>{{tags.s3_san | replace: ".", T_dec}}</b><span style="color:#5d6e77;">/35</span></td></tr>
+          <tr><td style="padding:2px 6px 2px 0; white-space:nowrap; vertical-align:top;"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; background:#ac39ac; margin-right:6px;"></span>{{T_ver}}</td><td style="padding:2px 6px; width:99%; color:#4c5f69;">{% if tags.d_ver == 0 %}{% if tags.w_ver %}{{tags.w_ver | truncate: 24, "…"}}, {% endif %}{{T_here}}{% elsif tags.d_ver %}{% if tags.w_ver %}{{tags.w_ver | truncate: 24, "…"}}, {% endif %}{{tags.d_ver}}&nbsp;m{% else %}{{T_none}}{% endif %}</td><td style="padding:2px 0; text-align:right; white-space:nowrap; vertical-align:top;"><b>{{tags.s3_ver | replace: ".", T_dec}}</b><span style="color:#5d6e77;">/45</span></td></tr>
+          <tr><td style="padding:2px 6px 2px 0; white-space:nowrap; vertical-align:top;"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; background:#C77400; margin-right:6px;"></span>{{T_gas}}</td><td style="padding:2px 6px; width:99%; color:#4c5f69;">{% if tags.d_gas == 0 %}{% if tags.w_gas %}{{tags.w_gas | truncate: 24, "…"}}, {% endif %}{{T_here}}{% elsif tags.d_gas %}{% if tags.w_gas %}{{tags.w_gas | truncate: 24, "…"}}, {% endif %}{{tags.d_gas}}&nbsp;m{% else %}{{T_none}}{% endif %}</td><td style="padding:2px 0; text-align:right; white-space:nowrap; vertical-align:top;"><b>{{tags.s3_gas | replace: ".", T_dec}}</b><span style="color:#5d6e77;">/15</span></td></tr>
+          <tr><td style="padding:2px 6px 2px 0; white-space:nowrap; vertical-align:top;"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; background:#0d7a52; margin-right:6px;"></span>{{T_att}}</td><td style="padding:2px 6px; width:99%; color:#4c5f69;">{% if tags.d_att == 0 %}{% if tags.w_att %}{{tags.w_att | truncate: 24, "…"}}, {% endif %}{{T_here}}{% elsif tags.d_att %}{% if tags.w_att %}{{tags.w_att | truncate: 24, "…"}}, {% endif %}{{tags.d_att}}&nbsp;m{% else %}{{T_none}}{% endif %}</td><td style="padding:2px 0; text-align:right; white-space:nowrap; vertical-align:top;"><b>{{tags.s3_att | replace: ".", T_dec}}</b><span style="color:#5d6e77;">/5</span></td></tr>
+        </table>
+        <div style="margin:-3px 0 9px;"><a href="https://overpass-ultra.us/#run&amp;map&amp;m=13/{{tags.nav_lat}}/{{tags.nav_lon}}&amp;query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/claude/entwurf-ultra-plus-1798458555/entwurf/karte-ohne-auto.ultra" style="color:#0a58a8; font-weight:600; text-decoration:underline; white-space:nowrap;">{{T_whole}}</a></div>
+      </div>
+      <div style="margin-bottom:1px;">
+      {%- comment -%} 1. stars  2. red exclusions  3. green confirmations  4. grey facts  5. recorded as missing {%- endcomment -%}
+      {% if tags.st %}<span style="{{chipStern}}">★&nbsp;{{tags.st}} {% if tags.st == "1" %}{{T_star}}{% else %}{{T_stars}}{% endif %}</span>{% endif %}
+      {% if tags.a_ca == "no" %}<span style="{{chipNein}}">✕&nbsp;{{T_nocaravan}}</span>{% endif %}
+      {% if tags.a_te == "no" %}<span style="{{chipNein}}">✕&nbsp;{{T_notent}}</span>{% endif %}
+      {% if tags.a_dog == "no" %}<span style="{{chipNein}}">✕&nbsp;{{T_nodog}}</span>{% endif %}
+      {% if tags.a_mh == "no" %}<span style="{{chipNein}}">✕&nbsp;{{T_nomotorhome}}</span>{% endif %}
+      {% if tags.r_acc == "private" %}<span style="{{chipNein}}">⚠️&nbsp;{{T_private}}</span>{% elsif tags.r_acc == "members" %}<span style="{{chipNein}}">⚠️&nbsp;{{T_members}}</span>{% endif %}
+      {% if tags.r_grp %}<span style="{{chipNein}}">⚠️&nbsp;{{T_groups}}</span>{% endif %}
+      {% if tags.r_perm %}<span style="{{chipNein}}">⚠️&nbsp;{{T_permanent}}</span>{% endif %}
+      {% if tags.a_mh == "yes" %}<span style="{{chipJa}}">✓&nbsp;{{T_motorhome}}</span>{% endif %}
+      {% if tags.a_ca == "yes" %}<span style="{{chipJa}}">✓&nbsp;{{T_caravan}}</span>{% endif %}
+      {% if tags.a_te == "yes" %}<span style="{{chipJa}}">✓&nbsp;{{T_tent}}</span>{% endif %}
+      {% if tags.fee == "no" %}<span style="{{chipJa}}">✓&nbsp;{{T_free}}</span>{% endif %}
+      
+      {% if tags.camp_site %}<span style="{{chip}}">{% if tags.camp_site == "basic" %}{{T_basic}}{% elsif tags.camp_site == "standard" %}{{T_standard}}{% elsif tags.camp_site == "serviced" %}{{T_serviced}}{% elsif tags.camp_site == "deluxe" %}{{T_deluxe}}{% elsif tags.camp_site == "glamping" %}{{T_glamping}}{% elsif tags.camp_site == "pitch" or tags.camp_site == "camp_pitch" %}{{T_single}}{% else %}{{tags.camp_site}}{% endif %}</span>{% endif %}
+      {% if tags.r_lean %}<span style="{{chip}}">{{T_shelter}}</span>{% endif %}
+      {% if tags.backcountry == "yes" %}<span style="{{chip}}">{{T_wild}}</span>{% endif %}
+      {% if tags.a_wc == "yes" %}<span style="{{chip}}">{{T_wc}}</span>{% endif %}
+      {% if tags.a_sh == "yes" %}<span style="{{chip}}">{{T_shower}}</span>{% endif %}
+      {% if tags.a_dw == "yes" %}<span style="{{chip}}">{{T_water}}</span>{% endif %}
+      {% if tags.a_du == "yes" %}<span style="{{chip}}">{{T_dump}}</span>{% endif %}
+      {% if tags.a_el == "yes" %}<span style="{{chip}}">{{T_power}}</span>{% endif %}
+      {% if tags.a_net == "yes" %}<span style="{{chip}}">{% if tags.internet_access contains "wlan" %}{{T_wifi}}{% else %}{{T_internet}}{% endif %}</span>{% endif %}
+      {% if tags.a_dog == "yes" %}<span style="{{chip}}">{{T_dogs}}{% if tags.dog == "leashed" %} {{T_leashed}}{% endif %}</span>{% endif %}
+      {% if tags.capacity %}<span style="{{chip}}">{{tags.capacity}} {{T_pitches}}</span>{% endif %}
+      {% if tags.charge %}<span style="{{chip}}">{{tags.charge}}</span>{% elsif tags.fee == "yes" %}<span style="{{chip}}">{{T_paid}}</span>{% endif %}
+      {% if tags.a_wc == "no" %}<span style="{{chipFehlt}}">✕&nbsp;{{T_wc}}</span>{% endif %}
+      {% if tags.a_sh == "no" %}<span style="{{chipFehlt}}">✕&nbsp;{{T_shower}}</span>{% endif %}
+      {% if tags.a_dw == "no" %}<span style="{{chipFehlt}}">✕&nbsp;{{T_water}}</span>{% endif %}
+      {% if tags.a_du == "no" %}<span style="{{chipFehlt}}">✕&nbsp;{{T_dump}}</span>{% endif %}
+      {% if tags.a_el == "no" %}<span style="{{chipFehlt}}">✕&nbsp;{{T_power}}</span>{% endif %}
+      {% if tags.a_net == "no" %}<span style="{{chipFehlt}}">✕&nbsp;{{T_internet}}</span>{% endif %}
+    </div>
+    {%- capture offen -%}
+      {%- unless tags.a_wc -%}, {{T_wc}}{%- endunless -%}
+      {%- unless tags.a_sh -%}, {{T_shower}}{%- endunless -%}
+      {%- unless tags.a_dw -%}, {{T_water}}{%- endunless -%}
+      {%- unless tags.a_du -%}, {{T_dump}}{%- endunless -%}
+      {%- unless tags.a_el -%}, {{T_power}}{%- endunless -%}
+      {%- unless tags.a_net -%}, {{T_internet}}{%- endunless -%}
+    {%- endcapture %}
+    <div style="margin-top:6px; color:#4c5f69; font-size:11.5px;"><span style="letter-spacing:1px; color:#17262e;">{% for i in (1..tags.dn) %}{% if i <= tags.dk %}●{% else %}○{% endif %}{% endfor %}</span> {{T_data}}: {{tags.dk}} {{T_of}} {{tags.dn}} {{T_known}}{% if tags.dk < tags.dn %}, {{T_unknown}}: {{offen | remove_first: ", "}}{% endif %}</div>
+    {% if tags.opening_hours %}<div style="margin-top:5px; color:#4c5f69; font-size:11.5px;">🕐&nbsp;{{tags.opening_hours}}</div>{% endif %}
+    {% if tags.operator %}<div style="margin-top:5px; color:#4c5f69; font-size:11.5px;">🏢&nbsp;{{tags.operator}}</div>{% endif %}
+    <div style="margin-top:5px; color:#4c5f69; font-size:11.5px;">
+      📍&nbsp;<a href="{{gmaps}}{{tags.nav_lat}},{{tags.nav_lon}}" target="_blank" style="{{link}}{{u}}">{% if tags["addr:street"] or tags["addr:city"] %}{{tags["addr:street"]}} {{tags["addr:housenumber"]}}{% if tags["addr:street"] and tags["addr:city"] %}, {% endif %}{{tags["addr:postcode"]}} {{tags["addr:city"]}}{% else %}{{tags.nav_lat | round: 5}} / {{tags.nav_lon | round: 5}}{% endif %}</a>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-top:11px;">
+        <a href="{{gmaps}}{{tags.nav_lat}},{{tags.nav_lon}}" style="background:#17262e; color:#fff; font-weight:600; text-decoration:none; padding:8px 14px; border-radius:7px;">🧭&nbsp;{{T_route}}</a>
+        {% if tags.website %}<a href="{{tags.website}}" style="color:#0a58a8; font-weight:600; text-decoration:underline; white-space:nowrap;">{{T_website}}</a>{% endif %}
+        {% if tags.phone %}<a href="tel:{{tags.phone}}" style="color:#0a58a8; font-weight:600; text-decoration:underline; white-space:nowrap;">{{tags.phone}}</a>{% endif %}
+        {% if tags.email %}<a href="mailto:{{tags.email}}" style="color:#0a58a8; font-weight:600; text-decoration:underline; white-space:nowrap;">{{T_email}}</a>{% endif %}
+        <a href="https://www.openstreetmap.org/{{type}}/{{id}}" style="color:#0a58a8; font-weight:600; text-decoration:underline; white-space:nowrap;">OSM</a>
+      </div>
+    </div>
+    {% endif %}
+
+    </div>{% endfor %}
+    <div class="pick"><label for="l-de-{{id}}" class="l-de">DE</label><label for="l-en-{{id}}" class="l-en">EN</label><label for="l-fr-{{id}}" class="l-fr">FR</label><label for="l-es-{{id}}" class="l-es">ES</label><label for="l-it-{{id}}" class="l-it">IT</label></div>
+    </div>{% endif %}
 transform: |
   // == SETTINGS. Everything worth tuning lives in this block. ================
   // Points are normalised to 100. The four maxima add up to 100.
@@ -178,33 +301,52 @@ transform: |
     att: { max: 12, rings: [[250, 1.0], [550, 0.6], [1000, 0.3]], best: 3, distinct: true }
   };
 
-  // ENTWURF: vier Maßstäbe, einer davon steuert die Karte.
-  var PROFILES = { 'ausgewogen': null,
-      'wohnmobil': {max:[50,25,17,8],san:[[.5,{sanitary_dump_station:1}],[.3,{drinking_water:1,water_point:1}],[.1,{toilets:1}],[.1,{shower:1,public_bath:.6}]]},
-      'familie': {max:[38,22,12,28],san:[[.4,{toilets:1}],[.35,{shower:1,public_bath:.6}],[.15,{drinking_water:1,water_point:1}],[.1,{laundry:1}]]},
-      'ohne-auto': {max:[35,45,15,5],ver:[[.55,CAT.ver.slots[0].use],[.3,{bakery:1,pastry:.5}],[.1,CAT.ver.slots[2].use],[.1,CAT.ver.slots[3].use]]} };
-  var ACTIVE = 'familie', ALL = {};
-  Object.keys(PROFILES).forEach(function (id) {
-    var P = PROFILES[id], c = {};
-    Object.keys(CAT).forEach(function (k, i) {
-      c[k] = Object.assign({}, CAT[k]);
-      if (P) { c[k].max = P.max[i]; if (P[k]) c[k].slots = P[k].map(function (s) { return { share: s[0], use: s[1] }; }); }
+  // TEST: vier Massstaebe, ACTIVE steuert die Bubbles.
+    var PROFILES = { 'ausgewogen': null,
+      'wohnmobil': { max: [50, 25, 17, 8], san: [[0.5, { sanitary_dump_station: 1 }], [0.3, { drinking_water: 1, water_point: 1 }], [0.1, { toilets: 1 }], [0.1, { shower: 1, public_bath: 0.6 }]] },
+      'familie': { max: [38, 22, 12, 28], san: [[0.4, { toilets: 1 }], [0.35, { shower: 1, public_bath: 0.6 }], [0.15, { drinking_water: 1, water_point: 1 }], [0.1, { laundry: 1 }]] },
+      'ohne-auto': { max: [35, 45, 15, 5], ver: [[0.55, CAT.ver.slots[0].use], [0.3, { bakery: 1, pastry: 0.5 }], [0.1, CAT.ver.slots[2].use], [0.1, CAT.ver.slots[3].use]] } };
+    var ACTIVE = 'familie', ALL = {};
+    Object.keys(PROFILES).forEach(function (id) {
+      var P = PROFILES[id], c = {};
+      Object.keys(CAT).forEach(function (k, i) {
+        c[k] = Object.assign({}, CAT[k]);
+        if (P) c[k].max = P.max[i];
+        if (P && P[k]) c[k].slots = P[k].map(function (s) { return { share: s[0], use: s[1] }; });
+      });
+      ALL[id] = c;
     });
-    ALL[id] = c;
-  });
-  CAT = ALL[ACTIVE];
-  var HUE = { san: '#734a08', ver: '#ac39ac', gas: '#C77400', att: '#0d7a52' };
-  // Bubble: vier Bögen, Länge = Gewicht, Farbe = erreichte Punkte, Zahl = Summe.
-  function seal(p) {
-    var C = 125.66, o = 0, s = '';
-    Object.keys(CAT).forEach(function (k) {
-      var L = C * CAT[k].max / 100, w = L - 2.2, f = w * Math.min(1, p['score_' + k] / CAT[k].max);
-      function arc(c, l) { return '<circle r="20" cx="25" cy="25" fill="none" stroke="' + c + '" stroke-width="6" stroke-dasharray="' + l.toFixed(1) + ' 126" stroke-dashoffset="' + (-o).toFixed(1) + '"/>'; }
-      s += arc('#e3e8ea', w) + (f > 0.4 ? arc(HUE[k], f) : ''); o += L;
-    });
-    var star = p.st ? '<circle cx="42" cy="8" r="8" fill="' + p.col + '" stroke="#fff" stroke-width="1.5"/><text x="42" y="11.6" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="10" fill="#fff">' + p.st + '</text>' : '';
-    return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 50 50"><circle cx="25" cy="25" r="24.5" fill="#fff"/><g transform="rotate(-90 25 25)">' + s + '</g><text x="25" y="31" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="17" fill="#17262e">' + p.score + '</text>' + star + '</svg>');
-  }
+    CAT = ALL[ACTIVE];
+    var HUE = { san: '#734a08', ver: '#ac39ac', gas: '#C77400', att: '#0d7a52' };
+
+    // Bubble. Mitte: Farbe der Klasse und Punktzahl. Ring: ein Bogen je Gruppe,
+    // Laenge = Gewicht, Fuellung = erreichte Punkte. Zacken und Marke: Sterne.
+    function seal(p) {
+      var R = 20.5, C = 2 * Math.PI * R, o = 0, s = '', star = '';
+      var m = p.st ? 39 : 26, dark = p.qr === 3 || p.qr > 4;
+      Object.keys(CAT).forEach(function (k) {
+        var L = C * CAT[k].max / 100, w = L - 2, f = w * Math.min(1, p['score_' + k] / CAT[k].max);
+        function arc(c, l) {
+          return '<circle r="' + R + '" fill="none" stroke="' + c + '" stroke-width="6" stroke-dasharray="' +
+                 l.toFixed(1) + ' 130" stroke-dashoffset="' + (-o).toFixed(1) + '"/>';
+        }
+        s += arc('#dde3e6', w) + (f > 0.4 ? arc(HUE[k], f) : '');
+        o += L;
+      });
+      if (p.st) {
+        var pts = [];
+        for (var i = 0; i < 10; i++) {
+          var a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 22 : 37;
+          pts.push((r * Math.cos(a)).toFixed(1) + ',' + (r * Math.sin(a)).toFixed(1));
+        }
+        star = '<polygon points="' + pts.join(' ') + '" fill="' + p.col + '" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>';
+      }
+      return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + 2 * m + '" height="' + 2 * m +
+        '" viewBox="' + -m + ' ' + -m + ' ' + 2 * m + ' ' + 2 * m + '">' + star + '<circle r="25" fill="#fff"/><g transform="rotate(-90)">' + s +
+        '</g><circle r="15.5" fill="' + p.col + '"/><text y="5.8" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="' +
+        (p.score > 99 ? 14 : 16.5) + '" fill="' + (dark ? '#17262e' : '#fff') + '">' + p.score + '</text>' +
+        (p.st ? '<circle cx="21" cy="21" r="10" fill="#fff" stroke="' + p.col + '" stroke-width="2.5"/><text x="21" y="25.3" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="12" fill="#17262e">' + p.st + '</text>' : '') + '</svg>');
+    }
 
     // Language of the info card. 'auto' follows the browser, otherwise set one of
   // de, en, fr, es, it. Anything unknown falls back to English. Only the card is
@@ -480,7 +622,7 @@ transform: |
     return /(\.5|S)$/i.test(s) ? m[1] + '+' : m[1];
   }
 
-  var COMPUTED = /^(c|v|n|o|st|kind|col|qr|sk|zk|lg|ic|acc|dk|dn|nav_l(at|on)|score(_\w+)?|[ar]_\w+)$/;
+  var COMPUTED = /^(c|v|n|o|st|kind|col|qr|sk|zk|lg|ic|acc|dk|dn|nav_l(at|on)|score(_\w+)?|[ardw]_\w+|s[0-3](_\w+)?|img)$/;
 
   export default function score(data) {
     var camps = [], pois = [], others = [];
@@ -509,7 +651,7 @@ transform: |
         if (acc === 'private' || (acc === 'customers' && kind.cat === 'san')) q.acc = acc;
         f.properties = q;
         pois.push({ k: kind.cat, offers: offers, xy: xy, acc: q.acc,
-                    dry: answer(p.drinking_water) === 'no' });
+                    dry: answer(p.drinking_water) === 'no', name: p.name });
         others.push(f);
         return;
       }
@@ -565,7 +707,8 @@ transform: |
       var verts = vertices(c.geometry);
       var area = polygons(c.geometry).length > 0;
       var acc = { san: [], ver: [], gas: [], att: [] };
-      var here = {};                                // sanitary objects on the site
+      var closest = {};
+        var here = {};                                // sanitary objects on the site
       Object.keys(ONSITE).forEach(function (k) {
         if (answer(p[k]) === 'yes') acc.san.push({ v: ONSITE[k], f: 1 });
       });
@@ -586,6 +729,7 @@ transform: |
         if (q.acc === 'customers' && !onSite) return;
         var f = ringFactor(CAT[q.k].rings, d);
         if (!f) return;
+          if (!closest[q.k] || d < closest[q.k].d) closest[q.k] = { d: d, name: q.name };
         q.offers.forEach(function (v) {
           acc[q.k].push({ v: v, f: f });
           if (onSite) here[v === 'water_point' && !q.dry ? 'drinking_water' : v] = 1;
@@ -599,9 +743,19 @@ transform: |
       });
       p.score = Math.round(total);
         Object.keys(ALL).forEach(function (id) {
-          var t = 0;
-          Object.keys(ALL[id]).forEach(function (k) { t += categoryShare(ALL[id][k], acc[k]) * ALL[id][k].max; });
-          p['p_' + id.replace('-', '_')] = Math.round(t);
+          var sum = 0, n = Object.keys(ALL).indexOf(id);
+          Object.keys(ALL[id]).forEach(function (k) {
+            var pts = categoryShare(ALL[id][k], acc[k]) * ALL[id][k].max;
+            p['s' + n + '_' + k] = Math.round(pts * 10) / 10;
+            sum += pts;
+          });
+          p['s' + n] = Math.round(sum);
+        });
+        // Das naechste Ziel je Gruppe. d_ in Metern, w_ sein Name.
+        Object.keys(ONSITE).forEach(function (k) { if (answer(p[k]) === 'yes') closest.san = { d: 0 }; });
+        Object.keys(closest).forEach(function (k) {
+          p['d_' + k] = Math.round(closest[k].d);
+          if (closest[k].name) p['w_' + k] = closest[k].name;
         });
       p.lg = LG;
 
@@ -720,6 +874,320 @@ style:
           - 0
           - 12.7
           - 1
+    - id: camp-hitarea
+      type: symbol
+      maxzoom: 10.2
+      filter:
+        - has
+        - score
+      layout:
+        icon-image: maki:circle
+        icon-size:
+          - interpolate
+          - - linear
+          - - zoom
+          - 8
+          - - +
+            - - max
+              - - interpolate
+                - - linear
+                - - get
+                  - score
+                - 0
+                - 0.3
+                - 100
+                - 0.8
+              - - case
+                - - has
+                  - st
+                - 0.54
+                - 0
+            - 0.55
+          - 11
+          - - +
+            - - max
+              - - interpolate
+                - - linear
+                - - get
+                  - score
+                - 0
+                - 0.26
+                - 100
+                - 0.71
+              - - case
+                - - has
+                  - st
+                - 0.49
+                - 0
+            - 0.55
+          - 12.6
+          - - +
+            - - max
+              - - interpolate
+                - - linear
+                - - get
+                  - score
+                - 0
+                - 0.2
+                - 100
+                - 0.57
+              - - case
+                - - has
+                  - st
+                - 0.43
+                - 0
+            - 0.55
+        icon-overlap: always
+        icon-ignore-placement: true
+        symbol-sort-key:
+          - get
+          - zk
+      paint:
+        icon-opacity: 0
+    - id: camp-star
+      type: symbol
+      maxzoom: 10.2
+      filter:
+        - all
+        - - has
+          - score
+        - - has
+          - st
+      layout:
+        icon-image: maki:star
+        icon-size:
+          - interpolate
+          - - linear
+          - - zoom
+          - 8
+          - - max
+            - - interpolate
+              - - linear
+              - - get
+                - score
+              - 0
+              - 0.615
+              - 100
+              - 1.64
+            - - case
+              - - has
+                - st
+              - 1.107
+              - 0
+          - 11
+          - - max
+            - - interpolate
+              - - linear
+              - - get
+                - score
+              - 0
+              - 0.533
+              - 100
+              - 1.455
+            - - case
+              - - has
+                - st
+              - 1.004
+              - 0
+          - 12.6
+          - - max
+            - - interpolate
+              - - linear
+              - - get
+                - score
+              - 0
+              - 0.41
+              - 100
+              - 1.168
+            - - case
+              - - has
+                - st
+              - 0.881
+              - 0
+        icon-overlap: always
+        icon-ignore-placement: true
+        symbol-sort-key:
+          - get
+          - zk
+      paint:
+        icon-color:
+          - get
+          - col
+        icon-opacity:
+          - interpolate
+          - - linear
+          - - zoom
+          - 9.8
+          - 1
+          - 10.2
+          - 0
+        icon-halo-color: '#ffffff'
+        icon-halo-width: 1
+    - id: camp-dot
+      type: symbol
+      maxzoom: 10.2
+      filter:
+        - has
+        - score
+      layout:
+        icon-image: maki:circle
+        icon-size:
+          - interpolate
+          - - linear
+          - - zoom
+          - 8
+          - - max
+            - - interpolate
+              - - linear
+              - - get
+                - score
+              - 0
+              - 0.3
+              - 100
+              - 0.8
+            - - case
+              - - has
+                - st
+              - 0.54
+              - 0
+          - 11
+          - - max
+            - - interpolate
+              - - linear
+              - - get
+                - score
+              - 0
+              - 0.26
+              - 100
+              - 0.71
+            - - case
+              - - has
+                - st
+              - 0.49
+              - 0
+          - 12.6
+          - - max
+            - - interpolate
+              - - linear
+              - - get
+                - score
+              - 0
+              - 0.2
+              - 100
+              - 0.57
+            - - case
+              - - has
+                - st
+              - 0.43
+              - 0
+        icon-overlap: always
+        icon-ignore-placement: true
+        symbol-sort-key:
+          - get
+          - zk
+      paint:
+        icon-color:
+          - get
+          - col
+        icon-opacity:
+          - interpolate
+          - - linear
+          - - zoom
+          - 9.8
+          - 1
+          - 10.2
+          - 0
+        icon-halo-color: '#ffffff'
+        icon-halo-width: 2
+    - id: camp-stars
+      type: symbol
+      maxzoom: 10.2
+      filter:
+        - all
+        - - has
+          - score
+        - - has
+          - st
+      layout:
+        text-field:
+          - get
+          - st
+        text-font:
+          - Noto Sans Bold
+        text-size:
+          - interpolate
+          - - linear
+          - - zoom
+          - 8
+          - - '*'
+            - 16.9
+            - - max
+              - - interpolate
+                - - linear
+                - - get
+                  - score
+                - 0
+                - 0.3
+                - 100
+                - 0.8
+              - - case
+                - - has
+                  - st
+                - 0.54
+                - 0
+          - 11
+          - - '*'
+            - 16.9
+            - - max
+              - - interpolate
+                - - linear
+                - - get
+                  - score
+                - 0
+                - 0.26
+                - 100
+                - 0.71
+              - - case
+                - - has
+                  - st
+                - 0.49
+                - 0
+          - 12.6
+          - - '*'
+            - 16.9
+            - - max
+              - - interpolate
+                - - linear
+                - - get
+                  - score
+                - 0
+                - 0.2
+                - 100
+                - 0.57
+              - - case
+                - - has
+                  - st
+                - 0.43
+                - 0
+        text-anchor: center
+        text-offset:
+          - 0
+          - 0
+        text-overlap: always
+        text-ignore-placement: true
+        symbol-sort-key:
+          - get
+          - zk
+      paint:
+        text-color: '#ffffff'
+        text-opacity:
+          - interpolate
+          - - linear
+          - - zoom
+          - 9.8
+          - 1
+          - 10.2
+          - 0
     - id: poi-disc
       type: symbol
       minzoom: 12.3
@@ -818,6 +1286,7 @@ style:
           - 1
     - id: camp-seal
       type: symbol
+      minzoom: 9.8
       filter:
         - has
         - score
@@ -829,22 +1298,22 @@ style:
           - interpolate
           - - linear
           - - zoom
-          - 7
+          - 10
           - - interpolate
             - - linear
             - - get
               - score
             - 0
-            - 0.28
+            - 0.42
             - 100
-            - 0.62
-          - 11
+            - 0.78
+          - 12
           - - interpolate
             - - linear
             - - get
               - score
             - 0
-            - 0.46
+            - 0.52
             - 100
             - 0.96
           - 16
@@ -853,7 +1322,7 @@ style:
             - - get
               - score
             - 0
-            - 0.6
+            - 0.66
             - 100
             - 1.15
         icon-overlap: always
@@ -861,6 +1330,15 @@ style:
         symbol-sort-key:
           - get
           - score
+      paint:
+        icon-opacity:
+          - interpolate
+          - - linear
+          - - zoom
+          - 9.8
+          - 0
+          - 10.2
+          - 1
     - id: camp-label
       type: symbol
       minzoom: 12.3
@@ -890,7 +1368,7 @@ style:
           - 12.5
         text-offset:
           - 0
-          - 1.9
+          - 2
         text-anchor: top
         text-optional: true
       paint:
