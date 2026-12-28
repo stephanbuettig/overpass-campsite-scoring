@@ -46,7 +46,7 @@ async function ask(map, bbox) {
     await sleep(+o.pause * attempt);
     let out;
     try { out = execFileSync('curl', ['-sS', '-m', '170', '--compressed', '-G', map.doc.server,
-      '--data-urlencode', 'data=' + map.query.replaceAll('{{bbox}}', bbox),
+      '--data-urlencode', 'data=' + map.query.replaceAll('{{bbox}}', bbox).replace('{{lat}},{{lng}}', '0,0').replace('{{zoom}}', '10'),
       '-w', '\n%{http_code} %{time_total} %{size_download}'], { maxBuffer: 1 << 28, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); }
     catch (e) { console.error(`connection lost, attempt ${attempt}`); continue; }
     const cut = out.lastIndexOf('\n');

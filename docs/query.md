@@ -12,7 +12,7 @@ Reference for the OverpassQL half of the file, plus every performance measuremen
 [out:json][timeout:120];
 (nwr["tourism"="camp_site"]({{bbox}}); nwr["tourism"="caravan_site"]({{bbox}});)->.camps;
 ```
-Ultra substitutes `{{bbox}}` with the current map view and re-runs on every `moveend`. Two exact value lookups, unioned.
+Ultra substitutes `{{bbox}}` with the map view at the time of loading. Dragging the map asks nothing, a reload does. Two exact value lookups, unioned.
 
 **The view limits the places and nothing else.** Up to v3.0.2 the bbox was a global setting in the first line, and Overpass applied it to the surroundings as well. A campsite at the edge of the screen lost everything beyond the edge, and its score changed when the map was moved. Replayed over four regions with the edge of the view 100 m beside each area: 210 of 446 areas had a different score, 115 of them by 5 points or more, up to 40.
 
@@ -26,7 +26,11 @@ One key-and-value regex against everything within 1000 m of a camp, measured to 
 ```overpassql
 .camps out geom;
 .poi out tags center;
+make view ::geom=pt({{lat}},{{lng}}),zoom="{{zoom}}";
+out geom;
 ```
+The last two lines send centre and zoom of the view along. Nothing else can tell the card which area is loaded, and its links to other modes and languages open exactly there.
+
 Camps come with full geometry, because the map draws their outline and the scoring measures to their edge. Points of interest come as they are, with their tags and a centre. Type and id are the real ones, so the OSM link in the card is right.
 
 Up to v3.0.2 five `convert node` statements stripped the objects to name, value and opening hours. Every way and relation became a node with the id of the way, so about a third of the OSM links pointed to an unrelated or missing node, and a way and a node with the same id would have overwritten each other. The transform also needs `access` and the tags of sanitary buildings now. The raw objects cost about a quarter more bytes and no measurable time.

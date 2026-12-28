@@ -42,7 +42,7 @@ test('1 only the places are limited to the view, the surroundings are not', () =
   assert.equal(rest.join(';').match(/\{\{bbox\}\}/g).length, 2);
   assert.match(q, /\(around\.camps:1000\)/);
   // whole geometry for places, tags and centre for the rest
-  assert.match(q, /\.camps out geom;\s*\.poi out tags center;$/);
+  assert.match(q, /\.camps out geom;\s*\.poi out tags center;\s*make view [^;]*;\s*out geom;$/);
   // a campsite beyond the view that is also a restaurant must not come back as a place
   assert.match(q, /nwr\.near\["tourism"~"\^\(camp_site\|caravan_site\)\$"\]->\.other;\s*\(\.near; - \.other;\)->\.poi;/);
 });
