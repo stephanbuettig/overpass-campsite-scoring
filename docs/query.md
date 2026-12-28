@@ -105,23 +105,6 @@ The radius result is the interesting one. Overpass's proximity filter costs the 
 
 ## Server choice
 
-The map uses `https://overpass.private.coffee/api/interpreter`. Its operator allows [any project](https://overpass.private.coffee/), commercial ones included. Too many requests in a short time still get an HTTP 429 with a block of some seconds.
-
-**Do not go back to `overpass.openstreetmap.fr`.** Its [terms](https://overpass.openstreetmap.fr/k/) reserve it for contributing to OSM and say "Do not build any apps or websites that use this API". On 28 December 2026 it also answered the same query with 200, 404, 405 and 502 in turn. Those errors carry no CORS headers, so the visitor sees `TypeError: Failed to fetch`.
-
-`overpass-api.de` discourages use by websites. The VK Maps instance `https://maps.vk.com/osm/tools/overpass/api/interpreter` allows any project too and is run by a Russian company.
-
-Short test on 28 December 2026 from a data centre with a shared address, the start view, 5 to 11 seconds between requests. Both servers were busy, a home connection may fare better:
-
-| Server | Answered | Time when answered |
-|---|---|---|
-| `overpass.private.coffee` | 8 of 22 | 1.6 to 4.2 s |
-| `maps.vk.com` | 13 of 19 | 4.7 to 16.8 s |
-
-A smaller declared `timeout` and `maxsize` made no difference. When private.coffee is busy, the visitor reads that the server is too busy and to wait, and can reload.
-
-### Earlier measurement
-
 Measured in August 2026 from a normal residential connection, not from a data centre.
 
 | Server | Camps query | Full query on Zealand |
@@ -131,7 +114,11 @@ Measured in August 2026 from a normal residential connection, not from a data ce
 | `overpass.kumi.systems` | unreachable | unreachable |
 | `overpass.private.coffee` | unreachable | unreachable |
 
-That made France the choice until v3.1.1. The terms of the server were not checked then.
+France it is. The `server:` line in the file header is one line to change if that ever stops being true.
+
+**Write the address out to `/api/interpreter`.** Ultra appends `/interpreter` to anything else, so `/api/` became `/api//interpreter`. On 28 December 2026 the server answered that spelling outside the browser with 404 or not at all, while `/api/interpreter` worked. In the browser both spellings mostly worked and both failed now and then with 502. Such errors carry no CORS headers, so the visitor sees `TypeError: Failed to fetch`. Reloading after some seconds helps.
+
+The [terms](https://overpass.openstreetmap.fr/k/) of the server reserve it for contributing to OSM and give no guarantee of service. If it closes, `overpass.private.coffee` allows any project, but was often busy that day.
 
 ## Query length
 

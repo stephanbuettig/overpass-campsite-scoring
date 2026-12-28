@@ -30,7 +30,7 @@ const MUTATIONS = [
   [8, 'duplicates lose their tags', s => s.replace('adopt(areas[i].properties, c.properties);', '')],
   [8, 'a corner restricts the whole site', s => s.replaceAll('if (part && ', 'if (false && ')],
   [9, 'unknown counts as no', s => s.replace("undefined|planned|proposed|yno|\\?)$/.test(v)) return '';", "undefined|planned|proposed|yno|\\?)$/.test(v)) return 'no';")],
-  [10, 'back to the French server', s => s.replace(/^server: .*$/m, 'server: https://overpass.openstreetmap.fr/api/')],
+  [10, 'the address ends in a slash again', s => s.replace(/^(server: .*\/)interpreter$/m, '$1')],
   [9, 'no data line', s => s.replace('{{T_unknown}}: {{offen', '{{offen')],
 ];
 
