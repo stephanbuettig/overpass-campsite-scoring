@@ -2,7 +2,7 @@
 
 [← back to the README](../README.md)
 
-Reference for the eleven MapLibre layers, the zoom staging, the colour system and the icon mapping.
+Reference for the nine MapLibre layers, the zoom staging, the colour system and the icon mapping.
 
 ---
 
@@ -14,80 +14,60 @@ Later layers are drawn on top.
 |---|---|---|---|---|
 | 1 | `camp-area` | fill | ≥ 12.3 | the camp polygon, opacity from the score |
 | 2 | `camp-outline` | line | ≥ 12.3 | its outline, width from the score |
-| 3 | `camp-hitarea` | symbol | ≤ 12.8 | invisible, enlarges the hover target by about 10 px |
-| 4 | `camp-star` | symbol | ≤ 12.8 | the star badge, only where a rating exists |
-| 5 | `camp-dot` | symbol | ≤ 12.8 | the dot, size from the score |
-| 6 | `camp-stars` | symbol | ≤ 12.8 | the rating as a digit inside the dot |
-| 7 | `camp-disc` | symbol | ≥ 12.3 | white disc behind the tent |
-| 8 | `camp-tent` | symbol | ≥ 12.3 | the tent, size from the score |
-| 9 | `poi-disc` | symbol | ≥ 12.3 | white disc behind each POI icon |
-| 10 | `poi-icon` | symbol | ≥ 12.3 | the POI glyph, tinted by category |
-| 11 | `camp-label` | symbol | ≥ 12.3 | the name |
+| 3 | `camp-hitarea` | symbol | ≤ 10.2 | invisible, enlarges the hover target by about 10 px |
+| 4 | `poi-disc` | symbol | ≥ 12.3 | white disc behind each POI icon |
+| 5 | `poi-icon` | symbol | ≥ 12.3 | the POI glyph, tinted by category |
+| 6 | `camp-far` | symbol | ≤ 10.2 | a dot in the shade of the score |
+| 7 | `camp-top` | symbol | ≤ 10.2 | label with the score, from 60 points, with stars from 40 |
+| 8 | `camp-seal` | symbol | ≥ 9.8 | the bubble |
+| 9 | `camp-label` | symbol | ≥ 12.3 | the name |
 
-Points of interest sit above the camp area and the tent, labels above everything.
+The bubbles sit above the points of interest, names above everything.
 
 ## Zoom staging
 
-Overview layers carry `maxzoom: 12.8`, detail layers `minzoom: 12.3`. In the overlap both fade, driven by opacity:
+The overview ends at zoom 10.2, the bubbles start at 9.8. In the overlap both fade, driven by opacity:
 
 ```yaml
 # leaving
-["interpolate", ["linear"], ["zoom"], 12.3, 1, 12.7, 0]
+["interpolate", ["linear"], ["zoom"], 9.8, 1, 10.2, 0]
 # arriving
-["interpolate", ["linear"], ["zoom"], 12.3, 0, 12.7, 1]
+["interpolate", ["linear"], ["zoom"], 9.8, 0, 10.2, 1]
 ```
 
-Dot and tent therefore never appear at full strength together, which was the original complaint that led to this design.
+## The bubble
 
-## Sizes
+The transform draws every bubble as an SVG and writes it to the feature as a data URL, `img`. The style only says `icon-image: ["get", "img"]`, Ultra loads the image. One arc per category: its length is the weight, its filling the points reached. Star and number of stars are drawn first, so the ring lies in front.
 
-Every size below is drawn at true scale in the README, [what the size means](../README.md#read-the-map).
+In the overview `far` has five different images only, one per shade. A whole country stays fast that way.
 
-Sprites are 36 × 36 px, so `icon-size: 1.0` renders 36 px on screen. The dot uses a nested expression, zoom outside and score inside:
-
-```yaml
-icon-size: ["interpolate", ["linear"], ["zoom"],
-   8,    ["max", ["interpolate", ["linear"], ["get","score"], 0, 0.30, 100, 0.80],
-                 ["case", ["has","st"], 0.54, 0]],
-   11,   ["max", …0.26 … 0.71…, …0.49…],
-   12.6, ["max", …0.20 … 0.57…, …0.43…]]
-```
-
-Three things are happening in there:
-
-- **The dot shrinks as you zoom in.** Widest view largest, because at low zoom the dot is all there is; by the time real POI icons appear it must not cover them.
-- **`max` with a floor for rated places.** A place with a star rating gets a minimum dot size so the digit fits inside it.
-- **Star and digit derive from the same expression.** The star is 2.05 × the dot so the dot sits centred in it, the digit is 16.9 × the icon size so it always fills the dot the same way. Change the dot and both follow.
+**One point per place.** MapLibre places the symbol of an area once per tile, so a large campsite had several bubbles when zoomed in. The transform therefore adds exactly one point per place, marked with `pt`, and all place symbols filter on it.
 
 > [!IMPORTANT]
-> MapLibre does not allow a zoom expression nested inside another expression. Zoom must be the outermost interpolation, with the data-driven part inside each stop. `["*", <zoom expression>, 0.25]` is invalid and fails validation.
+> MapLibre does not allow a zoom expression nested inside another expression. Zoom must be the outermost interpolation, with the data-driven part inside each stop.
 
 ## Colours
 
-Quality classes, resolved from `camp_site` first and `stars` second. The rendered swatches are in the README, [what the colour means](../README.md#read-the-map).
+| Category | Ring, card, legend | Icons on the map |
+|---|---|---|
+| Sanitary | `#C65247` | `#C65247` |
+| Food supply | `#A071CD` | `#9060C0` |
+| Eating out | `#78BDFD` | `#3F90DA` |
+| Attractions | `#EE9C5E` | `#D9741F` |
 
-| Class | Colour | From `camp_site` | From `stars` |
-|---|---|---|---|
-| 0 | `#2563C9` blue | `deluxe` | 4, 4S, 4.5, 5, 5S, 5.5 |
-| 1 | `#2E9E52` green | `serviced` | 3, 3S, 3.5 |
-| 2 | `#A03CB0` purple | `glamping` | — |
-| 3 | `#E8A33D` orange | `standard` | 2, 2S, 2.5 |
-| 4 | `#D4562B` red | `basic` | 1, 1S, 1.5 |
-| 5 | `#7A8794` grey | `pitch`, `camp_pitch` | — |
-| 6 | `#9AA5B1` pale grey | nothing | nothing |
+The hues come from *Petroff 10*, a published set for colour vision deficiencies ([arXiv 2107.02270](https://arxiv.org/abs/2107.02270)), lightened. Small icons on white need more contrast and are stronger.
 
-The class is resolved in the transform and written to the feature as `col`, so the style reads `["get", "col"]` instead of repeating a twelve line `case` expression in five layers.
+| Score | 80 and more | 60 | 40 | 20 | below |
+|---|---|---|---|---|---|
+| Centre | `#2A6675` | `#3C7F8E` | `#86B9C2` | `#A9CED5` | `#C9E0E4` |
 
-## Drawing order by quality
+Checked with the matrices of Machado 2009 as distance in OKLab times 100, where 8 counts as safely apart. The closest pair of categories has 14 (8.5 up to v3.1), the closest category to the two dark shades of the centre has 8. This is a simulation, not a test with people.
 
-Two sort keys, because MapLibre uses `symbol-sort-key` for two different things and they want opposite directions.
+The quality class from `camp_site` is a chip in the card now, no longer a colour.
 
-| Property | Formula | Used by | Rule |
-|---|---|---|---|
-| `zk` | `(6 − rank) × 1000 + score` | all icon layers | **larger is drawn on top** |
-| `sk` | `rank × 1000 + (100 − score)` | `camp-label` | **smaller wins placement** in a collision |
+## Drawing order
 
-The direction was established by rendering pairs of overlapping markers with known ranks and looking at which one survived, not by reading the specification. Polygons have no sort key at all, so the transform sorts `data.features` with the better classes last.
+In all layers but the labels a higher `symbol-sort-key` is drawn on top, so the better place covers the weaker one. For `camp-top` and `camp-label` a lower key wins the placement in a collision.
 
 ## Icons
 
@@ -109,23 +89,25 @@ The icon name is resolved in the transform and written to the feature as `ic`, k
 
 ## Collisions
 
-Every symbol layer sets `icon-overlap: always` and `icon-ignore-placement: true`.
+Every symbol layer but `camp-top` and `camp-label` sets `icon-overlap: always` and `icon-ignore-placement: true`.
 
 Without the second one, MapLibre assigns placement from the topmost layer downwards, and a camp icon silently suppresses every POI icon underneath it. A playground 25 m from a campsite simply vanished. The symptom looks like missing data, the cause is collision detection.
 
-`camp-label` deliberately keeps collision on, with `text-optional: true`, so labels drop out instead of overlapping. That is what `sk` is for.
+`camp-top` and `camp-label` deliberately keep collision on, so labels drop out instead of overlapping.
 
 ## Info card
 
-Rendered by Ultra's Liquid engine, then sanitised with DOMPurify. Inline `style` attributes, emoji, tables and underlines all survive. `<script>` and `javascript:` do not, so the card is static by construction.
+Rendered by Ultra's Liquid engine, then sanitised with DOMPurify. Inline `style` attributes, emoji, tables and underlines all survive. `<script>` and `javascript:` do not, so there is no script in the card. Radio buttons and `<style>` do survive, and CSS with `:checked` and `:has()` makes the switches for language and scoring mode. All five languages and four modes are in every card, the choice decides what is visible.
+
+Every card and the panel have a shadow root of their own. A choice cannot reach the next card, that is why *Always in English* and *For all places* are links to another map file.
 
 The URI allow list is `https`, `http`, `mailto`, `tel`, `callto`, `sms`, `cid`, `xmpp` and `geo`.
 
-**Underlines.** The anchor carries `text-decoration: none` and only the word inside a `<span>` is underlined, so the icon and the space after it stay clean. Setting `text-decoration: none` on a child does not remove a parent's underline in CSS; the decoration has to be applied at the child instead.
+**Several hits under the cursor.** One card is open, the others are buttons below it.
 
 **No orphaned icons.** Every icon is followed by `&nbsp;`, so an icon can never end up alone at the end of a line.
 
-**Chip order.** Stars, then red exclusions with a warning sign, then green confirmations with a check mark, then grey facts with no icon at all, last what is recorded as missing, with a cross. The line below names what nobody has recorded, see [scoring.md](scoring.md#missing-is-not-no). Exclusions come before confirmations on purpose: `caravans=no` ends the decision, and it must not sit behind three green chips.
+**Chip order.** Stars, then red exclusions with a cross, then green confirmations with a check mark, then grey facts with no icon at all, last what is recorded as missing, with a cross. The line below names what nobody has recorded, see [scoring.md](scoring.md#missing-is-not-no). Exclusions come before confirmations on purpose: `caravans=no` ends the decision, and it must not sit behind three green chips.
 
 **Navigation.** The transform writes `nav_lat` and `nav_lon` on every object: the centroid of the vertices if it falls inside the geometry, otherwise the bounding box centre, otherwise the first vertex. Checked against 1084 places, none without a point. Every card therefore has a working Google Maps link even when OSM has no address.
 
@@ -150,6 +132,10 @@ Two facts this depends on, both verified rather than assumed:
 49 `assign` statements × 5 languages, 48 labels plus the decimal separator, cost 9510 characters in the file. Per feature the cost is a single two letter property.
 
 Place names are never translated. OSM `name` is the local name, which is what is written on the sign at the entrance.
+
+## Scoring the visible area again
+
+Ultra has no button for it in the map view, and a card or panel cannot run code. Reloading the page (F5) asks for the visible area again. The link *Score this area again* opens the editor view at the same place, where *Run* does it as often as you like.
 
 ## Hover and click
 

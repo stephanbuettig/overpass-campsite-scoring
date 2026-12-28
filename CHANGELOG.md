@@ -2,6 +2,27 @@
 
 All notable changes to this project.
 
+## v3.2.0 — unreleased
+
+The scores are unchanged. Compared over 356 places in Rügen, western Denmark and Lake Garda: none differs.
+
+### Added
+- **The bubble.** One symbol per place with the score, a ring of four arcs that shows where the points come from, and a star with the number of stars.
+- **Labels in the overview** show the best places from far away, all others are small dots.
+- **Language and scoring mode switch inside the card.** Four modes: balanced, motorhome, family, no car. `maps/` holds one map per mode and fixed language.
+- The card names the nearest hit per category, and other places under the cursor are one click away.
+- A panel with the legend, the modes and a link to score the visible area again.
+
+### Fixed
+- **A place mapped several times was scored several times.** Area in area, a related name inside an area and the same name within 500 m are now one place. See [scoring.md](docs/scoring.md#duplicate-places).
+- Large sites had several symbols when zoomed in.
+- `tools/measure.mjs` called an address that does not exist since v3.1.1.
+
+### Changed
+- **New colours**, softer and safe for colour vision deficiencies, after a published set. The colour no longer shows the quality class, the card still names it.
+- The card fits on the screen without scrolling in the usual cases, and the route button has a fixed place.
+- The map is built: `src/base.ultra` and `src/build.mjs`, `npm run build`. The address of the public file is the same.
+
 ## v3.1.1 — unreleased
 
 ### Fixed

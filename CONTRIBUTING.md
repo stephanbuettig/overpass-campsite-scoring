@@ -1,15 +1,18 @@
 # Contributing
 
-Issues and pull requests are welcome. The project is one file plus its documentation, so the bar is low, but a few things make review quick.
+Issues and pull requests are welcome. The map is one file, built from two, so the bar is low, but a few things make review quick.
 
 ## Before you open a pull request
 
 **Check that the map still draws.** Open [`campsite-scoring.ultra`](campsite-scoring.ultra) in [Overpass Ultra](https://overpass-ultra.us/), press run, and zoom past 12.5 and back. A transform that throws on a single feature produces a blank map with no visible error, so "it loads" is a real test.
 
-**Run the checks.** Both must end with exit code 0.
+**Change `src/`, not the built files.** `src/base.ultra` holds the rules, the query and the texts, `src/build.mjs` the look, the card and the scoring modes. `npm run build` writes `campsite-scoring.ultra` and `maps/`, commit them together.
+
+**Run the checks.** All must end with exit code 0.
 
 ```bash
 npm install
+npm run build
 npm test
 npm run verify
 ```
@@ -27,7 +30,7 @@ A change to the rules needs a test in `test/map.test.mjs` and an entry in `test/
 
 **Check new tag values against [taginfo](https://taginfo.openstreetmap.org/).** Several plausible looking values proposed during development turned out not to exist. [docs/scoring.md](docs/scoring.md#values-that-do-not-exist) lists them so they do not come back.
 
-**Links.** The README links load `campsite-scoring.ultra` from the `main` branch. There is nothing to rebuild, and a merge changes the public map within minutes. `node tools/make-link.mjs` prints a link for another start view.
+**Links.** The README links load `campsite-scoring.ultra` from the `main` branch. The links need no rebuild, and a merge changes the public map within minutes. `node tools/make-link.mjs` prints a link for another start view.
 
 ## What makes a good change
 

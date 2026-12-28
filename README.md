@@ -23,7 +23,7 @@
 
 Or open any of them and drag the map. It asks again for the new view. A region takes about a second, a whole country about three.
 
-![The middle of Denmark in one view, a dot for every campsite and motorhome pitch](images/map-example.png)
+![The middle of Denmark in one view, labels with the score for the best places, dots for the others](images/map-example.png)
 
 > [!TIP]
 > `TypeError: Failed to fetch` means the public Overpass server did not answer. Wait a few seconds and reload.
@@ -32,15 +32,15 @@ Or open any of them and drag the map. It asks again for the new view. A region t
 
 ![The four zoom stages](images/zoom-stages.png)
 
-**Size is the score, colour is the kind of place.** The two are independent. A small blue dot is a deluxe site with little around it.
+**The number is the score, the ring shows where it comes from.** Long arcs weigh more, a full arc is fully met. The darker the centre, the more points. The colours stay apart with red-green and blue-yellow colour vision deficiency.
 
-<img src="images/legend-colours.png" width="880" alt="The seven quality classes as they are drawn: blue deluxe #2563C9, green serviced #2E9E52, purple glamping #A03CB0, orange standard #E8A33D, red basic #D4562B, grey pitch #7A8794, pale grey no information #9AA5B1">
+<img src="images/legend.png" width="400" alt="The legend of the map. Number: points out of 100. Ring: red sanitary, purple food supply, blue eating out, orange attractions. Centre: petrol, the darker the more points. Yellow star: a starred site with the number of stars below.">
 
-<img src="images/legend-sizes.png" width="880" alt="Marker sizes at true scale. Dot 11 px at score 0 rising to 29 px at score 100, a 19 px floor with a 40 px star badge for rated places, disc 22 to 38 px with a 16 to 27 px tent in the detail view, points of interest fixed at 14 px on a 22 px disc.">
+Zoomed out, labels show the best places and all others are dots. From zoom 12.3 the outlines, the names and every counted shop, shower and playground appear.
 
-A star behind the dot means OpenStreetMap records a star rating, with the number inside. From zoom 12.7 the dot becomes a tent with its name, and every counted shop, shower and playground appears.
+**Point at a place to open its card.** It shows the score per category with the nearest hit, the facilities, a route link and what nobody has recorded yet. A cross means recorded as missing. Private, members only and permanent pitch sites are marked, never removed. Several entries for the same place count once.
 
-**Point at a place to open its card.** It shows the score per category, the facilities, a route link and how much is known. A cross means recorded as missing. Private, members only and permanent pitch sites are marked, never removed. The card speaks German, English, French, Spanish and Italian and follows your browser.
+**Switch the language and the scoring mode right in the card.** German, English, French, Spanish and Italian, starting with the language of your browser. The link *Always in English* opens a map that keeps the language.
 
 ![The info cards](images/info-cards.png)
 
@@ -55,10 +55,21 @@ A star behind the dot means OpenStreetMap records a star rating, with the number
 
 Only the best hit per need counts, so three taps are worth as much as one. Distances are straight lines to the nearest edge of the site, and zero inside it. The reasons and the measured distribution are in [docs/scoring.md](docs/scoring.md).
 
+### Four scoring modes
+
+| Mode | Sanitary | Food supply | Eating out | Attractions | |
+|---|---|---|---|---|---|
+| Balanced | 45 | 25 | 18 | 12 | the default |
+| Motorhome | 50 | 25 | 17 | 8 | dump station and water lead |
+| Family | 38 | 22 | 12 | 28 | playgrounds and pools count more |
+| No car | 35 | 45 | 15 | 5 | groceries and a bakery on foot |
+
+The card shows all four scores of a place. *For all places* applies a mode to the whole map.
+
 ## What it does not tell you
 
 - **The score measures surroundings, not quality.** A quiet forest site with nothing around it scores near zero. That is correct for the question this map asks.
-- **OpenStreetMap has gaps.** 63 % of the measured places carry no sanitary tag at all. A low score on thin data may just be thin data, so check the data line of the card.
+- **OpenStreetMap has gaps.** 63 % of the measured places carry no sanitary tag at all. A low score on thin data may just be thin data, so check what the card lists as not recorded.
 - **The server is run by volunteers** of OpenStreetMap France, without any guarantee. See [docs/query.md](docs/query.md#server-choice).
 
 Missing something you know is there? [Add it to OpenStreetMap](https://www.openstreetmap.org/fixthemap), and every map gets better.
@@ -71,13 +82,16 @@ Open the [source in the editor](https://overpass-ultra.us/#run&m=11.00/56.0000/8
 san: { max: 45, rings: [[150, 1.0], [350, 0.6], [600, 0.3]], ... }
 ```
 
-Keep the four maxima adding to 100. More in [docs/tuning.md](docs/tuning.md).
+Keep the four maxima adding to 100. The card prints them as fixed text, `npm run build` keeps both in step. More in [docs/tuning.md](docs/tuning.md).
 
 <details>
 <summary><b>For developers: files, checks, documentation</b></summary>
 
 ```
-campsite-scoring.ultra   the whole map in one file: card, scoring, style, query
+campsite-scoring.ultra   the public map, built, one file with everything
+maps/                    the same for each scoring mode and language, built
+src/base.ultra           rules, query, texts
+src/build.mjs            look, card, scoring modes; writes the files above
 tools/                   make-link, verify, measure, load
 test/                    rules of the map, counter checks, small OSM extracts (ODbL)
 docs/                    see below
@@ -85,6 +99,7 @@ docs/                    see below
 
 ```bash
 npm install
+npm run build     # after every change in src/
 npm test          # every rule, and a counter check that takes each fix out again
 npm run verify    # structure, icons, links
 ```
@@ -105,10 +120,10 @@ The links above load `campsite-scoring.ultra` from the `main` branch, so they al
 
 ## Credits
 
-[Overpass Ultra][ultra] by Daniel Schep ([source](https://gitlab.com/trailstash/ultra)) does the heavy lifting. Icons from [Maki](https://labs.mapbox.com/maki-icons/) and [Temaki](https://github.com/rapideditor/temaki), category colours from [OSM Carto](https://github.com/gravitystorm/openstreetmap-carto).
+[Overpass Ultra][ultra] by Daniel Schep ([source](https://gitlab.com/trailstash/ultra)) does the heavy lifting. Icons from [Maki](https://labs.mapbox.com/maki-icons/) and [Temaki](https://github.com/rapideditor/temaki), category colours after [Petroff](https://arxiv.org/abs/2107.02270).
 
 Map data © OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright). Code under [MIT](LICENSE).
 
 [ultra]: https://overpass-ultra.us/
-[badge-map]: https://img.shields.io/badge/▶_open_the_map-2E9E52?style=for-the-badge
+[badge-map]: https://img.shields.io/badge/▶_open_the_map-2A6675?style=for-the-badge
 [badge-edit]: https://img.shields.io/badge/edit_the_source-7A8794?style=for-the-badge

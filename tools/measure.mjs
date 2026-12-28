@@ -45,7 +45,7 @@ async function ask(map, bbox) {
   for (let attempt = 1; attempt <= 6; attempt++) {
     await sleep(+o.pause * attempt);
     let out;
-    try { out = execFileSync('curl', ['-sS', '-m', '170', '--compressed', '-G', map.doc.server + 'interpreter',
+    try { out = execFileSync('curl', ['-sS', '-m', '170', '--compressed', '-G', map.doc.server,
       '--data-urlencode', 'data=' + map.query.replaceAll('{{bbox}}', bbox),
       '-w', '\n%{http_code} %{time_total} %{size_download}'], { maxBuffer: 1 << 28, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); }
     catch (e) { console.error(`connection lost, attempt ${attempt}`); continue; }

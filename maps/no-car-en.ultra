@@ -1,0 +1,1309 @@
+---
+# Built by src/build.mjs from src/base.ultra. Do not edit by hand in the repository.
+# Scoring mode: No car. Language: en.
+server: https://overpass.openstreetmap.fr/api/interpreter
+popupOnHover: true
+title: Campsite Scoring
+icon: data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2252%22%20height%3D%2252%22%20viewBox%3D%22-26%20-26%2052%2052%22%3E%3Ccircle%20r%3D%2225%22%20fill%3D%22%23fff%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke-width%3D%226%22%3E%3Ccircle%20r%3D%2220.5%22%20stroke%3D%22%23C65247%22%20stroke-dasharray%3D%2255%20130%22%2F%3E%3Ccircle%20r%3D%2220.5%22%20stroke%3D%22%23A071CD%22%20stroke-dasharray%3D%2230%20130%22%20stroke-dashoffset%3D%22-58%22%2F%3E%3Ccircle%20r%3D%2220.5%22%20stroke%3D%22%2378BDFD%22%20stroke-dasharray%3D%2220%20130%22%20stroke-dashoffset%3D%22-91%22%2F%3E%3Ccircle%20r%3D%2220.5%22%20stroke%3D%22%23EE9C5E%22%20stroke-dasharray%3D%2212%20130%22%20stroke-dashoffset%3D%22-114%22%2F%3E%3C%2Fg%3E%3Ccircle%20r%3D%2215.5%22%20fill%3D%22%233C7F8E%22%2F%3E%3C%2Fsvg%3E
+options:
+  hash: m
+  center:
+    - 8.2
+    - 56
+  zoom: 11
+controls:
+  - type: HTMLControl
+    position: bottom-left
+    options:
+      html: |-
+        <div class="maplibregl-ctrl maplibregl-ctrl-group p"><input class="r L-de" type="radio" name="b" id="b-de"><input class="r L-en" type="radio" name="b" id="b-en" checked><input class="r L-fr" type="radio" name="b" id="b-fr"><input class="r L-es" type="radio" name="b" id="b-es"><input class="r L-it" type="radio" name="b" id="b-it"><details><summary><span class="lang l-de">Bewertungsmodus: <b>Ohne Auto</b></span><span class="lang l-en">Scoring mode: <b>No car</b></span><span class="lang l-fr">Mode de notation: <b>Sans voiture</b></span><span class="lang l-es">Modo de puntuación: <b>Sin coche</b></span><span class="lang l-it">Modalità di valutazione: <b>Senza auto</b></span></summary><div class="lang l-de"><div class="s"><a href="https://overpass-ultra.us/#map&query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/maps/balanced-de.ultra">Ausgewogen&nbsp;↗</a><a href="https://overpass-ultra.us/#map&query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/maps/motorhome-de.ultra">Wohnmobil&nbsp;↗</a><a href="https://overpass-ultra.us/#map&query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/maps/family-de.ultra">Familie&nbsp;↗</a><b>Ohne Auto</b></div>
+        <div class="h">So liest du die Bubbles</div><div class="l"><svg viewBox="-40 -40 80 80" width="76" height="76"><polygon points="0.0,-37.0 12.9,-17.8 35.2,-11.4 20.9,6.8 21.7,29.9 0.0,22.0 -21.7,29.9 -20.9,6.8 -35.2,-11.4 -12.9,-17.8" fill="#FFCF57" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><rect x="-14.5" y="23.5" width="29" height="15.5" rx="7.75" fill="#FFCF57" stroke="#fff" stroke-width="2"/><polygon points="6.0,26.4 7.3,29.8 10.9,30.0 8.1,32.3 9.1,35.8 6.0,33.8 2.9,35.8 3.9,32.3 1.1,30.0 4.7,29.8" fill="#1F5563"/><text x="-5" y="35.8" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="12.5" fill="#1F5563">4</text><circle r="25" fill="#fff"/><g transform="rotate(-90)" fill="none" stroke-width="6"><circle r="20.5" stroke="#E6ECEE" stroke-dasharray="43.1 130" stroke-dashoffset="0.0"/><circle r="20.5" stroke="#C65247" stroke-dasharray="43.1 130" stroke-dashoffset="0.0"/><circle r="20.5" stroke="#E6ECEE" stroke-dasharray="56.0 130" stroke-dashoffset="-45.1"/><circle r="20.5" stroke="#A071CD" stroke-dasharray="33.6 130" stroke-dashoffset="-45.1"/><circle r="20.5" stroke="#E6ECEE" stroke-dasharray="17.3 130" stroke-dashoffset="-103.0"/><circle r="20.5" stroke="#78BDFD" stroke-dasharray="13.9 130" stroke-dashoffset="-103.0"/><circle r="20.5" stroke="#E6ECEE" stroke-dasharray="4.4 130" stroke-dashoffset="-122.4"/><circle r="20.5" stroke="#EE9C5E" stroke-dasharray="2.2 130" stroke-dashoffset="-122.4"/></g><circle r="15.5" fill="#3C7F8E"/><text y="5.8" text-anchor="middle" font-weight="700" font-size="16.5" fill="#fff">76</text></svg><div>
+        <b>Zahl</b> Punkte von 100<br><b>Ring</b> <span class="n"><i style="background:#C65247"></i>Sanitär</span> <span class="n"><i style="background:#A071CD"></i>Versorgung</span> <span class="n"><i style="background:#78BDFD"></i>Gastronomie</span> <span class="n"><i style="background:#EE9C5E"></i>Attraktion</span> <br>Lange Bögen zählen viel, volle Bögen sind erfüllt.<br><b>Mitte</b> je dunkler, desto mehr Punkte<br><span class="n sc">0 <i style="background:#C9E0E4"></i><i style="background:#A9CED5"></i><i style="background:#86B9C2"></i><i style="background:#3C7F8E"></i><i style="background:#2A6675"></i> 100</span><br><b>Gelber Stern</b> Platz mit Sternen, die Anzahl steht darunter<br><b>Übersicht</b> Schilder zeigen die besten Plätze</div></div><div class="x">Alle Angaben stammen aus OpenStreetMap. Was fehlt, kann dort jeder ergänzen.</div>
+        <div class="pick"><label for="b-de" class="l-de">DE</label><label for="b-en" class="l-en">EN</label><label for="b-fr" class="l-fr">FR</label><label for="b-es" class="l-es">ES</label><label for="b-it" class="l-it">IT</label></div></div><div class="lang l-en"><div class="s"><a href="https://overpass-ultra.us/#map&query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/maps/balanced-en.ultra">Balanced&nbsp;↗</a><a href="https://overpass-ultra.us/#map&query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/maps/motorhome-en.ultra">Motorhome&nbsp;↗</a><a href="https://overpass-ultra.us/#map&query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/maps/family-en.ultra">Family&nbsp;↗</a><b>No car</b></div>
+        <div class="h">How to read the bubbles</div><div class="l"><svg viewBox="-40 -40 80 80" width="76" height="76"><polygon points="0.0,-37.0 12.9,-17.8 35.2,-11.4 20.9,6.8 21.7,29.9 0.0,22.0 -21.7,29.9 -20.9,6.8 -35.2,-11.4 -12.9,-17.8" fill="#FFCF57" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><rect x="-14.5" y="23.5" width="29" height="15.5" rx="7.75" fill="#FFCF57" stroke="#fff" stroke-width="2"/><polygon points="6.0,26.4 7.3,29.8 10.9,30.0 8.1,32.3 9.1,35.8 6.0,33.8 2.9,35.8 3.9,32.3 1.1,30.0 4.7,29.8" fill="#1F5563"/><text x="-5" y="35.8" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="12.5" fill="#1F5563">4</text><circle r="25" fill="#fff"/><g transform="rotate(-90)" fill="none" stroke-width="6"><circle r="20.5" stroke="#E6ECEE" stroke-dasharray="43.1 130" stroke-dashoffset="0.0"/><circle r="20.5" stroke="#C65247" stroke-dasharray="43.1 130" stroke-dashoffset="0.0"/><circle r="20.5" stroke="#E6ECEE" stroke-dasharray="56.0 130" stroke-dashoffset="-45.1"/><circle r="20.5" stroke="#A071CD" stroke-dasharray="33.6 130" stroke-dashoffset="-45.1"/><circle r="20.5" stroke="#E6ECEE" stroke-dasharray="17.3 130" stroke-dashoffset="-103.0"/><circle r="20.5" stroke="#78BDFD" stroke-dasharray="13.9 130" stroke-dashoffset="-103.0"/><circle r="20.5" stroke="#E6ECEE" stroke-dasharray="4.4 130" stroke-dashoffset="-122.4"/><circle r="20.5" stroke="#EE9C5E" stroke-dasharray="2.2 130" stroke-dashoffset="-122.4"/></g><circle r="15.5" fill="#3C7F8E"/><text y="5.8" text-anchor="middle" font-weight="700" font-size="16.5" fill="#fff">76</text></svg><div>
+        <b>Number</b> points out of 100<br><b>Ring</b> <span class="n"><i style="background:#C65247"></i>Sanitary</span> <span class="n"><i style="background:#A071CD"></i>Food supply</span> <span class="n"><i style="background:#78BDFD"></i>Eating out</span> <span class="n"><i style="background:#EE9C5E"></i>Attractions</span> <br>Long arcs weigh more, full arcs are fully met.<br><b>Centre</b> the darker, the more points<br><span class="n sc">0 <i style="background:#C9E0E4"></i><i style="background:#A9CED5"></i><i style="background:#86B9C2"></i><i style="background:#3C7F8E"></i><i style="background:#2A6675"></i> 100</span><br><b>Yellow star</b> starred site, the number is shown below<br><b>Overview</b> labels show the best places</div></div><div class="x">All facts come from OpenStreetMap. Anyone can add what is missing there.</div>
+        <div class="pick"><label for="b-de" class="l-de">DE</label><label for="b-en" class="l-en">EN</label><label for="b-fr" class="l-fr">FR</label><label for="b-es" class="l-es">ES</label><label for="b-it" class="l-it">IT</label></div></div><div class="lang l-fr"><div class="s"><a href="https://overpass-ultra.us/#map&query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/maps/balanced-fr.ultra">Équilibré&nbsp;↗</a><a href="https://overpass-ultra.us/#map&query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/maps/motorhome-fr.ultra">Camping-car&nbsp;↗</a><a href="https://overpass-ultra.us/#map&query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/maps/family-fr.ultra">Famille&nbsp;↗</a><b>Sans voiture</b></div>
+        <div class="h">Lire les bulles</div><div class="l"><svg viewBox="-40 -40 80 80" width="76" height="76"><polygon points="0.0,-37.0 12.9,-17.8 35.2,-11.4 20.9,6.8 21.7,29.9 0.0,22.0 -21.7,29.9 -20.9,6.8 -35.2,-11.4 -12.9,-17.8" fill="#FFCF57" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><rect x="-14.5" y="23.5" width="29" height="15.5" rx="7.75" fill="#FFCF57" stroke="#fff" stroke-width="2"/><polygon points="6.0,26.4 7.3,29.8 10.9,30.0 8.1,32.3 9.1,35.8 6.0,33.8 2.9,35.8 3.9,32.3 1.1,30.0 4.7,29.8" fill="#1F5563"/><text x="-5" y="35.8" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="12.5" fill="#1F5563">4</text><circle r="25" fill="#fff"/><g transform="rotate(-90)" fill="none" stroke-width="6"><circle r="20.5" stroke="#E6ECEE" stroke-dasharray="43.1 130" stroke-dashoffset="0.0"/><circle r="20.5" stroke="#C65247" stroke-dasharray="43.1 130" stroke-dashoffset="0.0"/><circle r="20.5" stroke="#E6ECEE" stroke-dasharray="56.0 130" stroke-dashoffset="-45.1"/><circle r="20.5" stroke="#A071CD" stroke-dasharray="33.6 130" stroke-dashoffset="-45.1"/><circle r="20.5" stroke="#E6ECEE" stroke-dasharray="17.3 130" stroke-dashoffset="-103.0"/><circle r="20.5" stroke="#78BDFD" stroke-dasharray="13.9 130" stroke-dashoffset="-103.0"/><circle r="20.5" stroke="#E6ECEE" stroke-dasharray="4.4 130" stroke-dashoffset="-122.4"/><circle r="20.5" stroke="#EE9C5E" stroke-dasharray="2.2 130" stroke-dashoffset="-122.4"/></g><circle r="15.5" fill="#3C7F8E"/><text y="5.8" text-anchor="middle" font-weight="700" font-size="16.5" fill="#fff">76</text></svg><div>
+        <b>Chiffre</b> points sur 100<br><b>Anneau</b> <span class="n"><i style="background:#C65247"></i>Sanitaires</span> <span class="n"><i style="background:#A071CD"></i>Ravitaillement</span> <span class="n"><i style="background:#78BDFD"></i>Restauration</span> <span class="n"><i style="background:#EE9C5E"></i>Loisirs</span> <br>Un arc long compte plus, un arc plein est entièrement rempli.<br><b>Centre</b> plus c’est foncé, plus il y a de points<br><span class="n sc">0 <i style="background:#C9E0E4"></i><i style="background:#A9CED5"></i><i style="background:#86B9C2"></i><i style="background:#3C7F8E"></i><i style="background:#2A6675"></i> 100</span><br><b>Étoile jaune</b> camping étoilé, le nombre est indiqué dessous<br><b>Vue large</b> les étiquettes montrent les meilleurs lieux</div></div><div class="x">Les données viennent d’OpenStreetMap. Chacun peut y compléter ce qui manque.</div>
+        <div class="pick"><label for="b-de" class="l-de">DE</label><label for="b-en" class="l-en">EN</label><label for="b-fr" class="l-fr">FR</label><label for="b-es" class="l-es">ES</label><label for="b-it" class="l-it">IT</label></div></div><div class="lang l-es"><div class="s"><a href="https://overpass-ultra.us/#map&query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/maps/balanced-es.ultra">Equilibrado&nbsp;↗</a><a href="https://overpass-ultra.us/#map&query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/maps/motorhome-es.ultra">Autocaravana&nbsp;↗</a><a href="https://overpass-ultra.us/#map&query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/maps/family-es.ultra">Familia&nbsp;↗</a><b>Sin coche</b></div>
+        <div class="h">Cómo leer las burbujas</div><div class="l"><svg viewBox="-40 -40 80 80" width="76" height="76"><polygon points="0.0,-37.0 12.9,-17.8 35.2,-11.4 20.9,6.8 21.7,29.9 0.0,22.0 -21.7,29.9 -20.9,6.8 -35.2,-11.4 -12.9,-17.8" fill="#FFCF57" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><rect x="-14.5" y="23.5" width="29" height="15.5" rx="7.75" fill="#FFCF57" stroke="#fff" stroke-width="2"/><polygon points="6.0,26.4 7.3,29.8 10.9,30.0 8.1,32.3 9.1,35.8 6.0,33.8 2.9,35.8 3.9,32.3 1.1,30.0 4.7,29.8" fill="#1F5563"/><text x="-5" y="35.8" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="12.5" fill="#1F5563">4</text><circle r="25" fill="#fff"/><g transform="rotate(-90)" fill="none" stroke-width="6"><circle r="20.5" stroke="#E6ECEE" stroke-dasharray="43.1 130" stroke-dashoffset="0.0"/><circle r="20.5" stroke="#C65247" stroke-dasharray="43.1 130" stroke-dashoffset="0.0"/><circle r="20.5" stroke="#E6ECEE" stroke-dasharray="56.0 130" stroke-dashoffset="-45.1"/><circle r="20.5" stroke="#A071CD" stroke-dasharray="33.6 130" stroke-dashoffset="-45.1"/><circle r="20.5" stroke="#E6ECEE" stroke-dasharray="17.3 130" stroke-dashoffset="-103.0"/><circle r="20.5" stroke="#78BDFD" stroke-dasharray="13.9 130" stroke-dashoffset="-103.0"/><circle r="20.5" stroke="#E6ECEE" stroke-dasharray="4.4 130" stroke-dashoffset="-122.4"/><circle r="20.5" stroke="#EE9C5E" stroke-dasharray="2.2 130" stroke-dashoffset="-122.4"/></g><circle r="15.5" fill="#3C7F8E"/><text y="5.8" text-anchor="middle" font-weight="700" font-size="16.5" fill="#fff">76</text></svg><div>
+        <b>Número</b> puntos de 100<br><b>Anillo</b> <span class="n"><i style="background:#C65247"></i>Sanitarios</span> <span class="n"><i style="background:#A071CD"></i>Alimentación</span> <span class="n"><i style="background:#78BDFD"></i>Restauración</span> <span class="n"><i style="background:#EE9C5E"></i>Ocio</span> <br>Un arco largo cuenta más, un arco lleno está cumplido.<br><b>Centro</b> cuanto más oscuro, más puntos<br><span class="n sc">0 <i style="background:#C9E0E4"></i><i style="background:#A9CED5"></i><i style="background:#86B9C2"></i><i style="background:#3C7F8E"></i><i style="background:#2A6675"></i> 100</span><br><b>Estrella amarilla</b> camping con estrellas, el número está debajo<br><b>Vista general</b> las etiquetas muestran los mejores lugares</div></div><div class="x">Los datos vienen de OpenStreetMap. Cualquiera puede completar lo que falta.</div>
+        <div class="pick"><label for="b-de" class="l-de">DE</label><label for="b-en" class="l-en">EN</label><label for="b-fr" class="l-fr">FR</label><label for="b-es" class="l-es">ES</label><label for="b-it" class="l-it">IT</label></div></div><div class="lang l-it"><div class="s"><a href="https://overpass-ultra.us/#map&query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/maps/balanced-it.ultra">Equilibrato&nbsp;↗</a><a href="https://overpass-ultra.us/#map&query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/maps/motorhome-it.ultra">Camper&nbsp;↗</a><a href="https://overpass-ultra.us/#map&query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/maps/family-it.ultra">Famiglia&nbsp;↗</a><b>Senza auto</b></div>
+        <div class="h">Come leggere le bolle</div><div class="l"><svg viewBox="-40 -40 80 80" width="76" height="76"><polygon points="0.0,-37.0 12.9,-17.8 35.2,-11.4 20.9,6.8 21.7,29.9 0.0,22.0 -21.7,29.9 -20.9,6.8 -35.2,-11.4 -12.9,-17.8" fill="#FFCF57" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><rect x="-14.5" y="23.5" width="29" height="15.5" rx="7.75" fill="#FFCF57" stroke="#fff" stroke-width="2"/><polygon points="6.0,26.4 7.3,29.8 10.9,30.0 8.1,32.3 9.1,35.8 6.0,33.8 2.9,35.8 3.9,32.3 1.1,30.0 4.7,29.8" fill="#1F5563"/><text x="-5" y="35.8" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="12.5" fill="#1F5563">4</text><circle r="25" fill="#fff"/><g transform="rotate(-90)" fill="none" stroke-width="6"><circle r="20.5" stroke="#E6ECEE" stroke-dasharray="43.1 130" stroke-dashoffset="0.0"/><circle r="20.5" stroke="#C65247" stroke-dasharray="43.1 130" stroke-dashoffset="0.0"/><circle r="20.5" stroke="#E6ECEE" stroke-dasharray="56.0 130" stroke-dashoffset="-45.1"/><circle r="20.5" stroke="#A071CD" stroke-dasharray="33.6 130" stroke-dashoffset="-45.1"/><circle r="20.5" stroke="#E6ECEE" stroke-dasharray="17.3 130" stroke-dashoffset="-103.0"/><circle r="20.5" stroke="#78BDFD" stroke-dasharray="13.9 130" stroke-dashoffset="-103.0"/><circle r="20.5" stroke="#E6ECEE" stroke-dasharray="4.4 130" stroke-dashoffset="-122.4"/><circle r="20.5" stroke="#EE9C5E" stroke-dasharray="2.2 130" stroke-dashoffset="-122.4"/></g><circle r="15.5" fill="#3C7F8E"/><text y="5.8" text-anchor="middle" font-weight="700" font-size="16.5" fill="#fff">76</text></svg><div>
+        <b>Numero</b> punti su 100<br><b>Anello</b> <span class="n"><i style="background:#C65247"></i>Servizi igienici</span> <span class="n"><i style="background:#A071CD"></i>Alimentari</span> <span class="n"><i style="background:#78BDFD"></i>Ristorazione</span> <span class="n"><i style="background:#EE9C5E"></i>Attrazioni</span> <br>Un arco lungo conta di più, un arco pieno è soddisfatto.<br><b>Centro</b> più è scuro, più punti<br><span class="n sc">0 <i style="background:#C9E0E4"></i><i style="background:#A9CED5"></i><i style="background:#86B9C2"></i><i style="background:#3C7F8E"></i><i style="background:#2A6675"></i> 100</span><br><b>Stella gialla</b> campeggio con stelle, il numero è sotto<br><b>Panoramica</b> le etichette mostrano i luoghi migliori</div></div><div class="x">I dati vengono da OpenStreetMap. Chiunque può aggiungere ciò che manca.</div>
+        <div class="pick"><label for="b-de" class="l-de">DE</label><label for="b-en" class="l-en">EN</label><label for="b-fr" class="l-fr">FR</label><label for="b-es" class="l-es">ES</label><label for="b-it" class="l-it">IT</label></div></div></details>
+        <a class="re" href="https://overpass-ultra.us/#run&amp;query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/maps/no-car-en.ultra">↻&nbsp;<span class="lang l-de">Ausschnitt neu berechnen</span><span class="lang l-en">Score this area again</span><span class="lang l-fr">Recalculer cette zone</span><span class="lang l-es">Recalcular esta zona</span><span class="lang l-it">Ricalcola quest’area</span>&nbsp;↗</a><span class="f5">(F5)</span></div>
+      css: |-
+        .p{padding:3px;border-radius:12px;font:13px/1.5 system-ui,sans-serif;color:#17262e;max-width:min(390px,calc(100vw - 20px));max-height:calc(100vh - 60px);overflow:auto}.r{position:absolute;opacity:0;pointer-events:none}.lang{display:none}
+        .L-de:checked~details .lang.l-de{display:block}.L-de:checked~details summary .lang.l-de,.L-de:checked~.re .lang.l-de{display:inline}.L-de:checked~details .pick .l-de{background:#eef1f3;color:#17262e}.L-en:checked~details .lang.l-en{display:block}.L-en:checked~details summary .lang.l-en,.L-en:checked~.re .lang.l-en{display:inline}.L-en:checked~details .pick .l-en{background:#eef1f3;color:#17262e}.L-fr:checked~details .lang.l-fr{display:block}.L-fr:checked~details summary .lang.l-fr,.L-fr:checked~.re .lang.l-fr{display:inline}.L-fr:checked~details .pick .l-fr{background:#eef1f3;color:#17262e}.L-es:checked~details .lang.l-es{display:block}.L-es:checked~details summary .lang.l-es,.L-es:checked~.re .lang.l-es{display:inline}.L-es:checked~details .pick .l-es{background:#eef1f3;color:#17262e}.L-it:checked~details .lang.l-it{display:block}.L-it:checked~details summary .lang.l-it,.L-it:checked~.re .lang.l-it{display:inline}.L-it:checked~details .pick .l-it{background:#eef1f3;color:#17262e}
+        summary{padding:7px 11px;cursor:pointer;font-size:14px;border-radius:9px}summary:hover{background:#eef1f3}.s{display:flex;flex-wrap:wrap;gap:3px;padding:4px 7px}.s a,.s b{padding:7px 10px;border-radius:8px;color:inherit;text-decoration:none;font-weight:600;background:#eef1f3}.s b{background:#2A6675;color:#fff}.s a:hover{background:#d9e0e4}
+        .h{font-weight:600;padding:8px 11px 2px}.l{display:flex;gap:12px;padding:2px 11px 6px;font-size:12.5px;line-height:1.65}.l svg{flex:none}.n{white-space:nowrap}.l i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 2px}.l .sc i{width:22px;margin:0;border-radius:0}.re{display:inline-block;padding:5px 11px 7px;color:#0a58a8;font-weight:600;font-size:13.5px}@media(hover:none){.f5{display:none}}.f5{color:#43555f;padding-right:10px}.x{padding:2px 11px 8px;font-size:12.5px}.pick{display:flex;gap:1px;padding:2px 5px 6px;font-size:11.5px;font-weight:600}.pick label{padding:4px 8px;border-radius:5px;cursor:pointer;color:#4c5f69}
+        @media(max-width:640px){.p{margin-bottom:52px!important}}
+  - type: NavigationControl
+    position: top-right
+  - type: GeolocateControl
+    position: top-right
+popupTemplate: |-
+  {%- capture K -%}{{id}}{% if tags.pt %}p{% endif %}{%- endcapture -%}{% if tags.c or tags.score %}<div class="card k-{{K}}"><style>:host{display:block;position:relative;margin:-5px -1px -9px}:host::before{content:"";position:absolute;inset:-22px -12px;z-index:-1;pointer-events:auto}
+  div:has(>div>.card){display:flex;flex-wrap:wrap;gap:5px;width:min(366px,calc(100vw - 80px));overflow:visible!important}div>hr{display:none}div:has(>.card){max-width:100%}
+  div:has(>.card>.w:checked),div:not(:has(.w:checked))>div:first-child:has(>.card){width:100%;order:-1}
+  .card{font:12px/1.35 system-ui,sans-serif;color:#17262e}.r{position:absolute;opacity:0;pointer-events:none}.only,.lang{display:none}.body{display:none}.card:has(>.w:checked)>.body,div:not(:has(.w:checked))>div:first-child>.card>.body{display:block}
+  .also{display:block;max-width:175px;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 8px;border-radius:6px;background:#eef1f3;cursor:pointer;font-size:11.5px}.also:hover{background:#d9e0e4}.card:has(>.w:checked)>.also,div:not(:has(.w:checked))>div:first-child>.card>.also{display:none}
+  .card a{color:#0a58a8;text-decoration:underline}
+  .L-de:checked~.body .lang.l-de{display:block}.L-de:checked~.body .pick .l-de{background:#dfe5e8;color:#17262e}.L-en:checked~.body .lang.l-en{display:block}.L-en:checked~.body .pick .l-en{background:#dfe5e8;color:#17262e}.L-fr:checked~.body .lang.l-fr{display:block}.L-fr:checked~.body .pick .l-fr{background:#dfe5e8;color:#17262e}.L-es:checked~.body .lang.l-es{display:block}.L-es:checked~.body .pick .l-es{background:#dfe5e8;color:#17262e}.L-it:checked~.body .lang.l-it{display:block}.L-it:checked~.body .pick .l-it{background:#dfe5e8;color:#17262e}
+  .P0:checked~.body .q0{display:block}.P0:checked~.body .all.q0{display:inline-block}.P0:checked~.body .t0{background:#2A6675;color:#fff}.P1:checked~.body .q1{display:block}.P1:checked~.body .all.q1{display:inline-block}.P1:checked~.body .t1{background:#2A6675;color:#fff}.P2:checked~.body .q2{display:block}.P2:checked~.body .all.q2{display:inline-block}.P2:checked~.body .t2{background:#2A6675;color:#fff}.P3:checked~.body .q3{display:block}.P3:checked~.body .all.q3{display:inline-block}.P3:checked~.body .t3{background:#2A6675;color:#fff}
+  .head{display:flex;align-items:center;gap:8px}.head svg{flex:none;margin:-5px 0 -5px -6px}.head>div{flex:1;min-width:0}.name{font-weight:700;font-size:16px;line-height:1.2;padding-right:12px;overflow-wrap:anywhere}.kind{font-weight:600}.kind i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+  .sub{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:3px;color:#43555f}.pick{flex:none;font-size:10.5px;font-weight:600}.pick label{display:inline-block;padding:2px 4px;border-radius:4px;cursor:pointer;color:#43555f}
+  .tabs{display:flex;gap:2px;margin:5px 0;border-radius:6px;overflow:hidden;text-align:center;font-size:10.5px;white-space:nowrap}.tabs label{flex:1 1 auto;padding:4px 2px;background:#eef1f3;cursor:pointer}.tabs label:hover,.pick label:hover{background:#d9e0e4}.tabs b{font-size:13px}
+  .bar{display:flex;gap:2px;height:7px;border-radius:4px;overflow:hidden}.bar>div{background:#E6ECEE}.bar>div>div{height:100%}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;margin:4px 0 5px}.grid>div{min-width:0}.g{display:flex;align-items:center}.g i{width:8px;height:8px;border-radius:2px;margin-right:5px}.g span{margin-left:auto;color:#43555f}.g b{color:#17262e}.d{color:#43555f;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:13px}
+  .all{font-weight:600}.chips{display:flex;flex-wrap:wrap;gap:3px;font-size:11px}.chips span{border-radius:5px;padding:1px 6px;background:#eef1f3;white-space:nowrap}.chips .chipJa{background:#e2f1e7;color:#14512f}.chips .chipNein{background:#fbe3dc;color:#8c2f17;font-weight:600}.chips .chipFehlt{background:#fff;color:#7c4a39;box-shadow:inset 0 0 0 1px #dcc8c0}.chips .chipStern{background:#fff0c7;color:#5c4300;font-weight:600}
+  .info .miss{color:#43555f}.info{display:flow-root;margin-top:4px;font-size:11.5px;line-height:17px}.info>span{display:inline-block}.info>span,.info>.all{margin-right:12px}.info>.miss{display:block;margin:0}.chips:not(:has(span)){display:none}.info span{overflow-wrap:anywhere}.card .go{float:right;margin-left:8px;background:#2A6675;color:#fff;font-weight:600;text-decoration:none;padding:3px 11px;border-radius:6px;white-space:nowrap}.card .go:hover{background:#1F5563}
+  @media(max-width:420px){.tabs b{display:block;line-height:1.1}.pick label{padding:2px 3px}.sub{flex-wrap:wrap;gap:2px 8px}}
+  .r:focus-visible~.body .tabs,.r:focus-visible~.body .pick{outline:2px solid #1d6fd1}{% if tags.score %}{% unless tags.pt %}div:has(>.k-{{id}}p)~div:has(>.k-{{id}}){display:none}{% endunless %}{% endif %}</style>
+    <input class="r w" type="radio" name="w" id="w-{{K}}">
+    <input class="r L-de" type="radio" name="l-{{K}}" id="l-de-{{K}}"{% if tags.lg == "de" %} checked{% endif %}><input class="r L-en" type="radio" name="l-{{K}}" id="l-en-{{K}}"{% if tags.lg == "en" %} checked{% endif %}><input class="r L-fr" type="radio" name="l-{{K}}" id="l-fr-{{K}}"{% if tags.lg == "fr" %} checked{% endif %}><input class="r L-es" type="radio" name="l-{{K}}" id="l-es-{{K}}"{% if tags.lg == "es" %} checked{% endif %}><input class="r L-it" type="radio" name="l-{{K}}" id="l-it-{{K}}"{% if tags.lg == "it" %} checked{% endif %}>
+    {% if tags.score %}<input class="r P0" type="radio" name="p-{{K}}" id="p0-{{K}}"><input class="r P1" type="radio" name="p-{{K}}" id="p1-{{K}}"><input class="r P2" type="radio" name="p-{{K}}" id="p2-{{K}}"><input class="r P3" type="radio" name="p-{{K}}" id="p3-{{K}}" checked>{% endif %}
+    <label class="also" for="w-{{K}}">{% if tags.score %}<b>{{tags.score}}</b> {{tags.name | default: tags.tourism}}{% else %}{{tags.n | default: tags.v}}{% endif %}</label>
+    <div class="body">{%- assign LS = "de,en,fr,es,it" | split: "," -%}{% for L in LS %}<div class="lang l-{{L}}">{%- comment -%}Card language. The transform writes tags.lg from the browser or
+  from the UI setting at the top of the transform. Unknown falls back to English.
+  {%- endcomment -%}
+  {%- case L -%}
+  {%- when 'de' -%}
+  {%- assign T_dec = ',' -%}
+  {%- assign T_san = 'Sanitär' -%}{%- assign T_ver = 'Versorgung' -%}{%- assign T_gas = 'Gastronomie' -%}
+  {%- assign T_att = 'Attraktion' -%}{%- assign T_place = 'Camping- oder Stellplatz' -%}{%- assign T_star = 'Stern' -%}
+  {%- assign T_stars = 'Sterne' -%}{%- assign T_nocaravan = 'Keine Wohnwagen' -%}{%- assign T_notent = 'Keine Zelte' -%}
+  {%- assign T_nodog = 'Keine Hunde' -%}{%- assign T_private = 'Privat' -%}{%- assign T_caravan = 'Wohnwagen' -%}
+  {%- assign T_tent = 'Zelte' -%}{%- assign T_free = 'Kostenfrei' -%}{%- assign T_campsite = 'Campingplatz' -%}
+  {%- assign T_pitchsite = 'Wohnmobilstellplatz' -%}{%- assign T_basic = 'Einfach' -%}{%- assign T_standard = 'Standard' -%}
+  {%- assign T_serviced = 'Komfort' -%}{%- assign T_deluxe = 'Deluxe' -%}{%- assign T_glamping = 'Glamping' -%}
+  {%- assign T_single = 'Einzelstellplatz' -%}{%- assign T_wild = 'Naturlager' -%}{%- assign T_wc = 'WC' -%}
+  {%- assign T_shower = 'Dusche' -%}{%- assign T_water = 'Trinkwasser' -%}{%- assign T_dump = 'Entsorgung' -%}
+  {%- assign T_power = 'Strom' -%}{%- assign T_wifi = 'WLAN' -%}{%- assign T_internet = 'Internet' -%}
+  {%- assign T_dogs = 'Hunde' -%}{%- assign T_leashed = 'angeleint' -%}{%- assign T_pitches = 'Plätze' -%}
+  {%- assign T_paid = 'Kostenpflichtig' -%}{%- assign T_route = 'Route' -%}{%- assign T_website = 'Website' -%}
+  {%- assign T_email = 'E-Mail' -%}
+  {%- assign T_nomotorhome = 'Keine Wohnmobile' -%}{%- assign T_motorhome = 'Wohnmobile' -%}{%- assign T_members = 'Nur Mitglieder' -%}
+  {%- assign T_groups = 'Nur Gruppen' -%}{%- assign T_permanent = 'Nur Dauercamping' -%}{%- assign T_shelter = 'Schutzhütte' -%}
+  {%- assign T_customers = 'Nur für Gäste' -%}{%- assign T_data = 'Datenlage' -%}{%- assign T_of = 'von' -%}
+  {%- assign T_known = 'Angaben bekannt' -%}{%- assign T_unknown = 'ohne Angabe' -%}
+  {%- when 'fr' -%}
+  {%- assign T_dec = ',' -%}
+  {%- assign T_san = 'Sanitaires' -%}{%- assign T_ver = 'Ravitaillement' -%}{%- assign T_gas = 'Restauration' -%}
+  {%- assign T_att = 'Loisirs' -%}{%- assign T_place = 'Camping ou aire' -%}{%- assign T_star = 'étoile' -%}
+  {%- assign T_stars = 'étoiles' -%}{%- assign T_nocaravan = 'Caravanes interdites' -%}{%- assign T_notent = 'Tentes interdites' -%}
+  {%- assign T_nodog = 'Chiens interdits' -%}{%- assign T_private = 'Privé' -%}{%- assign T_caravan = 'Caravanes' -%}
+  {%- assign T_tent = 'Tentes' -%}{%- assign T_free = 'Gratuit' -%}{%- assign T_campsite = 'Camping' -%}
+  {%- assign T_pitchsite = 'Aire de camping-car' -%}{%- assign T_basic = 'Simple' -%}{%- assign T_standard = 'Standard' -%}
+  {%- assign T_serviced = 'Confort' -%}{%- assign T_deluxe = 'Deluxe' -%}{%- assign T_glamping = 'Glamping' -%}
+  {%- assign T_single = 'Emplacement seul' -%}{%- assign T_wild = 'Camping nature' -%}{%- assign T_wc = 'Toilettes' -%}
+  {%- assign T_shower = 'Douche' -%}{%- assign T_water = 'Eau potable' -%}{%- assign T_dump = 'Vidange' -%}
+  {%- assign T_power = 'Électricité' -%}{%- assign T_wifi = 'Wi-Fi' -%}{%- assign T_internet = 'Internet' -%}
+  {%- assign T_dogs = 'Chiens' -%}{%- assign T_leashed = 'en laisse' -%}{%- assign T_pitches = 'emplacements' -%}
+  {%- assign T_paid = 'Payant' -%}{%- assign T_route = 'Itinéraire' -%}{%- assign T_website = 'Site web' -%}
+  {%- assign T_email = 'E-mail' -%}
+  {%- assign T_nomotorhome = 'Camping-cars interdits' -%}{%- assign T_motorhome = 'Camping-cars' -%}{%- assign T_members = 'Membres uniquement' -%}
+  {%- assign T_groups = 'Groupes uniquement' -%}{%- assign T_permanent = 'Résidents à l’année uniquement' -%}{%- assign T_shelter = 'Abri' -%}
+  {%- assign T_customers = 'Réservé aux clients' -%}{%- assign T_data = 'Données' -%}{%- assign T_of = 'sur' -%}
+  {%- assign T_known = 'informations connues' -%}{%- assign T_unknown = 'non renseigné' -%}
+  {%- when 'es' -%}
+  {%- assign T_dec = ',' -%}
+  {%- assign T_san = 'Sanitarios' -%}{%- assign T_ver = 'Alimentación' -%}{%- assign T_gas = 'Restauración' -%}
+  {%- assign T_att = 'Ocio' -%}{%- assign T_place = 'Camping o área' -%}{%- assign T_star = 'estrella' -%}
+  {%- assign T_stars = 'estrellas' -%}{%- assign T_nocaravan = 'Sin caravanas' -%}{%- assign T_notent = 'Sin tiendas' -%}
+  {%- assign T_nodog = 'Sin perros' -%}{%- assign T_private = 'Privado' -%}{%- assign T_caravan = 'Caravanas' -%}
+  {%- assign T_tent = 'Tiendas' -%}{%- assign T_free = 'Gratuito' -%}{%- assign T_campsite = 'Camping' -%}
+  {%- assign T_pitchsite = 'Área de autocaravanas' -%}{%- assign T_basic = 'Básico' -%}{%- assign T_standard = 'Estándar' -%}
+  {%- assign T_serviced = 'Confort' -%}{%- assign T_deluxe = 'Deluxe' -%}{%- assign T_glamping = 'Glamping' -%}
+  {%- assign T_single = 'Parcela individual' -%}{%- assign T_wild = 'Camping natural' -%}{%- assign T_wc = 'Aseos' -%}
+  {%- assign T_shower = 'Ducha' -%}{%- assign T_water = 'Agua potable' -%}{%- assign T_dump = 'Vaciado' -%}
+  {%- assign T_power = 'Electricidad' -%}{%- assign T_wifi = 'Wi-Fi' -%}{%- assign T_internet = 'Internet' -%}
+  {%- assign T_dogs = 'Perros' -%}{%- assign T_leashed = 'con correa' -%}{%- assign T_pitches = 'parcelas' -%}
+  {%- assign T_paid = 'De pago' -%}{%- assign T_route = 'Cómo llegar' -%}{%- assign T_website = 'Sitio web' -%}
+  {%- assign T_email = 'Correo' -%}
+  {%- assign T_nomotorhome = 'Sin autocaravanas' -%}{%- assign T_motorhome = 'Autocaravanas' -%}{%- assign T_members = 'Solo socios' -%}
+  {%- assign T_groups = 'Solo grupos' -%}{%- assign T_permanent = 'Solo estancias permanentes' -%}{%- assign T_shelter = 'Refugio' -%}
+  {%- assign T_customers = 'Solo clientes' -%}{%- assign T_data = 'Datos' -%}{%- assign T_of = 'de' -%}
+  {%- assign T_known = 'datos conocidos' -%}{%- assign T_unknown = 'sin datos' -%}
+  {%- when 'it' -%}
+  {%- assign T_dec = ',' -%}
+  {%- assign T_san = 'Servizi igienici' -%}{%- assign T_ver = 'Alimentari' -%}{%- assign T_gas = 'Ristorazione' -%}
+  {%- assign T_att = 'Attrazioni' -%}{%- assign T_place = 'Campeggio o area' -%}{%- assign T_star = 'stella' -%}
+  {%- assign T_stars = 'stelle' -%}{%- assign T_nocaravan = 'No caravan' -%}{%- assign T_notent = 'No tende' -%}
+  {%- assign T_nodog = 'No cani' -%}{%- assign T_private = 'Privato' -%}{%- assign T_caravan = 'Caravan' -%}
+  {%- assign T_tent = 'Tende' -%}{%- assign T_free = 'Gratuito' -%}{%- assign T_campsite = 'Campeggio' -%}
+  {%- assign T_pitchsite = 'Area camper' -%}{%- assign T_basic = 'Base' -%}{%- assign T_standard = 'Standard' -%}
+  {%- assign T_serviced = 'Comfort' -%}{%- assign T_deluxe = 'Deluxe' -%}{%- assign T_glamping = 'Glamping' -%}
+  {%- assign T_single = 'Piazzola singola' -%}{%- assign T_wild = 'Campeggio libero' -%}{%- assign T_wc = 'Servizi' -%}
+  {%- assign T_shower = 'Doccia' -%}{%- assign T_water = 'Acqua potabile' -%}{%- assign T_dump = 'Scarico' -%}
+  {%- assign T_power = 'Corrente' -%}{%- assign T_wifi = 'Wi-Fi' -%}{%- assign T_internet = 'Internet' -%}
+  {%- assign T_dogs = 'Cani' -%}{%- assign T_leashed = 'al guinzaglio' -%}{%- assign T_pitches = 'piazzole' -%}
+  {%- assign T_paid = 'A pagamento' -%}{%- assign T_route = 'Percorso' -%}{%- assign T_website = 'Sito web' -%}
+  {%- assign T_email = 'E-mail' -%}
+  {%- assign T_nomotorhome = 'No camper' -%}{%- assign T_motorhome = 'Camper' -%}{%- assign T_members = 'Solo soci' -%}
+  {%- assign T_groups = 'Solo gruppi' -%}{%- assign T_permanent = 'Solo stanziali' -%}{%- assign T_shelter = 'Riparo' -%}
+  {%- assign T_customers = 'Solo clienti' -%}{%- assign T_data = 'Dati' -%}{%- assign T_of = 'su' -%}
+  {%- assign T_known = 'informazioni note' -%}{%- assign T_unknown = 'non indicato' -%}
+  {%- else -%}
+  {%- assign T_dec = '.' -%}
+  {%- assign T_san = 'Sanitary' -%}{%- assign T_ver = 'Food supply' -%}{%- assign T_gas = 'Eating out' -%}
+  {%- assign T_att = 'Attractions' -%}{%- assign T_place = 'Campsite or pitch' -%}{%- assign T_star = 'star' -%}
+  {%- assign T_stars = 'stars' -%}{%- assign T_nocaravan = 'No caravans' -%}{%- assign T_notent = 'No tents' -%}
+  {%- assign T_nodog = 'No dogs' -%}{%- assign T_private = 'Private' -%}{%- assign T_caravan = 'Caravans' -%}
+  {%- assign T_tent = 'Tents' -%}{%- assign T_free = 'Free of charge' -%}{%- assign T_campsite = 'Campsite' -%}
+  {%- assign T_pitchsite = 'Motorhome pitch' -%}{%- assign T_basic = 'Basic' -%}{%- assign T_standard = 'Standard' -%}
+  {%- assign T_serviced = 'Comfort' -%}{%- assign T_deluxe = 'Deluxe' -%}{%- assign T_glamping = 'Glamping' -%}
+  {%- assign T_single = 'Single pitch' -%}{%- assign T_wild = 'Wild camping' -%}{%- assign T_wc = 'Toilets' -%}
+  {%- assign T_shower = 'Shower' -%}{%- assign T_water = 'Drinking water' -%}{%- assign T_dump = 'Dump station' -%}
+  {%- assign T_power = 'Power' -%}{%- assign T_wifi = 'Wi-Fi' -%}{%- assign T_internet = 'Internet' -%}
+  {%- assign T_dogs = 'Dogs' -%}{%- assign T_leashed = 'on a lead' -%}{%- assign T_pitches = 'pitches' -%}
+  {%- assign T_paid = 'Paid' -%}{%- assign T_route = 'Directions' -%}{%- assign T_website = 'Website' -%}
+  {%- assign T_email = 'Email' -%}
+  {%- assign T_nomotorhome = 'No motorhomes' -%}{%- assign T_motorhome = 'Motorhomes' -%}{%- assign T_members = 'Members only' -%}
+  {%- assign T_groups = 'Groups only' -%}{%- assign T_permanent = 'Permanent pitches only' -%}{%- assign T_shelter = 'Lean-to shelter' -%}
+  {%- assign T_customers = 'Guests only' -%}{%- assign T_data = 'Data' -%}{%- assign T_of = 'of' -%}
+  {%- assign T_known = 'facts recorded' -%}{%- assign T_unknown = 'not recorded' -%}
+  {%- endcase -%}
+  {%- case L -%}{%- when 'de' -%}{%- assign T_here = 'am Platz' -%}{%- assign T_none = 'nichts in der Nähe' -%}{%- assign T_whole = 'Für alle Plätze' -%}{%- assign T_keep = 'Immer auf Deutsch' -%}{%- assign T_open = 'Noch nicht eingetragen' -%}{%- assign T_p0 = 'Ausgewogen' -%}{%- assign T_p1 = 'Wohnmobil' -%}{%- assign T_p2 = 'Familie' -%}{%- assign T_p3 = 'Ohne Auto' -%}
+    {%- when 'fr' -%}{%- assign T_here = 'sur place' -%}{%- assign T_none = 'rien à proximité' -%}{%- assign T_whole = 'Pour tous' -%}{%- assign T_keep = 'Toujours en français' -%}{%- assign T_open = 'Pas encore renseigné' -%}{%- assign T_p0 = 'Équilibré' -%}{%- assign T_p1 = 'Camping-car' -%}{%- assign T_p2 = 'Famille' -%}{%- assign T_p3 = 'Sans voiture' -%}
+    {%- when 'es' -%}{%- assign T_here = 'en el lugar' -%}{%- assign T_none = 'nada cerca' -%}{%- assign T_whole = 'Para todos' -%}{%- assign T_keep = 'Siempre en español' -%}{%- assign T_open = 'Aún sin datos' -%}{%- assign T_p0 = 'Equilibrado' -%}{%- assign T_p1 = 'Autocaravana' -%}{%- assign T_p2 = 'Familia' -%}{%- assign T_p3 = 'Sin coche' -%}
+    {%- when 'it' -%}{%- assign T_here = 'sul posto' -%}{%- assign T_none = 'nulla vicino' -%}{%- assign T_whole = 'Per tutti' -%}{%- assign T_keep = 'Sempre in italiano' -%}{%- assign T_open = 'Non ancora indicato' -%}{%- assign T_p0 = 'Equilibrato' -%}{%- assign T_p1 = 'Camper' -%}{%- assign T_p2 = 'Famiglia' -%}{%- assign T_p3 = 'Senza auto' -%}
+    {%- else -%}{%- assign T_here = 'on site' -%}{%- assign T_none = 'nothing nearby' -%}{%- assign T_whole = 'For all places' -%}{%- assign T_keep = 'Always in English' -%}{%- assign T_open = 'Not recorded yet' -%}{%- assign T_p0 = 'Balanced' -%}{%- assign T_p1 = 'Motorhome' -%}{%- assign T_p2 = 'Family' -%}{%- assign T_p3 = 'No car' -%}{%- endcase -%}
+    {% if tags.c %}<div class="kind"><i style="background:{% if tags.c == "san" %}#C65247{% elsif tags.c == "ver" %}#A071CD{% elsif tags.c == "gas" %}#78BDFD{% else %}#EE9C5E{% endif %}"></i>{% if tags.c == "san" %}{{T_san}}{% elsif tags.c == "ver" %}{{T_ver}}{% elsif tags.c == "gas" %}{{T_gas}}{% else %}{{T_att}}{% endif %}</div>
+      <div class="name">{{tags.n | default: tags.v}}</div>
+      <div class="sub"><span>{{tags.v}}</span><span class="pick"><label for="l-de-{{K}}" class="l-de">DE</label><label for="l-en-{{K}}" class="l-en">EN</label><label for="l-fr-{{K}}" class="l-fr">FR</label><label for="l-es-{{K}}" class="l-es">ES</label><label for="l-it-{{K}}" class="l-it">IT</label></span></div>
+      <div class="info"><a class="go" href="https://www.google.com/maps/search/?api=1&amp;query={{tags.nav_lat}},{{tags.nav_lon}}">🧭&nbsp;{{T_route}}</a>{% if tags.acc %}<span style="color:#8c2f17;">✕&nbsp;{% if tags.acc == "customers" %}{{T_customers}}{% else %}{{T_private}}{% endif %}</span>{% endif %}{% if tags.opening_hours %}<span>🕐&nbsp;{{tags.opening_hours}}</span>{% endif %}<span><a href="https://www.openstreetmap.org/{{type}}/{{id}}">OpenStreetMap</a></span></div>{% else %}<div class="head"><svg class="only q0" viewBox="-40 -40 80 80" width="60" height="60">{{tags.r_sb}}<circle r="25" fill="#fff"/><g transform="rotate(-90)" fill="none" stroke-width="6"><circle r="20.5" stroke="#E6ECEE" stroke-dasharray="56.0 130" stroke-dashoffset="0.0"/>{% if tags.s0_san > 0 %}<circle r="20.5" stroke="#C65247" stroke-dasharray="{{tags.s0_san | times: 1.2436 | round: 1}} 130" stroke-dashoffset="0.0"/>{% endif %}<circle r="20.5" stroke="#E6ECEE" stroke-dasharray="30.2 130" stroke-dashoffset="-58.0"/>{% if tags.s0_ver > 0 %}<circle r="20.5" stroke="#A071CD" stroke-dasharray="{{tags.s0_ver | times: 1.2081 | round: 1}} 130" stroke-dashoffset="-58.0"/>{% endif %}<circle r="20.5" stroke="#E6ECEE" stroke-dasharray="21.2 130" stroke-dashoffset="-90.2"/>{% if tags.s0_gas > 0 %}<circle r="20.5" stroke="#78BDFD" stroke-dasharray="{{tags.s0_gas | times: 1.1769 | round: 1}} 130" stroke-dashoffset="-90.2"/>{% endif %}<circle r="20.5" stroke="#E6ECEE" stroke-dasharray="13.5 130" stroke-dashoffset="-113.3"/>{% if tags.s0_att > 0 %}<circle r="20.5" stroke="#EE9C5E" stroke-dasharray="{{tags.s0_att | times: 1.1214 | round: 1}} 130" stroke-dashoffset="-113.3"/>{% endif %}</g><circle r="15.5" fill="{% if tags.s0 >= 80 %}#2A6675{% elsif tags.s0 >= 60 %}#3C7F8E{% elsif tags.s0 >= 40 %}#86B9C2{% elsif tags.s0 >= 20 %}#A9CED5{% else %}#C9E0E4{% endif %}"/><text y="5.8" text-anchor="middle" font-weight="700" font-size="{% if tags.s0 > 99 %}14{% else %}16.5{% endif %}" fill="{% if tags.s0 < 60 %}#17262e{% else %}#fff{% endif %}">{{tags.s0}}</text></svg><svg class="only q1" viewBox="-40 -40 80 80" width="60" height="60">{{tags.r_sb}}<circle r="25" fill="#fff"/><g transform="rotate(-90)" fill="none" stroke-width="6"><circle r="20.5" stroke="#E6ECEE" stroke-dasharray="62.4 130" stroke-dashoffset="0.0"/>{% if tags.s1_san > 0 %}<circle r="20.5" stroke="#C65247" stroke-dasharray="{{tags.s1_san | times: 1.2481 | round: 1}} 130" stroke-dashoffset="0.0"/>{% endif %}<circle r="20.5" stroke="#E6ECEE" stroke-dasharray="30.2 130" stroke-dashoffset="-64.4"/>{% if tags.s1_ver > 0 %}<circle r="20.5" stroke="#A071CD" stroke-dasharray="{{tags.s1_ver | times: 1.2081 | round: 1}} 130" stroke-dashoffset="-64.4"/>{% endif %}<circle r="20.5" stroke="#E6ECEE" stroke-dasharray="19.9 130" stroke-dashoffset="-96.6"/>{% if tags.s1_gas > 0 %}<circle r="20.5" stroke="#78BDFD" stroke-dasharray="{{tags.s1_gas | times: 1.1704 | round: 1}} 130" stroke-dashoffset="-96.6"/>{% endif %}<circle r="20.5" stroke="#E6ECEE" stroke-dasharray="8.3 130" stroke-dashoffset="-118.5"/>{% if tags.s1_att > 0 %}<circle r="20.5" stroke="#EE9C5E" stroke-dasharray="{{tags.s1_att | times: 1.0381 | round: 1}} 130" stroke-dashoffset="-118.5"/>{% endif %}</g><circle r="15.5" fill="{% if tags.s1 >= 80 %}#2A6675{% elsif tags.s1 >= 60 %}#3C7F8E{% elsif tags.s1 >= 40 %}#86B9C2{% elsif tags.s1 >= 20 %}#A9CED5{% else %}#C9E0E4{% endif %}"/><text y="5.8" text-anchor="middle" font-weight="700" font-size="{% if tags.s1 > 99 %}14{% else %}16.5{% endif %}" fill="{% if tags.s1 < 60 %}#17262e{% else %}#fff{% endif %}">{{tags.s1}}</text></svg><svg class="only q2" viewBox="-40 -40 80 80" width="60" height="60">{{tags.r_sb}}<circle r="25" fill="#fff"/><g transform="rotate(-90)" fill="none" stroke-width="6"><circle r="20.5" stroke="#E6ECEE" stroke-dasharray="46.9 130" stroke-dashoffset="0.0"/>{% if tags.s2_san > 0 %}<circle r="20.5" stroke="#C65247" stroke-dasharray="{{tags.s2_san | times: 1.2354 | round: 1}} 130" stroke-dashoffset="0.0"/>{% endif %}<circle r="20.5" stroke="#E6ECEE" stroke-dasharray="26.3 130" stroke-dashoffset="-48.9"/>{% if tags.s2_ver > 0 %}<circle r="20.5" stroke="#A071CD" stroke-dasharray="{{tags.s2_ver | times: 1.1971 | round: 1}} 130" stroke-dashoffset="-48.9"/>{% endif %}<circle r="20.5" stroke="#E6ECEE" stroke-dasharray="13.5 130" stroke-dashoffset="-77.3"/>{% if tags.s2_gas > 0 %}<circle r="20.5" stroke="#78BDFD" stroke-dasharray="{{tags.s2_gas | times: 1.1214 | round: 1}} 130" stroke-dashoffset="-77.3"/>{% endif %}<circle r="20.5" stroke="#E6ECEE" stroke-dasharray="34.1 130" stroke-dashoffset="-92.7"/>{% if tags.s2_att > 0 %}<circle r="20.5" stroke="#EE9C5E" stroke-dasharray="{{tags.s2_att | times: 1.2166 | round: 1}} 130" stroke-dashoffset="-92.7"/>{% endif %}</g><circle r="15.5" fill="{% if tags.s2 >= 80 %}#2A6675{% elsif tags.s2 >= 60 %}#3C7F8E{% elsif tags.s2 >= 40 %}#86B9C2{% elsif tags.s2 >= 20 %}#A9CED5{% else %}#C9E0E4{% endif %}"/><text y="5.8" text-anchor="middle" font-weight="700" font-size="{% if tags.s2 > 99 %}14{% else %}16.5{% endif %}" fill="{% if tags.s2 < 60 %}#17262e{% else %}#fff{% endif %}">{{tags.s2}}</text></svg><svg class="only q3" viewBox="-40 -40 80 80" width="60" height="60">{{tags.r_sb}}<circle r="25" fill="#fff"/><g transform="rotate(-90)" fill="none" stroke-width="6"><circle r="20.5" stroke="#E6ECEE" stroke-dasharray="43.1 130" stroke-dashoffset="0.0"/>{% if tags.s3_san > 0 %}<circle r="20.5" stroke="#C65247" stroke-dasharray="{{tags.s3_san | times: 1.2309 | round: 1}} 130" stroke-dashoffset="0.0"/>{% endif %}<circle r="20.5" stroke="#E6ECEE" stroke-dasharray="56.0 130" stroke-dashoffset="-45.1"/>{% if tags.s3_ver > 0 %}<circle r="20.5" stroke="#A071CD" stroke-dasharray="{{tags.s3_ver | times: 1.2436 | round: 1}} 130" stroke-dashoffset="-45.1"/>{% endif %}<circle r="20.5" stroke="#E6ECEE" stroke-dasharray="17.3 130" stroke-dashoffset="-103.0"/>{% if tags.s3_gas > 0 %}<circle r="20.5" stroke="#78BDFD" stroke-dasharray="{{tags.s3_gas | times: 1.1547 | round: 1}} 130" stroke-dashoffset="-103.0"/>{% endif %}<circle r="20.5" stroke="#E6ECEE" stroke-dasharray="4.4 130" stroke-dashoffset="-122.4"/>{% if tags.s3_att > 0 %}<circle r="20.5" stroke="#EE9C5E" stroke-dasharray="{{tags.s3_att | times: 0.8881 | round: 1}} 130" stroke-dashoffset="-122.4"/>{% endif %}</g><circle r="15.5" fill="{% if tags.s3 >= 80 %}#2A6675{% elsif tags.s3 >= 60 %}#3C7F8E{% elsif tags.s3 >= 40 %}#86B9C2{% elsif tags.s3 >= 20 %}#A9CED5{% else %}#C9E0E4{% endif %}"/><text y="5.8" text-anchor="middle" font-weight="700" font-size="{% if tags.s3 > 99 %}14{% else %}16.5{% endif %}" fill="{% if tags.s3 < 60 %}#17262e{% else %}#fff{% endif %}">{{tags.s3}}</text></svg><div>
+        <div class="name">{{tags.name | default: T_place}}</div>
+        <div class="sub"><span>{% if tags.kind == "motorhome" %}🚐{% elsif tags.kind == "tent" %}⛺{% elsif tags.kind == "shelter" %}🛖{% elsif tags.kind == "wild" %}🌲{% else %}🏕️{% endif %}&nbsp;{% if tags.tourism == "camp_site" %}{{T_campsite}}{% else %}{{T_pitchsite}}{% endif %}</span><span class="pick"><label for="l-de-{{K}}" class="l-de">DE</label><label for="l-en-{{K}}" class="l-en">EN</label><label for="l-fr-{{K}}" class="l-fr">FR</label><label for="l-es-{{K}}" class="l-es">ES</label><label for="l-it-{{K}}" class="l-it">IT</label></span></div>
+      </div></div>
+      <div class="tabs"><label for="p0-{{K}}" class="t0"><b>{{tags.s0}}</b> {{T_p0}}</label><label for="p1-{{K}}" class="t1"><b>{{tags.s1}}</b> {{T_p1}}</label><label for="p2-{{K}}" class="t2"><b>{{tags.s2}}</b> {{T_p2}}</label><label for="p3-{{K}}" class="t3"><b>{{tags.s3}}</b> {{T_p3}}</label></div>
+      <div class="only q0"><div class="bar"><div style="flex:45 0 0;"><div style="width:{{tags.s0_san | times: 100 | divided_by: 45}}%; background:#C65247;"></div></div><div style="flex:25 0 0;"><div style="width:{{tags.s0_ver | times: 100 | divided_by: 25}}%; background:#A071CD;"></div></div><div style="flex:18 0 0;"><div style="width:{{tags.s0_gas | times: 100 | divided_by: 18}}%; background:#78BDFD;"></div></div><div style="flex:12 0 0;"><div style="width:{{tags.s0_att | times: 100 | divided_by: 12}}%; background:#EE9C5E;"></div></div></div>
+      <div class="grid"><div><div class="g"><i style="background:#C65247"></i>{{T_san}}<span><b>{{tags.s0_san | replace: ".", T_dec}}</b>/45</span></div><div class="d">{% if tags.d_san == 0 %}{{T_here}}{% elsif tags.d_san %}{{tags.d_san}}&nbsp;m{% else %}{{T_none}}{% endif %}{% if tags.w_san %}, {{tags.w_san | escape}}{% endif %}</div></div><div><div class="g"><i style="background:#A071CD"></i>{{T_ver}}<span><b>{{tags.s0_ver | replace: ".", T_dec}}</b>/25</span></div><div class="d">{% if tags.d_ver == 0 %}{{T_here}}{% elsif tags.d_ver %}{{tags.d_ver}}&nbsp;m{% else %}{{T_none}}{% endif %}{% if tags.w_ver %}, {{tags.w_ver | escape}}{% endif %}</div></div><div><div class="g"><i style="background:#78BDFD"></i>{{T_gas}}<span><b>{{tags.s0_gas | replace: ".", T_dec}}</b>/18</span></div><div class="d">{% if tags.d_gas == 0 %}{{T_here}}{% elsif tags.d_gas %}{{tags.d_gas}}&nbsp;m{% else %}{{T_none}}{% endif %}{% if tags.w_gas %}, {{tags.w_gas | escape}}{% endif %}</div></div><div><div class="g"><i style="background:#EE9C5E"></i>{{T_att}}<span><b>{{tags.s0_att | replace: ".", T_dec}}</b>/12</span></div><div class="d">{% if tags.d_att == 0 %}{{T_here}}{% elsif tags.d_att %}{{tags.d_att}}&nbsp;m{% else %}{{T_none}}{% endif %}{% if tags.w_att %}, {{tags.w_att | escape}}{% endif %}</div></div></div></div>
+      <div class="only q1"><div class="bar"><div style="flex:50 0 0;"><div style="width:{{tags.s1_san | times: 100 | divided_by: 50}}%; background:#C65247;"></div></div><div style="flex:25 0 0;"><div style="width:{{tags.s1_ver | times: 100 | divided_by: 25}}%; background:#A071CD;"></div></div><div style="flex:17 0 0;"><div style="width:{{tags.s1_gas | times: 100 | divided_by: 17}}%; background:#78BDFD;"></div></div><div style="flex:8 0 0;"><div style="width:{{tags.s1_att | times: 100 | divided_by: 8}}%; background:#EE9C5E;"></div></div></div>
+      <div class="grid"><div><div class="g"><i style="background:#C65247"></i>{{T_san}}<span><b>{{tags.s1_san | replace: ".", T_dec}}</b>/50</span></div><div class="d">{% if tags.d_san == 0 %}{{T_here}}{% elsif tags.d_san %}{{tags.d_san}}&nbsp;m{% else %}{{T_none}}{% endif %}{% if tags.w_san %}, {{tags.w_san | escape}}{% endif %}</div></div><div><div class="g"><i style="background:#A071CD"></i>{{T_ver}}<span><b>{{tags.s1_ver | replace: ".", T_dec}}</b>/25</span></div><div class="d">{% if tags.d_ver == 0 %}{{T_here}}{% elsif tags.d_ver %}{{tags.d_ver}}&nbsp;m{% else %}{{T_none}}{% endif %}{% if tags.w_ver %}, {{tags.w_ver | escape}}{% endif %}</div></div><div><div class="g"><i style="background:#78BDFD"></i>{{T_gas}}<span><b>{{tags.s1_gas | replace: ".", T_dec}}</b>/17</span></div><div class="d">{% if tags.d_gas == 0 %}{{T_here}}{% elsif tags.d_gas %}{{tags.d_gas}}&nbsp;m{% else %}{{T_none}}{% endif %}{% if tags.w_gas %}, {{tags.w_gas | escape}}{% endif %}</div></div><div><div class="g"><i style="background:#EE9C5E"></i>{{T_att}}<span><b>{{tags.s1_att | replace: ".", T_dec}}</b>/8</span></div><div class="d">{% if tags.d_att == 0 %}{{T_here}}{% elsif tags.d_att %}{{tags.d_att}}&nbsp;m{% else %}{{T_none}}{% endif %}{% if tags.w_att %}, {{tags.w_att | escape}}{% endif %}</div></div></div></div>
+      <div class="only q2"><div class="bar"><div style="flex:38 0 0;"><div style="width:{{tags.s2_san | times: 100 | divided_by: 38}}%; background:#C65247;"></div></div><div style="flex:22 0 0;"><div style="width:{{tags.s2_ver | times: 100 | divided_by: 22}}%; background:#A071CD;"></div></div><div style="flex:12 0 0;"><div style="width:{{tags.s2_gas | times: 100 | divided_by: 12}}%; background:#78BDFD;"></div></div><div style="flex:28 0 0;"><div style="width:{{tags.s2_att | times: 100 | divided_by: 28}}%; background:#EE9C5E;"></div></div></div>
+      <div class="grid"><div><div class="g"><i style="background:#C65247"></i>{{T_san}}<span><b>{{tags.s2_san | replace: ".", T_dec}}</b>/38</span></div><div class="d">{% if tags.d_san == 0 %}{{T_here}}{% elsif tags.d_san %}{{tags.d_san}}&nbsp;m{% else %}{{T_none}}{% endif %}{% if tags.w_san %}, {{tags.w_san | escape}}{% endif %}</div></div><div><div class="g"><i style="background:#A071CD"></i>{{T_ver}}<span><b>{{tags.s2_ver | replace: ".", T_dec}}</b>/22</span></div><div class="d">{% if tags.d_ver == 0 %}{{T_here}}{% elsif tags.d_ver %}{{tags.d_ver}}&nbsp;m{% else %}{{T_none}}{% endif %}{% if tags.w_ver %}, {{tags.w_ver | escape}}{% endif %}</div></div><div><div class="g"><i style="background:#78BDFD"></i>{{T_gas}}<span><b>{{tags.s2_gas | replace: ".", T_dec}}</b>/12</span></div><div class="d">{% if tags.d_gas == 0 %}{{T_here}}{% elsif tags.d_gas %}{{tags.d_gas}}&nbsp;m{% else %}{{T_none}}{% endif %}{% if tags.w_gas %}, {{tags.w_gas | escape}}{% endif %}</div></div><div><div class="g"><i style="background:#EE9C5E"></i>{{T_att}}<span><b>{{tags.s2_att | replace: ".", T_dec}}</b>/28</span></div><div class="d">{% if tags.d_att == 0 %}{{T_here}}{% elsif tags.d_att %}{{tags.d_att}}&nbsp;m{% else %}{{T_none}}{% endif %}{% if tags.w_att %}, {{tags.w_att | escape}}{% endif %}</div></div></div></div>
+      <div class="only q3"><div class="bar"><div style="flex:35 0 0;"><div style="width:{{tags.s3_san | times: 100 | divided_by: 35}}%; background:#C65247;"></div></div><div style="flex:45 0 0;"><div style="width:{{tags.s3_ver | times: 100 | divided_by: 45}}%; background:#A071CD;"></div></div><div style="flex:15 0 0;"><div style="width:{{tags.s3_gas | times: 100 | divided_by: 15}}%; background:#78BDFD;"></div></div><div style="flex:5 0 0;"><div style="width:{{tags.s3_att | times: 100 | divided_by: 5}}%; background:#EE9C5E;"></div></div></div>
+      <div class="grid"><div><div class="g"><i style="background:#C65247"></i>{{T_san}}<span><b>{{tags.s3_san | replace: ".", T_dec}}</b>/35</span></div><div class="d">{% if tags.d_san == 0 %}{{T_here}}{% elsif tags.d_san %}{{tags.d_san}}&nbsp;m{% else %}{{T_none}}{% endif %}{% if tags.w_san %}, {{tags.w_san | escape}}{% endif %}</div></div><div><div class="g"><i style="background:#A071CD"></i>{{T_ver}}<span><b>{{tags.s3_ver | replace: ".", T_dec}}</b>/45</span></div><div class="d">{% if tags.d_ver == 0 %}{{T_here}}{% elsif tags.d_ver %}{{tags.d_ver}}&nbsp;m{% else %}{{T_none}}{% endif %}{% if tags.w_ver %}, {{tags.w_ver | escape}}{% endif %}</div></div><div><div class="g"><i style="background:#78BDFD"></i>{{T_gas}}<span><b>{{tags.s3_gas | replace: ".", T_dec}}</b>/15</span></div><div class="d">{% if tags.d_gas == 0 %}{{T_here}}{% elsif tags.d_gas %}{{tags.d_gas}}&nbsp;m{% else %}{{T_none}}{% endif %}{% if tags.w_gas %}, {{tags.w_gas | escape}}{% endif %}</div></div><div><div class="g"><i style="background:#EE9C5E"></i>{{T_att}}<span><b>{{tags.s3_att | replace: ".", T_dec}}</b>/5</span></div><div class="d">{% if tags.d_att == 0 %}{{T_here}}{% elsif tags.d_att %}{{tags.d_att}}&nbsp;m{% else %}{{T_none}}{% endif %}{% if tags.w_att %}, {{tags.w_att | escape}}{% endif %}</div></div></div></div>
+      <div class="chips">
+      {%- comment -%} 1. stars  2. red exclusions  3. green confirmations  4. grey facts  5. recorded as missing {%- endcomment -%}
+      {% if tags.st %}<span class="chipStern">★&nbsp;{{tags.st}} {% if tags.st == "1" %}{{T_star}}{% else %}{{T_stars}}{% endif %}</span>{% endif %}
+      {% if tags.a_ca == "no" %}<span class="chipNein">✕&nbsp;{{T_nocaravan}}</span>{% endif %}
+      {% if tags.a_te == "no" %}<span class="chipNein">✕&nbsp;{{T_notent}}</span>{% endif %}
+      {% if tags.a_dog == "no" %}<span class="chipNein">✕&nbsp;{{T_nodog}}</span>{% endif %}
+      {% if tags.a_mh == "no" %}<span class="chipNein">✕&nbsp;{{T_nomotorhome}}</span>{% endif %}
+      {% if tags.r_acc == "private" %}<span class="chipNein">✕&nbsp;{{T_private}}</span>{% elsif tags.r_acc == "members" %}<span class="chipNein">✕&nbsp;{{T_members}}</span>{% endif %}
+      {% if tags.r_grp %}<span class="chipNein">✕&nbsp;{{T_groups}}</span>{% endif %}
+      {% if tags.r_perm %}<span class="chipNein">✕&nbsp;{{T_permanent}}</span>{% endif %}
+      {% if tags.a_mh == "yes" %}<span class="chipJa">✓&nbsp;{{T_motorhome}}</span>{% endif %}
+      {% if tags.a_ca == "yes" %}<span class="chipJa">✓&nbsp;{{T_caravan}}</span>{% endif %}
+      {% if tags.a_te == "yes" %}<span class="chipJa">✓&nbsp;{{T_tent}}</span>{% endif %}
+      {% if tags.fee == "no" %}<span class="chipJa">✓&nbsp;{{T_free}}</span>{% endif %}
+      
+      {% if tags.camp_site %}<span class="chip">{% if tags.camp_site == "basic" %}{{T_basic}}{% elsif tags.camp_site == "standard" %}{{T_standard}}{% elsif tags.camp_site == "serviced" %}{{T_serviced}}{% elsif tags.camp_site == "deluxe" %}{{T_deluxe}}{% elsif tags.camp_site == "glamping" %}{{T_glamping}}{% elsif tags.camp_site == "pitch" or tags.camp_site == "camp_pitch" %}{{T_single}}{% else %}{{tags.camp_site}}{% endif %}</span>{% endif %}
+      {% if tags.r_lean %}<span class="chip">{{T_shelter}}</span>{% endif %}
+      {% if tags.backcountry == "yes" %}<span class="chip">{{T_wild}}</span>{% endif %}
+      {% if tags.a_wc == "yes" %}<span class="chip">{{T_wc}}</span>{% endif %}
+      {% if tags.a_sh == "yes" %}<span class="chip">{{T_shower}}</span>{% endif %}
+      {% if tags.a_dw == "yes" %}<span class="chip">{{T_water}}</span>{% endif %}
+      {% if tags.a_du == "yes" %}<span class="chip">{{T_dump}}</span>{% endif %}
+      {% if tags.a_el == "yes" %}<span class="chip">{{T_power}}</span>{% endif %}
+      {% if tags.a_net == "yes" %}<span class="chip">{% if tags.internet_access contains "wlan" %}{{T_wifi}}{% else %}{{T_internet}}{% endif %}</span>{% endif %}
+      {% if tags.a_dog == "yes" %}<span class="chip">{{T_dogs}}{% if tags.dog == "leashed" %} {{T_leashed}}{% endif %}</span>{% endif %}
+      {% if tags.capacity %}<span class="chip">{{tags.capacity}} {{T_pitches}}</span>{% endif %}
+      {% if tags.charge %}<span class="chip">{{tags.charge}}</span>{% elsif tags.fee == "yes" %}<span class="chip">{{T_paid}}</span>{% endif %}
+      {% if tags.a_wc == "no" %}<span class="chipFehlt">✕&nbsp;{{T_wc}}</span>{% endif %}
+      {% if tags.a_sh == "no" %}<span class="chipFehlt">✕&nbsp;{{T_shower}}</span>{% endif %}
+      {% if tags.a_dw == "no" %}<span class="chipFehlt">✕&nbsp;{{T_water}}</span>{% endif %}
+      {% if tags.a_du == "no" %}<span class="chipFehlt">✕&nbsp;{{T_dump}}</span>{% endif %}
+      {% if tags.a_el == "no" %}<span class="chipFehlt">✕&nbsp;{{T_power}}</span>{% endif %}
+      {% if tags.a_net == "no" %}<span class="chipFehlt">✕&nbsp;{{T_internet}}</span>{% endif %}
+    </div>
+      {%- capture offen -%}
+      {%- unless tags.a_wc -%}, {{T_wc}}{%- endunless -%}
+      {%- unless tags.a_sh -%}, {{T_shower}}{%- endunless -%}
+      {%- unless tags.a_dw -%}, {{T_water}}{%- endunless -%}
+      {%- unless tags.a_du -%}, {{T_dump}}{%- endunless -%}
+      {%- unless tags.a_el -%}, {{T_power}}{%- endunless -%}
+      {%- unless tags.a_net -%}, {{T_internet}}{%- endunless -%}
+    {%- endcapture -%}<div class="info"><a class="go" href="https://www.google.com/maps/search/?api=1&amp;query={{tags.nav_lat}},{{tags.nav_lon}}">🧭&nbsp;{{T_route}}</a>
+        <span>📍&nbsp;<a href="https://www.google.com/maps/search/?api=1&amp;query={{tags.nav_lat}},{{tags.nav_lon}}">{% if tags["addr:street"] or tags["addr:city"] %}{{tags["addr:street"]}} {{tags["addr:housenumber"]}}{% if tags["addr:street"] and tags["addr:city"] %}, {% endif %}{{tags["addr:postcode"]}} {{tags["addr:city"]}}{% else %}{{tags.nav_lat | round: 5}} / {{tags.nav_lon | round: 5}}{% endif %}</a></span><span><a href="https://www.openstreetmap.org/{{type}}/{{id}}">OpenStreetMap</a></span>
+        {% if tags.opening_hours %}<span>🕐&nbsp;{{tags.opening_hours}}</span>{% endif %}
+        {% if tags.operator %}<span>🏢&nbsp;{{tags.operator}}</span>{% endif %}
+        {% if tags.website %}<span>🌐&nbsp;<a href="{{tags.website}}">{{T_website}}</a></span>{% endif %}
+        {% if tags.phone %}<span>📞&nbsp;<a href="tel:{{tags.phone}}">{{tags.phone}}</a></span>{% endif %}
+        {% if tags.email %}<span>✉️&nbsp;<a href="mailto:{{tags.email}}">{{T_email}}</a></span>{% endif %}
+        <a class="only q0 all" href="https://overpass-ultra.us/#map&amp;m=13/{{tags.nav_lat}}/{{tags.nav_lon}}&amp;query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/maps/balanced-{{L}}.ultra">{{T_whole}}&nbsp;↗</a><a class="only q1 all" href="https://overpass-ultra.us/#map&amp;m=13/{{tags.nav_lat}}/{{tags.nav_lon}}&amp;query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/maps/motorhome-{{L}}.ultra">{{T_whole}}&nbsp;↗</a><a class="only q2 all" href="https://overpass-ultra.us/#map&amp;m=13/{{tags.nav_lat}}/{{tags.nav_lon}}&amp;query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/maps/family-{{L}}.ultra">{{T_whole}}&nbsp;↗</a>{% if L != tags.lg %}<a class="only q3 all" href="https://overpass-ultra.us/#map&amp;m=13/{{tags.nav_lat}}/{{tags.nav_lon}}&amp;query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/maps/no-car-{{L}}.ultra">{{T_keep}}&nbsp;↗</a>{% endif %}
+        {% if offen != "" %}<span class="miss">{{T_open}}: {{offen | remove_first: ", "}}</span>{% endif %}
+      </div>{% endif %}
+    </div>{% endfor %}</div></div>{% endif %}
+transform: |
+  // == SETTINGS. Everything worth tuning lives in this block. ================
+  // Points are normalised to 100. The four maxima add up to 100.
+  // Order of importance: sanitary, food supply, eating out, attractions.
+  //
+  // A category works in one of two ways.
+  //   slots  each slot is one NEED. Only the best hit per slot counts, so three
+  //          taps are worth as much as one. share is the part of the category
+  //          maximum, the number behind a value is its usefulness for that need.
+  //          The sum is capped at the maximum.
+  //   best   the nearest hits count, three full hits give the maximum. With
+  //          distinct: true every kind counts once.
+  var CAT = {
+    san: { max: 45, rings: [[150, 1.0], [350, 0.6], [600, 0.3]], slots: [
+      { share: 1 / 3, use: { toilets: 1 } },
+      { share: 1 / 3, use: { shower: 1, public_bath: 0.6 } },
+      { share: 1 / 3, use: { drinking_water: 1, water_point: 1, sanitary_dump_station: 1 } },
+      { share: 0.10,  use: { laundry: 1 } }
+    ] },
+    ver: { max: 25, rings: [[150, 1.0], [400, 0.6], [1000, 0.3]], slots: [
+      { share: 0.60,  use: { supermarket: 1, convenience: 0.8, grocery: 0.8, general: 0.7,
+                             farm: 0.5, marketplace: 0.5, frozen_food: 0.5, health_food: 0.5 } },
+      { share: 0.25,  use: { bakery: 1, pastry: 0.5 } },
+      { share: 0.15,  use: { butcher: 1, greengrocer: 1, deli: 0.8, dairy: 0.8, cheese: 0.8, seafood: 0.8 } },
+      { share: 0.10,  use: { kiosk: 1, beverages: 1, alcohol: 0.5, confectionery: 0.5 } }
+    ] },
+    gas: { max: 18, rings: [[200, 1.0], [500, 0.6], [1000, 0.3]], best: 3 },
+    att: { max: 12, rings: [[250, 1.0], [550, 0.6], [1000, 0.3]], best: 3, distinct: true }
+  };
+
+  // Scoring modes. ACTIVE rules the bubbles, the card offers all four.
+    var PROFILES = { 'balanced': null,
+      'motorhome': { max: [50, 25, 17, 8], san: [[0.5, { sanitary_dump_station: 1 }], [0.3, { drinking_water: 1, water_point: 1 }], [0.1, { toilets: 1 }], [0.1, { shower: 1, public_bath: 0.6 }]] },
+      'family': { max: [38, 22, 12, 28], san: [[0.4, { toilets: 1 }], [0.35, { shower: 1, public_bath: 0.6 }], [0.15, { drinking_water: 1, water_point: 1 }], [0.1, { laundry: 1 }]] },
+      'no-car': { max: [35, 45, 15, 5], ver: [[0.55, CAT.ver.slots[0].use], [0.3, { bakery: 1, pastry: 0.5 }], [0.1, CAT.ver.slots[2].use], [0.1, CAT.ver.slots[3].use]] } };
+    var ACTIVE = 'no-car', ALL = {};
+    Object.keys(PROFILES).forEach(function (id) {
+      var P = PROFILES[id], c = {};
+      Object.keys(CAT).forEach(function (k, i) {
+        c[k] = Object.assign({}, CAT[k]);
+        if (P) c[k].max = P.max[i];
+        if (P && P[k]) c[k].slots = P[k].map(function (s) { return { share: s[0], use: s[1] }; });
+      });
+      ALL[id] = c;
+    });
+    CAT = ALL[ACTIVE];
+    var HUE = {'san':'#C65247','ver':'#A071CD','gas':'#78BDFD','att':'#EE9C5E'};
+
+
+    function spike(cx, cy, r1, r2) {
+      var q = [];
+      for (var i = 0; i < 10; i++) {
+        var a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? r2 : r1;
+        q.push((cx + r * Math.cos(a)).toFixed(1) + ',' + (cy + r * Math.sin(a)).toFixed(1));
+      }
+      return '<polygon points="' + q.join(' ') + '"';
+    }
+    function say(x, y, size, fill, s) {
+      return '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="' + size + '" fill="' + fill + '">' + s + '</text>';
+    }
+    var GOLD = '#FFCF57', INK = '#17262e', PETROL = '#1F5563';
+    // Star and pill with the rating, drawn behind the ring.
+    function deco(st) {
+      return spike(0, 0, 37, 22) + ' fill="' + GOLD + '" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>' +
+             '<rect x="-14.5" y="23.5" width="29" height="15.5" rx="7.75" fill="' + GOLD + '" stroke="#fff" stroke-width="2"/>' +
+             spike(6, 31.6, 5.2, 2.2) + ' fill="' + PETROL + '"/>' + say(st.length > 1 ? -4 : -5, 35.8, 12.5, PETROL, st);
+    }
+
+    // The bubble. Centre: the score. Ring: one arc per category, its length is the
+    // weight, its filling the points reached.
+    function seal(p) {
+      var R = 20.5, C = 2 * Math.PI * R, o = 0, s = '', D = p.st ? deco(p.st) : '';
+      p.r_sb = D;
+      var m = p.st ? 40 : 26;
+      Object.keys(CAT).forEach(function (k) {
+        var L = C * CAT[k].max / 100, w = L - 2, f = w * Math.min(1, p['score_' + k] / CAT[k].max);
+        function arc(c, l) {
+          return '<circle r="' + R + '" fill="none" stroke="' + c + '" stroke-width="6" stroke-dasharray="' +
+                 l.toFixed(1) + ' 130" stroke-dashoffset="' + (-o).toFixed(1) + '"/>';
+        }
+        s += arc('#E6ECEE', w) + (f > 0.4 ? arc(HUE[k], f) : '');
+        o += L;
+      });
+      return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + 2 * m + '" height="' + 2 * m +
+        '" viewBox="' + -m + ' ' + -m + ' ' + 2 * m + ' ' + 2 * m + '">' + D + '<circle r="25" fill="#fff"/><g transform="rotate(-90)">' + s +
+        '</g><circle r="15.5" fill="' + shade(p.score) + '"/><text y="5.8" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="' +
+        (p.score > 99 ? 14 : 16.5) + '" fill="' + (p.score < 60 ? INK : '#fff') + '">' + p.score + '</text></svg>');
+    }
+
+    function shade(n) { return n >= 80 ? '#2A6675' : n >= 60 ? '#3C7F8E' : n >= 40 ? '#86B9C2' : n >= 20 ? '#A9CED5' : '#C9E0E4'; }
+    // Zoomed out: a small dot in the colour of the score. Few different images,
+    // otherwise a whole country gets slow.
+    function far(p) {
+      return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="-26 -26 52 52"><circle r="11" fill="' +
+        shade(p.score) + '" stroke="#fff" stroke-width="4"/></svg>');
+    }
+    // Label of the best places: the score, and a star for starred ones.
+    function sign(p) {
+      var w = p.st ? 29 : 19;
+      return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + 2 * w + '" height="28" viewBox="' + -w + ' -14 ' + 2 * w + ' 28"><rect x="' + (1.5 - w) +
+        '" y="-12.5" width="' + (2 * w - 3) + '" height="25" rx="12.5" fill="' + shade(p.score) + '" stroke="#fff" stroke-width="2.5"/>' +
+        say(p.st ? -8 : 0, 5.4, 15, p.score >= 60 ? '#fff' : INK, p.score) + (p.st ? spike(13, 0.6, 7.5, 3.3) + ' fill="' + GOLD + '"/>' : '') + '</svg>');
+    }
+
+    // Language of the info card. 'auto' follows the browser, otherwise set one of
+  // de, en, fr, es, it. Anything unknown falls back to English. Only the card is
+  // translated, place names come from OpenStreetMap and stay local.
+  var UI = 'en';
+
+  // Facilities tagged on the place itself, and the need they serve. They count
+  // as a full hit in that slot.
+  var ONSITE = { toilets: 'toilets', shower: 'shower', drinking_water: 'drinking_water',
+                 sanitary_dump_station: 'sanitary_dump_station', water_point: 'water_point',
+                 washing_machine: 'laundry', laundry: 'laundry' };
+
+  // The six facts behind the data line of the info card. Each one ends up as
+  // yes, no or absent. Absent means nobody has recorded it, which is not a no.
+  var FACTS = { a_wc: 'toilets', a_sh: 'shower', a_dw: 'drinking_water',
+                a_du: 'sanitary_dump_station', a_el: 'power_supply', a_net: 'internet_access' };
+
+  // Quality classes. The rank drives both colour and drawing order.
+  // Rank 0 is on top, rank 6 at the bottom.
+  var CLASSES = [
+    { rank: 0, colour: '#2563C9', camp: ['deluxe'],               starValues: ['5','5S','5.5','4.5','4','4S'] },
+    { rank: 1, colour: '#2E9E52', camp: ['serviced'],             starValues: ['3.5','3','3S'] },
+    { rank: 2, colour: '#A03CB0', camp: ['glamping'],             starValues: [] },
+    { rank: 3, colour: '#E8A33D', camp: ['standard'],             starValues: ['2.5','2','2S'] },
+    { rank: 4, colour: '#D4562B', camp: ['basic'],                starValues: ['1.5','1','1S'] },
+    { rank: 5, colour: '#7A8794', camp: ['pitch','camp_pitch'],   starValues: [] }
+  ];
+  var GREY = '#9AA5B1';   // no information
+
+  // Icon per POI value. All 50 names were checked against the maki and
+  // temaki sprite lists, none is missing.
+  var ICON = {
+    toilets:'maki:toilet', shower:'temaki:shower', drinking_water:'maki:drinking-water',
+    sanitary_dump_station:'temaki:camper_trailer_dump', water_point:'maki:water',
+    public_bath:'maki:swimming', laundry:'maki:laundry',
+    supermarket:'maki:grocery', convenience:'maki:convenience', bakery:'maki:bakery',
+    butcher:'maki:slaughterhouse', greengrocer:'maki:garden-centre', deli:'maki:grocery',
+    dairy:'maki:grocery', cheese:'maki:grocery', seafood:'maki:restaurant-seafood',
+    pastry:'maki:confectionery', confectionery:'maki:confectionery', beverages:'maki:beer',
+    alcohol:'maki:alcohol-shop', health_food:'maki:grocery', frozen_food:'maki:grocery',
+    farm:'maki:farm', grocery:'maki:grocery', general:'maki:shop', kiosk:'maki:shop',
+    marketplace:'maki:shop',
+    restaurant:'maki:restaurant', fast_food:'maki:fast-food', cafe:'maki:cafe',
+    ice_cream:'maki:ice-cream', biergarten:'maki:beer', pub:'maki:bar', bar:'maki:bar',
+    food_court:'maki:restaurant',
+    playground:'maki:playground', miniature_golf:'maki:golf', water_park:'maki:swimming',
+    swimming_area:'maki:swimming', sports_centre:'maki:fitness-centre',
+    fitness_centre:'maki:fitness-centre', fitness_station:'maki:fitness-centre',
+    sauna:'temaki:shower', amusement_arcade:'maki:gaming',
+    beach_resort:'maki:beach', bowling_alley:'maki:bowling-alley', horse_riding:'maki:horse-riding',
+    theme_park:'maki:amusement-park', zoo:'maki:zoo', aquarium:'maki:aquarium'
+  };
+  // Fallback in case a value is ever missing.
+  var ICON_FALLBACK = { san:'maki:toilet', ver:'maki:grocery', gas:'maki:restaurant', att:'maki:playground' };
+
+  // Tag to category. Where an object carries several of them, the first category
+  // in this list wins: sanitary, food supply, eating out, attractions.
+  var KINDS = [
+    ['san', 'amenity', 'toilets shower drinking_water sanitary_dump_station water_point public_bath'],
+    ['san', 'shop',    'laundry'],
+    ['ver', 'amenity', 'marketplace'],
+    ['ver', 'shop',    'supermarket convenience bakery butcher greengrocer deli dairy cheese ' +
+                       'seafood pastry confectionery beverages alcohol health_food frozen_food ' +
+                       'farm grocery general kiosk'],
+    ['gas', 'amenity', 'restaurant fast_food cafe ice_cream biergarten pub bar food_court'],
+    ['att', 'leisure', 'playground miniature_golf water_park swimming_area sports_centre ' +
+                       'fitness_centre fitness_station sauna amusement_arcade beach_resort ' +
+                       'bowling_alley horse_riding'],
+    ['att', 'tourism', 'theme_park zoo aquarium']
+  ].map(function (z) { return { cat: z[0], key: z[1], values: z[2].split(' ') }; });
+
+  // == Machinery from here on ================================================
+  var UI_LANGS = ['de', 'en', 'fr', 'es', 'it'];
+  function uiLanguage() {
+    if (UI !== 'auto') return UI_LANGS.indexOf(UI) >= 0 ? UI : 'en';
+    var tag = '';
+    try {
+      tag = (typeof navigator !== 'undefined' &&
+             ((navigator.languages && navigator.languages[0]) || navigator.language)) || '';
+    } catch (e) { tag = ''; }
+    tag = String(tag).slice(0, 2).toLowerCase();
+    return UI_LANGS.indexOf(tag) >= 0 ? tag : 'en';
+  }
+  var LG = uiLanguage();
+
+  var CAMP = { camp_site: 1, caravan_site: 1 };
+  var MAXR = 0;
+  Object.keys(CAT).forEach(function (k) {
+    var r = CAT[k].rings[CAT[k].rings.length - 1][0];
+    if (r > MAXR) MAXR = r;
+  });
+
+  function ringFactor(rings, d) {
+    for (var i = 0; i < rings.length; i++) if (d <= rings[i][0]) return rings[i][1];
+    return 0;
+  }
+  // yes, no or '' for not recorded. OSM knows many spellings of both.
+  function answer(v) {
+    v = String(v == null ? '' : v).trim().toLowerCase();
+    if (/^(|unknown?|unspecified|undefined|planned|proposed|yno|\?)$/.test(v)) return '';
+    if (/^(no|none|false|0|private|closed|disused|abandoned|untreated|boil|not_potable|non_potable)$/.test(v)) return 'no';
+    return 'yes';
+  }
+  // Several values are separated by semicolons.
+  function has(v, x) { return String(v || '').split(/\s*;\s*/).indexOf(x) >= 0; }
+  // Who may use it: '' everybody, else members, customers or private. The most
+  // generous value of a list decides.
+  function access(v) {
+    if (has(v, 'yes') || has(v, 'permissive') || has(v, 'public')) return '';
+    if (has(v, 'members')) return 'members';
+    if (has(v, 'customers')) return 'customers';
+    return has(v, 'private') || has(v, 'no') ? 'private' : '';
+  }
+  function classify(p) {
+    for (var i = 0; i < KINDS.length; i++) {
+      var v = p[KINDS[i].key];
+      if (v && KINDS[i].values.indexOf(v) >= 0) return { cat: KINDS[i].cat, v: v };
+    }
+    return null;
+  }
+  // Multipolygon relations arrive as a GeometryCollection. Without this step
+  // every evaluation throws and the map stays empty.
+  function flatten(f) {
+    var g = f.geometry;
+    if (!g || g.type !== 'GeometryCollection') return;
+    var parts = [];
+    (g.geometries || []).forEach(function (x) {
+      if (x.type === 'Polygon') parts.push(x.coordinates);
+      else if (x.type === 'MultiPolygon') x.coordinates.forEach(function (r) { parts.push(r); });
+    });
+    if (parts.length) f.geometry = { type: 'MultiPolygon', coordinates: parts };
+  }
+  function vertices(g) {                            // every support point
+    var out = [];
+    (function walk(c) {
+      if (!c) return;
+      if (typeof c[0] === 'number') { out.push(c); return; }
+      c.forEach(walk);
+    })(g.coordinates);
+    return out;
+  }
+  function polygons(g) {                            // [[outer, hole, hole], ...]
+    if (g && g.type === 'Polygon') return [g.coordinates];
+    if (g && g.type === 'MultiPolygon') return g.coordinates;
+    return [];
+  }
+  function pointInRing(pt, ring) {
+    var x = pt[0], y = pt[1], inside = false;
+    for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      var xi = ring[i][0], yi = ring[i][1], xj = ring[j][0], yj = ring[j][1];
+      if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) inside = !inside;
+    }
+    return inside;
+  }
+  function contains(g, pt) {                        // holes are outside
+    return polygons(g).some(function (rings) {
+      if (!rings.length || !pointInRing(pt, rings[0])) return false;
+      for (var i = 1; i < rings.length; i++) if (pointInRing(pt, rings[i])) return false;
+      return true;
+    });
+  }
+  // Metres from a point to a geometry. Zero inside an area, otherwise the
+  // distance to the nearest EDGE. Measuring to the corners only would make a
+  // bakery at the middle of a long fence look hundreds of metres away. Flat
+  // projection around the point, far below a metre of error at this range.
+  function distance(g, pt) {
+    if (contains(g, pt)) return 0;
+    var ky = 111195.08, kx = ky * Math.cos(pt[1] * Math.PI / 180), best = Infinity;
+    function x(c) { return (c[0] - pt[0]) * kx; }
+    function y(c) { return (c[1] - pt[1]) * ky; }
+    (function walk(c) {
+      if (!c || !c.length) return;
+      if (typeof c[0] === 'number') { best = Math.min(best, Math.hypot(x(c), y(c))); return; }
+      if (typeof c[0][0] !== 'number') { c.forEach(walk); return; }
+      if (c.length === 1) { walk(c[0]); return; }
+      for (var i = 1; i < c.length; i++) {
+        var ax = x(c[i - 1]), ay = y(c[i - 1]), dx = x(c[i]) - ax, dy = y(c[i]) - ay;
+        var len = dx * dx + dy * dy;
+        var t = len ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len)) : 0;
+        best = Math.min(best, Math.hypot(ax + t * dx, ay + t * dy));
+      }
+    })(g.coordinates);
+    return best;
+  }
+  function normalise(s) { return (s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ''); }
+
+  // One place mapped twice, once as an area and once as a point inside it. The
+  // point goes, its tags fill the gaps of the area. A nameless point, a point
+  // of the other tourism kind or one with a longer name may describe a corner
+  // only, such as the motorhome strip of a campsite. From those the area takes
+  // what exists, not what is missing, forbidden, priced or counted there.
+  var PART_ONLY = /^(access|group_only|permanent_camping|shelter_type|capacity.*|fee|charge|stars|camp_site)$/;
+  function isPart(area, point) {
+    return !point.name || point.tourism !== area.tourism ||
+           (area.name && normalise(area.name) !== normalise(point.name));
+  }
+  function restricted(p) {
+    return /^(private|members)$/.test(access(p.access)) || /^(yes|only)$/.test(p.group_only) ||
+           p.permanent_camping === 'only' || has(p.shelter_type, 'lean_to');
+  }
+  function adopt(area, point) {
+    var part = isPart(area, point);
+    Object.keys(point).forEach(function (k) {
+      if (k.charAt(0) === '@' || (area[k] != null && answer(area[k]))) return;
+      if (part && answer(point[k]) === 'no') return;
+      if (part && PART_ONLY.test(k)) return;
+      // contact:phone does not fill a gap where the area already has phone
+      var twin = k.indexOf('contact:') === 0 ? k.slice(8) : 'contact:' + k;
+      if (area[twin] != null) return;
+      area[k] = point[k];
+    });
+  }
+
+  // Points of one category from its hits, [{ v: value, f: ring factor }, ...].
+  function categoryShare(cat, hits) {
+    var sum = 0;
+    if (cat.slots) {
+      cat.slots.forEach(function (slot) {
+        var top = 0;
+        hits.forEach(function (h) { top = Math.max(top, h.f * (slot.use[h.v] || 0)); });
+        sum += slot.share * top;
+      });
+      return Math.min(1, sum);
+    }
+    var seen = {};
+    hits.sort(function (a, b) { return b.f - a.f; })
+        .filter(function (h) {
+          if (!cat.distinct) return true;
+          if (seen[h.v]) return false;
+          return (seen[h.v] = true);
+        })
+        .slice(0, cat.best)
+        .forEach(function (h) { sum += h.f; });
+    return Math.min(1, sum / cat.best);
+  }
+
+  // A point that reliably sits INSIDE the object. First the centroid of the
+  // vertices, else the centre of the bounding box, else the first vertex.
+  // This point carries the navigation links.
+  function navPoint(f) {
+    var g = f.geometry;
+    if (g.type === 'Point') return g.coordinates;
+    var v = vertices(g);
+    if (!v.length) return null;
+    var sx = 0, sy = 0, minx = Infinity, miny = Infinity, maxx = -Infinity, maxy = -Infinity;
+    for (var i = 0; i < v.length; i++) {
+      sx += v[i][0]; sy += v[i][1];
+      if (v[i][0] < minx) minx = v[i][0];
+      if (v[i][0] > maxx) maxx = v[i][0];
+      if (v[i][1] < miny) miny = v[i][1];
+      if (v[i][1] > maxy) maxy = v[i][1];
+    }
+    var candidatePoints = [[sx / v.length, sy / v.length], [(minx + maxx) / 2, (miny + maxy) / 2]];
+    for (var k = 0; k < candidatePoints.length; k++) {
+      if (contains(g, candidatePoints[k])) return candidatePoints[k];
+    }
+    return candidatePoints[1] || v[0];
+  }
+
+  function classOf(p) {
+    for (var i = 0; i < CLASSES.length; i++) {
+      if (p.camp_site && CLASSES[i].camp.indexOf(p.camp_site) >= 0) return CLASSES[i];
+    }
+    for (var j = 0; j < CLASSES.length; j++) {
+      if (p.stars && CLASSES[j].starValues.indexOf(String(p.stars)) >= 0) return CLASSES[j];
+    }
+    return { rank: 6, colour: GREY };
+  }
+  function starLabel(p) {                              // "4S" and "4.5" become "4+"
+    var s = p.stars ? String(p.stars) : '';
+    var m = s.match(/^([1-5])(?:\.5|S|\.0)?$/i);
+    if (!m) return '';
+    return /(\.5|S)$/i.test(s) ? m[1] + '+' : m[1];
+  }
+
+  var COMPUTED = /^(c|v|n|o|st|kind|col|qr|sk|zk|lg|ic|acc|dk|dn|nav_l(at|on)|score(_\w+)?|[ardw]_\w+|s[0-3](_\w+)?|img|far|top)$/;
+
+  export default function score(data) {
+    var camps = [], pois = [], others = [];
+    data.features.forEach(function (f) {
+      flatten(f);
+      var p = f.properties || {};
+      if (!f.geometry || !f.geometry.coordinates) return;
+      var kind = CAMP[p.tourism] ? null : classify(p);
+      if (kind) {
+        var xy = vertices(f.geometry)[0];
+        if (!xy) return;
+        // A sanitary block often is one object: amenity=toilets, shower=yes.
+        var offers = [kind.v];
+        if (kind.cat === 'san') Object.keys(ONSITE).forEach(function (k) {
+          if (answer(p[k]) === 'yes' && offers.indexOf(ONSITE[k]) < 0) offers.push(ONSITE[k]);
+        });
+        // Only what the map needs. @type and @id are the original object, the
+        // OSM link of the card is built from them.
+        var q = { '@type': p['@type'], '@id': p['@id'], v: kind.v, c: kind.cat, lg: LG,
+                  ic: ICON[kind.v] || ICON_FALLBACK[kind.cat],
+                  nav_lat: Math.round(xy[1] * 1e6) / 1e6,
+                  nav_lon: Math.round(xy[0] * 1e6) / 1e6 };
+        if (p.name) q.n = p.name;
+        if (p.opening_hours) q.opening_hours = p.opening_hours;
+        var acc = access(p.access);
+        if (acc === 'private' || (acc === 'customers' && kind.cat === 'san')) q.acc = acc;
+        f.properties = q;
+        pois.push({ k: kind.cat, offers: offers, xy: xy, acc: q.acc,
+                    dry: answer(p.drinking_water) === 'no', name: p.name });
+        others.push(f);
+        return;
+      }
+      if (!CAMP[p.tourism]) { others.push(f); return; }
+      // An OSM tag must not pass for one of the values computed below.
+      Object.keys(p).forEach(function (k) { if (COMPUTED.test(k)) delete p[k]; });
+      camps.push(f);
+    });
+
+    // Point objects that sit inside another camp polygon and mean the same
+    // place are drawn once. A motorhome harbour INSIDE a campsite with its own
+    // name stays, that is a separate offer. This runs before the scoring,
+    // because the area takes over the tags of the point.
+    var before = camps.length;
+      var GENERIC = /^(auto|caravan|camp|wohnmobil|stell|zelt|shelter|telt|tent|motor|mobil|parking|parkplatz|rast|raste|plads|platz|site|strand|beach|havn|hafen|harbour|marina|lejr|natur|primitiv|ferie|ferien|familie|family|gast|overnat|area|sosta|campeg|aire|hotel|resort|park|skov|wald|kano|kanu|trailer|stugby|bade|yacht|jugend|gruppen|fri|the|and|und|der|die|das|den|ved|von|vom|zum|zur|nord|west|spejder)/;
+      function words(s) {
+        return (s || '').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(function (w) { return w.length > 3 && !GENERIC.test(w); });
+      }
+      function own(s) {                              // more than "Shelterplads"
+        return (s || '').toLowerCase().split(/[^\p{L}]+/u).some(function (w) { return w.length > 1 && !GENERIC.test(w); });
+      }
+      function related(a, b) {                       // one telling word in common
+        var x = words(a), y = words(b);
+        return x.some(function (v) {
+          return y.some(function (w) { return v === w || v.length > 4 && w.length > 4 && v.slice(0, 5) === w.slice(0, 5); });
+        });
+      }
+      function size(c) {
+        var v = polygons(c.geometry).length ? vertices(c.geometry) : [];
+        if (!v.length) return 0;
+        var xs = v.map(function (q) { return q[0]; }), ys = v.map(function (q) { return q[1]; });
+        return (Math.max.apply(null, xs) - Math.min.apply(null, xs)) * (Math.max.apply(null, ys) - Math.min.apply(null, ys));
+      }
+      function same(main, part) {
+        var a = main.properties, b = part.properties, v = vertices(part.geometry);
+        // A restricted corner keeps its own marker, its mark would be lost. An
+        // open place must not vanish behind a restricted one either.
+        if (restricted(a) !== restricted(b)) return false;
+        var nA = normalise(a.name), nB = normalise(b.name);
+        if (polygons(main.geometry).length) {
+          var inside = v.filter(function (q) { return contains(main.geometry, q); }).length;
+          if (part.geometry.type !== 'Point') { if (inside >= v.length / 2) return true; }
+          else if (inside && (!nA || !nB || nA.indexOf(nB) >= 0 || nB.indexOf(nA) >= 0 || related(a.name, b.name) ||
+                   related(a.name, b.operator) || related(b.name, a.operator))) return true;
+        }
+        if (!nA || nA !== nB || !own(a.name)) return false;
+        return v.concat(vertices(main.geometry)).length > 0 && (
+          v.some(function (q) { return distance(main.geometry, q) <= 500; }) ||
+          vertices(main.geometry).some(function (q) { return distance(part.geometry, q) <= 500; }));
+      }
+      // Large areas first, then points with more facts. Neighbours come from a
+      // grid, otherwise thousands of camps would be compared with each other.
+      var order = camps.map(function (c) { return { c: c, s: size(c), n: Object.keys(c.properties).length }; });
+      order.sort(function (a, b) { return b.s - a.s || b.n - a.n; });
+      var STEP = 0.02, kept = [], tiles = {};
+      function span(c, pad, each) {
+        var v = vertices(c.geometry), xs = v.map(function (q) { return q[0]; }), ys = v.map(function (q) { return q[1]; });
+        for (var x = Math.floor((Math.min.apply(null, xs) - pad) / STEP); x <= Math.floor((Math.max.apply(null, xs) + pad) / STEP); x++)
+          for (var y = Math.floor((Math.min.apply(null, ys) - pad) / STEP); y <= Math.floor((Math.max.apply(null, ys) + pad) / STEP); y++) each(x + ':' + y);
+      }
+      order.forEach(function (o) {
+        var c = o.c, found = null;
+        span(c, 0.012, function (k) {
+          (tiles[k] || []).forEach(function (m) { if (!found && same(m, c)) found = m; });
+        });
+        if (found) {
+          adopt(found.properties, c.properties);
+          var mine = polygons(found.geometry), more = polygons(c.geometry);
+          var out = more.length && !vertices(c.geometry).some(function (q) { return contains(found.geometry, q); });
+          if (mine.length && out) {
+            found.geometry = { type: 'MultiPolygon', coordinates: mine.concat(more) };
+            span(c, 0, function (k) { (tiles[k] || (tiles[k] = [])).push(found); });
+          }
+          return;
+        }
+        kept.push(c);
+        span(c, 0, function (k) { (tiles[k] || (tiles[k] = [])).push(c); });
+      });
+      camps = kept;
+
+      // Grid over the POI. Without it the cost grows with camps times POI.
+    var CELL = MAXR / 111320;
+    var grid = {};
+    pois.forEach(function (p) {
+      var key = Math.floor(p.xy[0] / CELL) + ':' + Math.floor(p.xy[1] / CELL);
+      (grid[key] || (grid[key] = [])).push(p);
+    });
+    function candidates(minx, miny, maxx, maxy) {
+      var out = [], seen = {};
+      for (var gx = Math.floor(minx / CELL); gx <= Math.floor(maxx / CELL); gx++)
+        for (var gy = Math.floor(miny / CELL); gy <= Math.floor(maxy / CELL); gy++) {
+          var k = gx + ':' + gy;
+          if (seen[k] || !grid[k]) continue;
+          seen[k] = 1;
+          out = out.concat(grid[k]);
+        }
+      return out;
+    }
+
+    camps.forEach(function (c) {
+      var p = c.properties;
+      var verts = vertices(c.geometry);
+      var area = polygons(c.geometry).length > 0;
+      var acc = { san: [], ver: [], gas: [], att: [] };
+      var closest = {};
+        var here = {};                                // sanitary objects on the site
+      Object.keys(ONSITE).forEach(function (k) {
+        if (answer(p[k]) === 'yes') acc.san.push({ v: ONSITE[k], f: 1 });
+      });
+      var minx = Infinity, miny = Infinity, maxx = -Infinity, maxy = -Infinity;
+      for (var i = 0; i < verts.length; i++) {
+        if (verts[i][0] < minx) minx = verts[i][0];
+        if (verts[i][0] > maxx) maxx = verts[i][0];
+        if (verts[i][1] < miny) miny = verts[i][1];
+        if (verts[i][1] > maxy) maxy = verts[i][1];
+      }
+      var padY = MAXR / 111320;
+      var padX = padY / Math.max(0.2, Math.cos(miny * Math.PI / 180));
+      candidates(minx - padX, miny - padY, maxx + padX, maxy + padY).forEach(function (q) {
+        if (q.acc === 'private') return;            // never usable, never counts
+        var d = distance(c.geometry, q.xy);
+        var onSite = area && d === 0;
+        // For guests only: counts for the site it stands on, for nobody else.
+        if (q.acc === 'customers' && !onSite) return;
+        var f = ringFactor(CAT[q.k].rings, d);
+        if (!f) return;
+          if (!closest[q.k] || d < closest[q.k].d) closest[q.k] = { d: d, name: q.name };
+        q.offers.forEach(function (v) {
+          acc[q.k].push({ v: v, f: f });
+          if (onSite) here[v === 'water_point' && !q.dry ? 'drinking_water' : v] = 1;
+        });
+      });
+      var total = 0;
+      Object.keys(CAT).forEach(function (k) {
+        var pts = categoryShare(CAT[k], acc[k]) * CAT[k].max;
+        p['score_' + k] = Math.round(pts * 10) / 10;
+        total += pts;
+      });
+      p.score = Math.round(total);
+        Object.keys(ALL).forEach(function (id) {
+          var sum = 0, n = Object.keys(ALL).indexOf(id);
+          Object.keys(ALL[id]).forEach(function (k) {
+            var pts = categoryShare(ALL[id][k], acc[k]) * ALL[id][k].max;
+            p['s' + n + '_' + k] = Math.round(pts * 10) / 10;
+            sum += pts;
+          });
+          p['s' + n] = Math.round(sum);
+        });
+        // The nearest hit per category. d_ in metres, w_ its name.
+        Object.keys(ONSITE).forEach(function (k) { if (answer(p[k]) === 'yes') closest.san = { d: 0 }; });
+        Object.keys(closest).forEach(function (k) {
+          p['d_' + k] = Math.round(closest[k].d);
+          if (closest[k].name) p['w_' + k] = closest[k].name;
+        });
+      p.lg = LG;
+
+      // What is known about the place. A toilet block drawn on the site is as
+      // good as the tag, and it beats a tag that says no.
+      p.dn = 0; p.dk = 0;
+      Object.keys(FACTS).forEach(function (k) {
+        var a = here[FACTS[k]] ? 'yes' : answer(p[FACTS[k]]);
+        if (!a && k === 'a_dw') a = answer(p.water_point);
+        p.dn++;
+        if (a) { p[k] = a; p.dk++; }
+      });
+      ['website', 'phone', 'email'].forEach(function (k) {
+        if (!p[k] && p['contact:' + k]) p[k] = p['contact:' + k];
+      });
+      // Who may stay here. Marked in the card, never removed from the map.
+      var who = access(p.access);
+      if (who === 'private' || who === 'members') p.r_acc = who;
+      if (/^(yes|only)$/.test(p.group_only)) p.r_grp = 'yes';
+      if (p.permanent_camping === 'only') p.r_perm = 'yes';
+      if (has(p.shelter_type, 'lean_to')) p.r_lean = 'yes';
+      var mh = p.motorhome === 'discouraged' ? 'no' : answer(p.motorhome);
+      var ca = answer(p.caravans), te = answer(p.tents), dog = answer(p.dog);
+      if (mh) p.a_mh = mh;
+      if (ca) p.a_ca = ca;
+      if (te) p.a_te = te;
+      if (dog) p.a_dog = dog;
+
+      var st = classOf(p);
+      p.col = st.colour;
+      p.qr  = st.rank;
+      p.sk = st.rank * 1000 + (100 - p.score);   // labels: the smaller wins placement
+      p.zk = (6 - st.rank) * 1000 + p.score;     // symbols: the larger is drawn on top
+      var z = starLabel(p);
+      if (z) p.st = z;
+        p.img = seal(p);
+        p.far = far(p);
+        if (p.score >= (p.st ? 40 : 60)) p.top = sign(p);
+      var np = navPoint(c);
+      if (np) {
+        p.nav_lat = Math.round(np[1] * 1e6) / 1e6;
+        p.nav_lon = Math.round(np[0] * 1e6) / 1e6;
+      }
+      // Title icon. The larger variant wins.
+      // Motorhome beats tent beats shelter beats wild camping.
+      var motorhome = mh === 'yes' || (p.tourism === 'caravan_site' && mh !== 'no') ||
+               ca === 'yes';
+      var tent = te === 'yes';
+      var wild = p.backcountry === 'yes';
+      p.kind = motorhome ? 'motorhome' : (tent ? 'tent' : (p.r_lean ? 'shelter' : (wild ? 'wild' : 'camp')));
+    });
+
+    // Drawing order for areas. Good quality last, therefore on top.
+    camps.sort(function (a, b) { return b.properties.sk - a.properties.sk; });
+    data.features = camps.slice().sort(function (a, b) { return b.properties.score - a.properties.score; }).filter(function (c) {
+        if (c.geometry.type === 'Point') c.properties.pt = 1;
+        return c.geometry.type !== 'Point';
+      }).map(function (c) {
+        var v = polygons(c.geometry).length ? polygons(c.geometry)[0][0] : vertices(c.geometry);
+        var xs = v.map(function (q) { return q[0]; }), ys = v.map(function (q) { return q[1]; });
+        function mid(a) { return (Math.min.apply(null, a) + Math.max.apply(null, a)) / 2; }
+        var m = [mid(xs), mid(ys)];
+        if (polygons(c.geometry).length && !contains(c.geometry, m)) m = navPoint(c) || m;
+        return { type: 'Feature', id: c.id, geometry: { type: 'Point', coordinates: m }, properties: Object.assign({}, c.properties, { pt: 1 }) };
+      }).concat(others, camps);
+    data.duplicates = before - camps.length;
+    return data;
+  }
+style:
+  layers:
+    - id: camp-area
+      type: fill
+      minzoom: 12.3
+      filter:
+        - all
+        - - has
+          - score
+        - - '!='
+          - - geometry-type
+          - Point
+      paint:
+        fill-color: '#3C7F8E'
+        fill-opacity:
+          - interpolate
+          - - linear
+          - - zoom
+          - 12.3
+          - 0
+          - 12.7
+          - - interpolate
+            - - linear
+            - - get
+              - score
+            - 0
+            - 0.05
+            - 100
+            - 0.22
+    - id: camp-outline
+      type: line
+      minzoom: 12.3
+      filter:
+        - all
+        - - has
+          - score
+        - - '!='
+          - - geometry-type
+          - Point
+      paint:
+        line-color: '#3C7F8E'
+        line-width:
+          - interpolate
+          - - linear
+          - - get
+            - score
+          - 0
+          - 1
+          - 100
+          - 3
+        line-opacity:
+          - interpolate
+          - - linear
+          - - zoom
+          - 12.3
+          - 0
+          - 12.7
+          - 1
+    - id: camp-hitarea
+      type: symbol
+      maxzoom: 10.2
+      filter:
+        - all
+        - - has
+          - score
+        - - has
+          - pt
+      layout:
+        icon-image: maki:circle
+        icon-size:
+          - interpolate
+          - - linear
+          - - zoom
+          - 8
+          - - +
+            - - max
+              - - interpolate
+                - - linear
+                - - get
+                  - score
+                - 0
+                - 0.3
+                - 100
+                - 0.8
+              - - case
+                - - has
+                  - st
+                - 0.54
+                - 0
+            - 0.55
+          - 11
+          - - +
+            - - max
+              - - interpolate
+                - - linear
+                - - get
+                  - score
+                - 0
+                - 0.26
+                - 100
+                - 0.71
+              - - case
+                - - has
+                  - st
+                - 0.49
+                - 0
+            - 0.55
+          - 12.6
+          - - +
+            - - max
+              - - interpolate
+                - - linear
+                - - get
+                  - score
+                - 0
+                - 0.2
+                - 100
+                - 0.57
+              - - case
+                - - has
+                  - st
+                - 0.43
+                - 0
+            - 0.55
+        icon-overlap: always
+        icon-ignore-placement: true
+        symbol-sort-key:
+          - get
+          - zk
+      paint:
+        icon-opacity: 0
+    - id: poi-disc
+      type: symbol
+      minzoom: 12.3
+      filter:
+        - has
+        - c
+      layout:
+        icon-image: maki:circle
+        icon-size:
+          - interpolate
+          - - linear
+          - - zoom
+          - 12.3
+          - 0.6
+          - 15
+          - 0.66
+          - 18
+          - 0.74
+        icon-overlap: always
+        icon-ignore-placement: true
+        symbol-sort-key:
+          - match
+          - - get
+            - c
+          - san
+          - 3
+          - ver
+          - 2
+          - gas
+          - 1
+          - 0
+      paint:
+        icon-color: '#ffffff'
+        icon-opacity:
+          - interpolate
+          - - linear
+          - - zoom
+          - 12.3
+          - 0
+          - 12.7
+          - 1
+    - id: poi-icon
+      type: symbol
+      minzoom: 12.3
+      filter:
+        - has
+        - c
+      layout:
+        icon-image:
+          - get
+          - ic
+        icon-size:
+          - interpolate
+          - - linear
+          - - zoom
+          - 12.3
+          - 0.4
+          - 15
+          - 0.45
+          - 18
+          - 0.52
+        icon-overlap: always
+        icon-ignore-placement: true
+        symbol-sort-key:
+          - match
+          - - get
+            - c
+          - san
+          - 3
+          - ver
+          - 2
+          - gas
+          - 1
+          - 0
+      paint:
+        icon-color:
+          - match
+          - - get
+            - c
+          - san
+          - '#C65247'
+          - ver
+          - '#9060C0'
+          - gas
+          - '#3F90DA'
+          - att
+          - '#D9741F'
+          - '#9AA5B1'
+        icon-opacity:
+          - interpolate
+          - - linear
+          - - zoom
+          - 12.3
+          - 0
+          - 12.7
+          - 1
+    - id: camp-far
+      type: symbol
+      maxzoom: 10.2
+      filter:
+        - has
+        - pt
+      layout:
+        icon-image:
+          - get
+          - far
+        icon-size:
+          - interpolate
+          - - linear
+          - - zoom
+          - 6
+          - - interpolate
+            - - linear
+            - - get
+              - score
+            - 0
+            - 0.2
+            - 100
+            - 0.42
+          - 8
+          - - interpolate
+            - - linear
+            - - get
+              - score
+            - 0
+            - 0.28
+            - 100
+            - 0.58
+          - 10
+          - - interpolate
+            - - linear
+            - - get
+              - score
+            - 0
+            - 0.42
+            - 100
+            - 0.78
+        icon-overlap: always
+        icon-ignore-placement: true
+        symbol-sort-key:
+          - +
+          - - get
+            - score
+          - - case
+            - - has
+              - st
+            - 100
+            - 0
+      paint:
+        icon-opacity: &ref_0
+          - interpolate
+          - - linear
+          - - zoom
+          - 9.8
+          - 1
+          - 10.2
+          - 0
+    - id: camp-top
+      type: symbol
+      maxzoom: 10.2
+      filter:
+        - all
+        - - has
+          - pt
+        - - has
+          - top
+      layout:
+        icon-image:
+          - get
+          - top
+        icon-size:
+          - interpolate
+          - - linear
+          - - zoom
+          - 6
+          - 0.72
+          - 10
+          - 0.95
+        icon-padding: 3
+        symbol-sort-key:
+          - '-'
+          - 0
+          - - +
+            - - get
+              - score
+            - - case
+              - - has
+                - st
+              - 15
+              - 0
+      paint:
+        icon-opacity: *ref_0
+    - id: camp-seal
+      type: symbol
+      minzoom: 9.8
+      filter:
+        - has
+        - pt
+      layout:
+        icon-image:
+          - get
+          - img
+        icon-size:
+          - interpolate
+          - - linear
+          - - zoom
+          - 10
+          - - interpolate
+            - - linear
+            - - get
+              - score
+            - 0
+            - 0.42
+            - 100
+            - 0.78
+          - 12
+          - - interpolate
+            - - linear
+            - - get
+              - score
+            - 0
+            - 0.52
+            - 100
+            - 0.96
+          - 16
+          - - interpolate
+            - - linear
+            - - get
+              - score
+            - 0
+            - 0.66
+            - 100
+            - 1.15
+        icon-overlap: always
+        icon-ignore-placement: true
+        symbol-sort-key:
+          - get
+          - score
+      paint:
+        icon-opacity:
+          - interpolate
+          - - linear
+          - - zoom
+          - 9.8
+          - 0
+          - 10.2
+          - 1
+    - id: camp-label
+      type: symbol
+      minzoom: 12.3
+      filter:
+        - all
+        - - all
+          - - has
+            - score
+          - - has
+            - name
+        - - has
+          - pt
+      layout:
+        symbol-sort-key:
+          - get
+          - sk
+        text-field:
+          - get
+          - name
+        text-font:
+          - Noto Sans Bold
+        text-size:
+          - interpolate
+          - - linear
+          - - get
+            - score
+          - 0
+          - 9.5
+          - 100
+          - 12.5
+        text-offset:
+          - case
+          - - has
+            - st
+          - - literal
+            - - 0
+              - 3.3
+          - - literal
+            - - 0
+              - 2.4
+        text-anchor: top
+        text-optional: true
+      paint:
+        text-color: '#1c2b3a'
+        text-halo-color: '#ffffff'
+        text-halo-width: 2
+        text-opacity:
+          - interpolate
+          - - linear
+          - - zoom
+          - 12.3
+          - 0
+          - 12.7
+          - 1
+---
+[out:json][timeout:120];
+(nwr["tourism"="camp_site"]({{bbox}}); nwr["tourism"="caravan_site"]({{bbox}});)->.camps;
+nwr[~"^(amenity|shop|leisure|tourism)$"~"^(toilets|shower|drinking_water|sanitary_dump_station|water_point|public_bath|marketplace|restaurant|fast_food|cafe|ice_cream|biergarten|pub|bar|food_court|laundry|supermarket|convenience|bakery|butcher|greengrocer|deli|dairy|cheese|seafood|pastry|confectionery|beverages|alcohol|health_food|frozen_food|farm|grocery|general|kiosk|playground|miniature_golf|water_park|swimming_area|sports_centre|fitness_centre|fitness_station|sauna|amusement_arcade|beach_resort|bowling_alley|horse_riding|theme_park|zoo|aquarium)$"](around.camps:1000)->.near;
+nwr.near["tourism"~"^(camp_site|caravan_site)$"]->.other;
+(.near; - .other;)->.poi;
+.camps out geom;
+.poi out tags center;

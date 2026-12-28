@@ -1,0 +1,100 @@
+// The look and the merging of duplicates: one place, one bubble. The duplicate
+// cases also run against src/base.ultra, which does not solve them.
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { load, places } from '../tools/load.mjs';
+import { BASE, MAIN, build } from '../src/build.mjs';
+
+const ROOT = path.join(import.meta.dirname, '..');
+const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const map = await load(), base = await load(fs.readFileSync(BASE, 'utf8'));
+let id = 0;
+const M = 1 / 111320;
+const box = (x, y, w, h, tags) => { const X = v => 10 + v * M, Y = v => v * M; id++;
+  const geometry = [[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]].map(([a, b]) => ({ lon: X(a), lat: Y(b) }));
+  return { type: 'way', id, nodes: geometry.map((_, i) => id * 100 + (i % 4)), geometry, tags: { tourism: 'camp_site', ...tags } }; };
+const dot = (x, y, tags) => ({ type: 'node', id: ++id, lon: 10 + x * M, lat: y * M, tags: { tourism: 'camp_site', ...tags } });
+const answer = elements => ({ version: 0.6, elements });
+const count = (m, els) => new Set(places(m.score(answer(els))).map(q => q['@type'] + q['@id'])).size;
+
+const same = {
+  'area in area with another name (Küstencamp)': [box(0, 0, 300, 300, { name: 'Küstencamp 23' }), box(200, 100, 60, 80, { name: 'Küstencamp Nonnevitz', tourism: 'caravan_site' })],
+  'area in area without a name': [box(0, 0, 300, 300, { name: 'Camp Klint' }), box(50, 50, 60, 60, {})],
+  'same name, areas side by side': [box(0, 0, 200, 200, { name: 'Dat Stranddörp' }), box(230, 0, 100, 200, { name: 'Dat Stranddörp' })],
+  'same name, point next to the area': [box(0, 0, 200, 200, { name: 'Kalvehave Havn' }), dot(220, 100, { name: 'Kalvehave havn' })],
+  'point in area with a related name (reception)': [box(0, 0, 200, 200, { name: 'Apelvikens Camping' }), dot(100, 100, { name: 'Destination Apelviken', tourism: 'caravan_site' })],
+};
+const apart = {
+  'foreign name in the area': [box(0, 0, 200, 200, { name: 'Seeblick Camping' }), dot(100, 100, { name: 'Marina Glowe', tourism: 'caravan_site' })],
+  'generic name next door': [dot(0, 0, { name: 'Shelterplads' }), dot(200, 0, { name: 'Shelterplads' })],
+  'same name, 2 km away': [box(0, 0, 200, 200, { name: 'Als Camping' }), box(2200, 0, 200, 200, { name: 'Als Camping' })],
+  'a restricted part keeps its marker': [box(0, 0, 300, 300, { name: 'Camp Klint' }), box(50, 50, 60, 60, { name: 'Camp Klint', access: 'private' })],
+  'open place on private ground': [box(0, 0, 300, 300, { name: 'Caravan Club Olofsbo', access: 'private' }), dot(50, 50, { name: 'Olofsbo Camping' })],
+};
+for (const [n, els] of Object.entries(same)) test(n, () => { assert.equal(count(base, els), 2, 'counter check'); assert.equal(count(map, els), 1); });
+for (const [n, els] of Object.entries(apart)) test('apart: ' + n, () => assert.equal(count(map, els), 2));
+
+test('the facts of the part survive, every bubble exists once', () => {
+  const p = places(map.score({ version: 0.6, elements: [box(0, 0, 300, 300, { name: 'Küstencamp 23' }), box(200, 100, 60, 80, { name: 'Küstencamp Nonnevitz', tourism: 'caravan_site', website: 'https://example.org', shower: 'yes' })] }));
+  assert.equal(p.filter(q => q.pt).length, 1);
+  assert.equal(p[0].name, 'Küstencamp 23'); assert.equal(p[0].website, 'https://example.org'); assert.equal(p[0].a_sh, 'yes');
+});
+
+// Every pair of categories stays apart (Machado 2009, distance in OKLab times
+// 100, a pair is safe from 8).
+const colours = [...map.doc.transform.match(/var HUE = \{[^}]*\}/)[0].matchAll(/#\w{6}/g)].map(m => m[0]);
+const lin = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+const mul = (m, v) => m.map(r => r.reduce((s, x, i) => s + x * v[i], 0));
+const oklab = v => mul([[0.2104542553, 0.793617785, -0.0040720468], [1.9779984951, -2.428592205, 0.4505937099], [0.0259040371, 0.7827717662, -0.808675766]],
+  mul([[0.4122214708, 0.5363325363, 0.0514459929], [0.2119034982, 0.6806995451, 0.1073969566], [0.0883024619, 0.2817188376, 0.6299787005]], v.map(x => Math.min(1, Math.max(0, x)))).map(Math.cbrt));
+const VISION = { normal: [[1, 0, 0], [0, 1, 0], [0, 0, 1]],
+  protan: [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],
+  deutan: [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.01182, 0.04294, 0.968881]],
+  tritan: [[1.255528, -0.076749, -0.178779], [-0.078411, 0.930809, 0.147602], [0.004733, 0.691367, 0.3039]] };
+test('categories stay apart with every colour vision deficiency', () => {
+  const f = colours; assert.equal(f.length, 4);
+  const min = c => Math.min(...Object.values(VISION).flatMap(m => c.flatMap((a, i) => c.slice(i + 1).map(b => 100 * Math.hypot(...oklab(mul(m, lin(a))).map((x, k) => x - oklab(mul(m, lin(b)))[k]))))));
+  assert.ok(min(['#734a08', '#ac39ac', '#C77400', '#0d7a52']) < 9, 'counter check with the colours of v3.1');
+  assert.ok(min(f) >= 12, String(min(f)));
+  // The same goes for the petrol centre of the bubble.
+  const centre = c => Math.min(...['#2A6675', '#3C7F8E'].flatMap(m => c.map(x => min([x, m]))));
+  assert.ok(centre(['#00566A']) < 8, 'counter check with petrol for sanitary');
+  assert.ok(centre(f) >= 8, String(centre(f)));
+  // Softer than the original set.
+  f.forEach((c, i) => assert.ok(oklab(lin(c))[0] > oklab(lin(['#BD1F01', '#832DB6', '#3F90DA', '#E76300'][i]))[0], c));
+});
+test('the star count lies behind the ring, its text is free, the centre is petrol', () => {
+  const p = places(map.score({ version: 0.6, elements: [box(0, 0, 300, 300, { name: 'Sternplatz', stars: '4' })] })).find(q => q.pt);
+  const s = decodeURIComponent(p.img), y = +s.match(/y="([\d.]+)"[^>]*font-size="12.5"/)[1];
+  assert.ok(s.indexOf('<rect') > 0 && s.indexOf('<rect') < s.indexOf('<circle r="25"'));
+  assert.ok(y - 0.73 * 12.5 > 25, 'the digit starts below the ring');
+  assert.match(s, /<circle r="15.5" fill="#(2A6675|3C7F8E|86B9C2|A9CED5|C9E0E4)"/);
+});
+
+const files = build();
+test('the built maps are up to date, run "npm run build"', () => {
+  for (const [name, text] of Object.entries(files)) assert.ok(fs.existsSync(path.join(ROOT, name)) && read(name) === text, name);
+  assert.deepEqual(fs.readdirSync(path.join(ROOT, 'maps')).map(f => 'maps/' + f).sort(), Object.keys(files).filter(f => f !== MAIN).sort());
+});
+test('every link from map to map leads to a file that exists', () => {
+  let n = 0;
+  for (const [name, text] of Object.entries(files))
+    for (const [, f] of text.matchAll(/overpass-campsite-scoring\/main\/([^"&]+\.ultra)"/g))
+      for (const l of f.includes('{{L}}') ? ['de', 'en', 'fr', 'es', 'it'] : ['']) { n++; assert.ok(files[f.replace('{{L}}', l)], `${name}: ${f}`); }
+  assert.ok(n > 24);
+});
+test('every map loads, a fixed language wins over the browser, the mode rules the bubble', async () => {
+  const scene = () => answer([dot(0, 0, { name: 'A' }), { type: 'node', id: 900001, lon: 10, lat: 0, tags: { leisure: 'playground' } }]);
+  const maxima = { balanced: 45, motorhome: 50, family: 38, 'no-car': 35 }, seen = new Set();
+  for (const [name, text] of Object.entries(files)) {
+    const m = await load(text), p = places(m.score(scene()))[0], [, mode, lang] = name.match(/^maps\/(balanced|motorhome|family|no-car)(?:-(\w\w))?\.ultra$/) || [, 'balanced'];
+    if (lang) assert.equal(p.lg, lang, name);
+    assert.equal(p.score, p['s' + Object.keys(maxima).indexOf(mode)], name);
+    assert.ok(m.card(p).includes('</b>/' + maxima[mode]), name);
+    seen.add(p.score);
+  }
+  assert.ok(seen.size > 1);
+});

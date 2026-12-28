@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Structural checks for campsite-scoring.ultra.
+// Structural checks for campsite-scoring.ultra. The maps in maps/ come from the
+// same build, test/look.test.mjs compares them.
 //
 //   npm install
 //   npm run verify

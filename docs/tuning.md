@@ -8,7 +8,7 @@ How to change the map without breaking it. Every recipe below names the exact bl
 
 ## The file
 
-One file, four parts, separated by `---`:
+The public map is one file, four parts, separated by `---`:
 
 ```
 ---
@@ -22,7 +22,9 @@ style:           the MapLibre layers
 the OverpassQL query
 ```
 
-Open it in [Overpass Ultra][ultra], edit, press run. There is no build step.
+Open it in [Overpass Ultra][ultra], edit, press run. For a quick try that is all.
+
+In the repository the file is built. Edit `src/base.ultra` (rules, query, texts) or `src/build.mjs` (look, card, scoring modes) and run `npm run build`. It writes `campsite-scoring.ultra` and the maps in `maps/`.
 
 ## Change the weights
 
@@ -42,7 +44,7 @@ var CAT = {
 };
 ```
 
-Keep the four maxima adding up to 100. The info card prints 45, 25, 18 and 12 as fixed text, so change them there as well.
+Keep the four maxima adding up to 100. The card, the ring and the legend print the maxima as fixed text. They come from `P` in `src/build.mjs`, so change them there as well.
 
 `share` is the part of the category maximum a need is worth, the number behind a value is how useful it is for that need. Only the best hit per need counts. See [scoring.md](scoring.md#needs-sanitary-and-food-supply).
 
@@ -70,39 +72,34 @@ Three places to touch, in this order.
 2. **`CAT`** in the transform, with a maximum, rings, and either `slots` or `best`. Rebalance the others so the sum stays 100. **`KINDS`** below it maps key and value to the category, the first match wins.
 3. **`ICON`** in the transform, one sprite per value. Check the name against `https://overpass-ultra.us/sprites/maki.json` and `/sprites/temaki.json` before you trust it.
 
-Then add the colour to `poi-icon`'s `icon-color` match, and a branch in the info card.
+Then add the colour to `CATS` and `PINS` and the maxima to `P` in `src/build.mjs`, and the name of the category to the texts in `src/base.ultra`.
 
 > [!TIP]
 > Check every new tag value against [taginfo](https://taginfo.openstreetmap.org/) first. Several plausible looking values proposed during development turned out not to exist at all. [scoring.md](scoring.md#values-that-do-not-exist) lists them.
 
 ## Change the colours
 
-Quality classes live in `CLASSES` in the transform:
+All in `src/build.mjs`:
 
-```js
-var CLASSES = [
-  { rank: 0, colour: '#2563C9', camp: ['deluxe'], starValues: ['5','5S','5.5','4.5','4','4S'] },
-  …
-];
-```
+| Constant | Colours |
+|---|---|
+| `CATS` | the four categories in ring, card and legend |
+| `PINS` | the same hues, stronger, for the small icons on white |
+| `SHADE` | the score, from 80, 60, 40, 20 and 0 points |
 
-`rank` drives both the colour and the drawing order, so reordering the array reorders which class is drawn on top.
+`npm test` fails if two categories come too close with a colour vision deficiency, or a category too close to the petrol of the centre.
 
-Category colours for the POI icons are in the `poi-icon` layer, `icon-color`.
+## Change a scoring mode
+
+`P` in `src/build.mjs` holds the names in five languages, the four maxima and, where a mode weighs needs differently, its own lists. The names of the files come from the keys.
 
 ## Change the zoom at which it switches
 
-Three numbers, in the style:
-
-- `maxzoom: 12.8` on the overview layers
-- `minzoom: 12.3` on the detail layers
-- the two opacity ramps, `12.3 → 12.7`
-
-Keep the ramp inside the min/max window or a layer will pop.
+In `layers()` in `src/build.mjs`. The overview ends at 10.2 and the bubbles start at 9.8, both fade in between. Outlines, names and surroundings start at 12.3, that number is in `src/base.ultra`. Keep the fade inside the zoom window or a layer will pop.
 
 ## Change the marker sizes
 
-The sizes are written out as literal `interpolate` expressions in the style, three zoom stops each, of the form `(zoom, size at score 0, size at score 100, minimum for rated places)`. Change `camp-dot` and the star badge and the digit follow, because `camp-star` is 2.05 × the dot and `camp-stars` is 16.9 × the icon size. Sprites are 36 px at `icon-size: 1.0`, so `0.30` renders 11 px.
+Also in `layers()`, as `size(at score 0, at score 100)` per zoom stop. The bubble is an SVG of 52 px, 80 px with a star, drawn by `seal()`.
 
 ## Change the card language
 
@@ -110,6 +107,8 @@ The sizes are written out as literal `interpolate` expressions in the style, thr
 var UI = 'auto';   // follows the browser
 var UI = 'de';     // de, en, fr, es, it
 ```
+
+Ready maps with a fixed language are in `maps/`, for example `maps/balanced-de.ultra`.
 
 Adding a sixth language means one `{%- when 'xx' -%}` block in the template with 49 `assign` statements, 48 labels plus `T_dec` for the decimal separator, and adding the code to `UI_LANGS` in the transform. The body of the template does not change at all.
 
