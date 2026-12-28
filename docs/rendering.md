@@ -99,7 +99,7 @@ Without the second one, MapLibre assigns placement from the topmost layer downwa
 
 Rendered by Ultra's Liquid engine, then sanitised with DOMPurify. Inline `style` attributes, emoji, tables and underlines all survive. `<script>` and `javascript:` do not, so there is no script in the card. Radio buttons and `<style>` do survive, and CSS with `:checked` and `:has()` makes the switches for language and scoring mode. All five languages and four modes are in every card, the choice decides what is visible.
 
-Every card and the panel have a shadow root of their own. A choice cannot reach the next card, that is why *Always in English* and *For all places* are links to another map file. They carry the loaded area with its zoom. The panel has no such links, Ultra gives it no access to the view and would open at the start area.
+Every card and the panel have a shadow root of their own. A choice cannot reach the next card, that is why *Always in English* and *For all places* are links to another map file. They carry the loaded area with its zoom. The panel cannot know the area. Its mode links open Ultra's editor view, `#run` without `map`, because only that view restores the area seen last from the browser storage.
 
 The URI allow list is `https`, `http`, `mailto`, `tel`, `callto`, `sms`, `cid`, `xmpp` and `geo`.
 

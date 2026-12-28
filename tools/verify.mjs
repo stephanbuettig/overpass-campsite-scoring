@@ -96,7 +96,7 @@ const dateien = process.argv.length > 2 ? process.argv.slice(2)
 // 8. The links in the README load this file from the main branch
 const readme = fs.readFileSync(path.join(import.meta.dirname, '..', 'README.md'), 'utf8');
 const FILE = 'https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/campsite-scoring.ultra';
-const links = [...readme.matchAll(/https:\/\/overpass-ultra\.us\/#[^)\s]+/g)].map(m => new URLSearchParams(m[0].split('#')[1]));
+const links = [...readme.matchAll(/https:\/\/overpass-ultra\.us\/#[^)\s"]+/g)].map(m => new URLSearchParams(m[0].split('#')[1].replaceAll('&amp;', '&')));
 const wrong = links.filter(l => !l.has('run') || l.get('query') !== 'url:' + FILE || !/^\d+(\.\d+)?\/-?\d+(\.\d+)?\/-?\d+(\.\d+)?$/.test(l.get('m'))).length;
 console.log('8. links     %d in README.md, %d wrong', links.length, wrong);
 must(links.some(l => l.has('map')) && links.some(l => !l.has('map')) && !wrong, 'README links must load the file from main, see tools/make-link.mjs');

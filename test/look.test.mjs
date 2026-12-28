@@ -106,9 +106,14 @@ test('the link to another mode or language keeps area and zoom', async () => {
   // an answer without the view falls back to the place
   assert.ok(links(places(m.score(answer([dot(0, 0, { name: 'A' })])))[0]).every(x => x === '13/0/10'));
 });
-test('the panel names the button of the card that changes the mode', () => {
-  for (const w of ['Für alle Plätze', 'For all places', 'Pour tous', 'Para todos', 'Per tutti'])
-    for (const [name, text] of Object.entries(files)) assert.ok(text.includes(`<b>${w}</b>`) && text.includes(`T_whole = '${w}'`), `${name}: ${w}`);
+test('the panel leads to the other modes and keeps the visible area', () => {
+  for (const [name, text] of Object.entries(files)) {
+    const panel = text.slice(text.indexOf('type: HTMLControl'), text.indexOf('type: NavigationControl'));
+    const own = name.match(/(motorhome|family|no-car)/)?.[1] || 'balanced';
+    for (const l of ['de', 'en', 'fr', 'es', 'it']) for (const m of ['balanced', 'motorhome', 'family', 'no-car'])
+      // only the editor view, "#run" without "map", takes over the area seen last
+      assert.equal(panel.replace(/<a class="re"[^>]*>/, '').includes(`href="https://overpass-ultra.us/#run&amp;query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/maps/${m}-${l}.ultra"`), m !== own, `${name}: ${m}-${l}`);
+  }
 });
 test('every map loads, a fixed language wins over the browser, the mode rules the bubble', async () => {
   const scene = () => answer([dot(0, 0, { name: 'A' }), { type: 'node', id: 900001, lon: 10, lat: 0, tags: { leisure: 'playground' } }]);
