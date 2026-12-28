@@ -128,20 +128,19 @@ There is no setting that gives both. See [rendering.md](rendering.md#hover-and-c
 server: https://overpass.openstreetmap.fr/api/interpreter
 ```
 
-Note the trailing `/api/`, Ultra appends `interpreter` itself. If you run your own instance, this is the only line that changes, and it is also the single biggest performance lever available.
+Write the address out to `/interpreter`, otherwise Ultra appends it and a trailing slash becomes a double one. If you run your own instance, this is the only line that changes, and it is also the single biggest performance lever available.
 
-## Rebuild the one click link
+## Share your version
+
+The links in the README load the file from the `main` branch, so nothing has to be rebuilt after an edit. For a version of your own there are two ways:
 
 ```bash
 npm install
-node tools/make-link.mjs --write          # rebuild and patch README.md
-node tools/make-link.mjs 12.5 47.8 12.1   # different start view, print only
+node tools/make-link.mjs --inline                    # your local file inside the link
+node tools/make-link.mjs --inline 12.5 47.8 12.1     # the same with a different start view
 ```
 
-Run it after every edit, otherwise the links in the README still carry the old document.
-
-> [!IMPORTANT]
-> The links in the README are **inline**, not Markdown reference definitions. GitHub renders with cmark-gfm, which stops expanding reference links once roughly 85 000 characters of link destinations have been produced for one document. With a 33 000 character URL that is two uses; every further one is left on the page as literal `[text][label]`. Inline links have no such budget. Measured against cmark-gfm, not assumed.
+The inline link works without any repository. It has more than 30 000 characters, and GitHub drops links beyond about 32 000 when it renders Markdown. If your copy sits in a public repository or gist, let Ultra fetch it instead: `https://overpass-ultra.us/#run&map&query=url:<raw file address>`.
 
 ## Checks worth running after an edit
 

@@ -27,16 +27,7 @@ A change to the rules needs a test in `test/map.test.mjs` and an entry in `test/
 
 **Check new tag values against [taginfo](https://taginfo.openstreetmap.org/).** Several plausible looking values proposed during development turned out not to exist. [docs/scoring.md](docs/scoring.md#values-that-do-not-exist) lists them so they do not come back.
 
-**Keep the link short.** The whole file travels inside the two links of the README, and GitHub drops a link beyond about 32 000 characters. `npm run verify` checks it. Documentation belongs in `docs/`, not in the file header.
-
-**Rebuild the link** if you changed the file:
-
-```bash
-npm install
-node tools/make-link.mjs --write
-```
-
-`--write` patches the links in the README in place. They are inline links, not reference definitions, and there is nothing left at the bottom of the file to edit by hand.
+**Links.** The README links load `campsite-scoring.ultra` from the `main` branch. There is nothing to rebuild, and a merge changes the public map within minutes. `node tools/make-link.mjs` prints a link for another start view.
 
 ## What makes a good change
 

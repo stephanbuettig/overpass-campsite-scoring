@@ -41,7 +41,7 @@ Dot and tent therefore never appear at full strength together, which was the ori
 
 ## Sizes
 
-Every size below is drawn at true scale in the README, [what the size means](../README.md#legend-what-the-size-means).
+Every size below is drawn at true scale in the README, [what the size means](../README.md#read-the-map).
 
 Sprites are 36 × 36 px, so `icon-size: 1.0` renders 36 px on screen. The dot uses a nested expression, zoom outside and score inside:
 
@@ -64,7 +64,7 @@ Three things are happening in there:
 
 ## Colours
 
-Quality classes, resolved from `camp_site` first and `stars` second. The rendered swatches are in the README, [what the colour means](../README.md#legend-what-the-colour-means).
+Quality classes, resolved from `camp_site` first and `stars` second. The rendered swatches are in the README, [what the colour means](../README.md#read-the-map).
 
 | Class | Colour | From `camp_site` | From `stars` |
 |---|---|---|---|
@@ -130,6 +130,8 @@ The URI allow list is `https`, `http`, `mailto`, `tel`, `callto`, `sms`, `cid`, 
 **Navigation.** The transform writes `nav_lat` and `nav_lon` on every object: the centroid of the vertices if it falls inside the geometry, otherwise the bounding box centre, otherwise the first vertex. Checked against 1084 places, none without a point. Every card therefore has a working Google Maps link even when OSM has no address.
 
 ## Language
+
+![The info card in five languages](../images/languages.png)
 
 The card carries five label sets. The transform resolves the language once and writes it onto every feature as `lg`, the template selects with a single `case` block whose `assign` statements stay visible in the rest of the template.
 

@@ -9,6 +9,10 @@ All notable changes to this project.
 
 - **The server address had a double slash.** Ultra turned `/api/` into `/api//interpreter`, which the server partly answers with 404. The address is now written out. Outages of the server itself can still show `TypeError: Failed to fetch`.
 
+### Changed
+- The README is shorter, starts with the map and offers direct links to five regions. New screenshots show the scores of v3.1.
+- The links load the map file from the `main` branch instead of carrying it. They stay below 200 characters and always show the current version. `make-link.mjs --write` is gone, `--inline` prints the self-contained link.
+
 Query, scores and appearance are unchanged.
 
 ## v3.1.0 — 2026-12-28

@@ -53,7 +53,9 @@ Distance is **zero inside the site** and otherwise the distance to the **nearest
 | `gas` | Eating out | 18 | `#C77400` | 200 m | 500 m | 1000 m |
 | `att` | Attractions | 12 | `#0d7a52` | 250 m | 550 m | 1000 m |
 
-The four ring sets drawn to the same scale: [README, how the score works](../README.md#how-the-score-works).
+The four ring sets drawn to the same scale:
+
+<img src="../images/legend-rings.png" width="880" alt="The four categories' distance rings drawn to the same scale. Sanitary reaches 600 m, food supply, eating out and attractions all reach 1000 m, and the full weight ring is 150 m for sanitary and food, 200 m for eating out, 250 m for attractions.">
 
 Colours are the OSM Carto values for amenity brown, shop purple, gastronomy orange and leisure green, read out of `style/amenity-points.mss`. They are the colours people already associate with those things on the standard OSM map.
 

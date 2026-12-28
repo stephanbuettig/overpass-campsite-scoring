@@ -47,8 +47,6 @@
 #  access=private and no, access=members, group_only, motorhome=no,
 #  permanent_camping=only, shelter_type=lean_to.
 #
-#  KEEP THIS HEADER SHORT. The whole file travels inside the links of
-#  the README, and GitHub drops a link beyond about 32000 characters.
 #  Zoom stages, colours, tag values, measurements, language and hover
 #  are in docs/. Card language: var UI in the transform.
 #
