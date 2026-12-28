@@ -202,7 +202,6 @@ const MORE = {
   none: ['nichts in der Nähe', 'nothing nearby', 'rien à proximité', 'nada cerca', 'nulla vicino'],
   whole: ['Für alle Plätze', 'For all places', 'Pour tous', 'Para todos', 'Per tutti'],
   open: ['Noch nicht eingetragen', 'Not recorded yet', 'Pas encore renseigné', 'Aún sin datos', 'Non ancora indicato'],
-  osm: ['Eintrag in OpenStreetMap', 'OpenStreetMap entry', 'Fiche OpenStreetMap', 'Ficha en OpenStreetMap', 'Scheda OpenStreetMap'],
 };
 
 function ring(n) {
@@ -239,7 +238,7 @@ function popup(id) {
   const adr = between(old, '📍&nbsp;<a href="{{gmaps}}{{tags.nav_lat}},{{tags.nav_lon}}" target="_blank" style="{{link}}{{u}}">', '</a>');
   const g = 'https://www.google.com/maps/search/?api=1&amp;query={{tags.nav_lat}},{{tags.nav_lon}}';
   const pick = `<span class="pick">${LANGS.map(l => `<label for="l-${l}-{{K}}" class="l-${l}">${l.toUpperCase()}</label>`).join('')}</span>`;
-  const osm = '<span><a href="https://www.openstreetmap.org/{{type}}/{{id}}">{{T_osm}}</a></span>';
+  const osm = '<span><a href="https://www.openstreetmap.org/{{type}}/{{id}}">OpenStreetMap</a></span>';
   const route = `<a class="go" href="${g}">🧭&nbsp;{{T_route}}</a>`;
 
   const poi = `<div class="kind" style="color:{% if tags.c == "san" %}#734a08{% elsif tags.c == "ver" %}#ac39ac{% elsif tags.c == "gas" %}#a35f00{% else %}#0d7a52{% endif %};">{% if tags.c == "san" %}{{T_san}}{% elsif tags.c == "ver" %}{{T_ver}}{% elsif tags.c == "gas" %}{{T_gas}}{% else %}{{T_att}}{% endif %}</div>
@@ -255,7 +254,7 @@ function popup(id) {
     ${ids.map((_, n) => score(n, id)).join('\n    ')}
     <div class="chips">${chips}</div>
     ${offen}<div class="info">
-      <span>📍&nbsp;<a href="${g}">${adr}</a></span>${osm}
+      <span>📍&nbsp;<a href="${g}">${adr}</a></span>${osm}${route}
       {% if tags.opening_hours %}<span>🕐&nbsp;{{tags.opening_hours}}</span>{% endif %}
       {% if tags.operator %}<span>🏢&nbsp;{{tags.operator}}</span>{% endif %}
       {% if tags.website %}<span>🌐&nbsp;<a href="{{tags.website}}">{{T_website}}</a></span>{% endif %}
@@ -263,7 +262,6 @@ function popup(id) {
       {% if tags.email %}<span>✉️&nbsp;<a href="mailto:{{tags.email}}">{{T_email}}</a></span>{% endif %}
       ${ids.map((k, n) => k === id ? '' : `<a class="only q${n} all" href="${link(k, '&m=13/{{tags.nav_lat}}/{{tags.nav_lon}}').replace(/&/g, '&amp;')}">{{T_whole}}&nbsp;↗</a>`).join('')}
       {% if offen != "" %}<span class="miss">{{T_open}}: {{offen | remove_first: ", "}}</span>{% endif %}
-      ${route}
     </div>`;
 
   // Liegen mehrere Treffer unter der Maus, ist einer offen, die uebrigen stehen
