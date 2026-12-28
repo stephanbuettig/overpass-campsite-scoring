@@ -213,7 +213,7 @@ That is the standard worth holding a change to: not "it still looks right", but 
 - **`caravans=no` is shown, not enforced.** 14 160 objects in OSM say caravans are not allowed. The info card shows a red chip. It does not remove the place from the map.
 - **Opening season.** `seasonal` and `opening_hours` are read but not scored. A site closed from October to April scores the same in January as in July.
 - **The 1000 m ceiling.** Fine for a town, arbitrary for cycling. Rings and radius are editable, but nothing adapts automatically.
-- **No offline mode.** Every pan is a fresh query. A prepared extract would fix both this and the load time.
+- **No offline mode.** Every new area is a fresh query. A prepared extract would fix both this and the load time.
 
 ---
 

@@ -23,7 +23,7 @@
 | Lake Garda | [open](https://overpass-ultra.us/#run&map&m=10.80/45.6500/10.7000&query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/campsite-scoring.ultra) |
 | French Riviera | [open](https://overpass-ultra.us/#run&map&m=11.00/43.1400/6.3600&query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/campsite-scoring.ultra) |
 
-Or open any of them and drag the map. It asks again for the new view. A region takes about a second, a whole country about three.
+Or open any of them, drag the map to where you want to go and reload the page (F5). Dragging alone loads nothing new. A region takes about a second, a whole country about three.
 
 ![The middle of Denmark in one view, labels with the score for the best places, dots for the others](images/map-example.png)
 
