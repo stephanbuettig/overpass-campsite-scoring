@@ -23,9 +23,49 @@ const P = {
 const ids = Object.keys(P);
 const CATS = [['san', '#734a08'], ['ver', '#ac39ac'], ['gas', '#C77400'], ['att', '#0d7a52']];
 
-// Anzahl der Sterne: Schild in der Luecke zwischen den unteren Zacken. Dort
-// verdeckt es weder den Ring noch die Punktzahl.
-const PILL = `<rect x="-14.5" y="22.5" width="29" height="15.5" rx="7.75" fill="#FFC21A" stroke="#fff" stroke-width="2"/><polygon points="${Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 2.2 : 5.2; return (6 + r * Math.cos(a)).toFixed(1) + ',' + (30.4 + r * Math.sin(a)).toFixed(1); }).join(' ')}" fill="#17262e"/>`;
+// Einstellungen einer Karte. chip: Darstellung der Sterne an der Bubble,
+// fern: Darstellung weit herausgezoomt, lang: feste Sprache oder 'auto'.
+const STIL = { chip: 1, fern: 4 };
+let cur = { ...STIL, lang: 'auto', self: '' };
+
+// Zeichenhilfen. Der Text laeuft im transform und hier fuer die Legende.
+const DRAW = String.raw`
+  function spike(cx, cy, r1, r2) {
+    var q = [];
+    for (var i = 0; i < 10; i++) {
+      var a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? r2 : r1;
+      q.push((cx + r * Math.cos(a)).toFixed(1) + ',' + (cy + r * Math.sin(a)).toFixed(1));
+    }
+    return '<polygon points="' + q.join(' ') + '"';
+  }
+  function say(x, y, size, fill, s) {
+    return '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="' + size + '" fill="' + fill + '">' + s + '</text>';
+  }
+  var GOLD = '#FFC21A', INK = '#17262e';
+  // Sterne an der Bubble: [hinter dem Ring, davor]
+  function deco(st, chip) {
+    var n = Math.min(5, parseInt(st, 10) || 1), i, s = '';
+    function sign(bg, fg, star) {
+      return '<rect x="-14.5" y="22.5" width="29" height="15.5" rx="7.75" fill="' + bg + '" stroke="#fff" stroke-width="2"/>' +
+             spike(6, 30.4, 5.2, 2.2) + ' fill="' + star + '"/>' + say(st.length > 1 ? -4 : -5, 34.6, 12.5, fg, st);
+    }
+    if (chip === 1) return [spike(0, 0, 37, 22) + ' fill="' + GOLD + '" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>', sign(GOLD, INK, INK)];
+    if (chip === 2) {
+      for (i = 0; i < n; i++) s += spike((i - (n - 1) / 2) * 10, 31, 5, 2.2) + ' fill="' + GOLD + '"/>';
+      return ['', '<rect x="' + (-5 * n - 4) + '" y="23" width="' + (10 * n + 8) + '" height="15" rx="7.5" fill="' + INK + '" stroke="#fff" stroke-width="2"/>' + s];
+    }
+    if (chip === 3) return ['', sign(INK, '#fff', GOLD)];
+    if (chip === 4) {
+      for (i = 0; i < n; i++) {
+        var a = -Math.PI / 2 + (i - (n - 1) / 2) * 0.44;
+        s += spike(30 * Math.cos(a), 30 * Math.sin(a), 7.4, 3.3) + ' fill="' + GOLD + '" stroke="' + INK + '" stroke-width="1" stroke-linejoin="round"/>';
+      }
+      return ['', s];
+    }
+    return ['<circle r="31" fill="#fff"/><circle r="29" fill="' + GOLD + '"/>', sign(GOLD, INK, INK)];
+  }
+`;
+const { deco, spike } = new Function(DRAW + 'return { deco: deco, spike: spike };')();
 
 // Ein Platz bekommt eine Bewertung, auch wenn er mehrfach eingetragen ist.
 //   1. Flaeche in Flaeche: Teil des umgebenden Platzes, gleich wie sie heisst.
@@ -120,10 +160,13 @@ function transform(id) {
   CAT = ALL[ACTIVE];
   var HUE = { san: '#734a08', ver: '#ac39ac', gas: '#C77400', att: '#0d7a52' };
 
+  var CHIP = ${cur.chip}, FERN = ${cur.fern};
+${DRAW}
   // Bubble. Mitte: Farbe der Klasse und Punktzahl. Ring: ein Bogen je Gruppe,
   // Laenge = Gewicht, Fuellung = erreichte Punkte. Zacken und Marke: Sterne.
   function seal(p) {
-    var R = 20.5, C = 2 * Math.PI * R, o = 0, s = '', star = '';
+    var R = 20.5, C = 2 * Math.PI * R, o = 0, s = '', D = p.st ? deco(p.st, CHIP) : ['', ''];
+    p.r_sb = D[0]; p.r_sf = D[1];
     var m = p.st ? 39 : 26, dark = p.qr === 3 || p.qr > 4;
     Object.keys(CAT).forEach(function (k) {
       var L = C * CAT[k].max / 100, w = L - 2, f = w * Math.min(1, p['score_' + k] / CAT[k].max);
@@ -134,23 +177,46 @@ function transform(id) {
       s += arc('#dde3e6', w) + (f > 0.4 ? arc(HUE[k], f) : '');
       o += L;
     });
-    if (p.st) {
-      var pts = [];
-      for (var i = 0; i < 10; i++) {
-        var a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 22 : 37;
-        pts.push((r * Math.cos(a)).toFixed(1) + ',' + (r * Math.sin(a)).toFixed(1));
-      }
-      star = '<polygon points="' + pts.join(' ') + '" fill="#FFC21A" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>';
-    }
     return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + 2 * m + '" height="' + 2 * m +
-      '" viewBox="' + -m + ' ' + -m + ' ' + 2 * m + ' ' + 2 * m + '">' + star + '<circle r="25" fill="#fff"/><g transform="rotate(-90)">' + s +
+      '" viewBox="' + -m + ' ' + -m + ' ' + 2 * m + ' ' + 2 * m + '">' + D[0] + '<circle r="25" fill="#fff"/><g transform="rotate(-90)">' + s +
       '</g><circle r="15.5" fill="' + p.col + '"/><text y="5.8" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="' +
       (p.score > 99 ? 14 : 16.5) + '" fill="' + (dark ? '#17262e' : '#fff') + '">' + p.score + '</text>' +
-      (p.st ? '${PILL}<text x="' + (p.st.length > 1 ? -4 : -5) + '" y="34.6" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="12.5" fill="#17262e">' + p.st + '</text>' : '') + '</svg>');
+      D[1] + '</svg>');
+  }
+
+  // Weit herausgezoomt. Wenige verschiedene Bilder, sonst wird Daenemark langsam.
+  function pack(m, s) {
+    return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + 2 * m + '" height="' + 2 * m +
+      '" viewBox="' + -m + ' ' + -m + ' ' + 2 * m + ' ' + 2 * m + '">' + s + '</svg>');
+  }
+  function shade(n) { return n >= 80 ? '#0B4453' : n >= 60 ? '#17697A' : n >= 40 ? '#4397A3' : n >= 20 ? '#8CBFC6' : '#BFD9DC'; }
+  function far(p) {
+    var back = p.st ? spike(0, 0, 37, 20) + ' fill="' + GOLD + '" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>' : '';
+    if (FERN === 1) {
+      var C = 2 * Math.PI * 18, o = 0, s = '';
+      Object.keys(CAT).forEach(function (k) {
+        var L = C * CAT[k].max / 100, w = L - 3, q = Math.round(2 * Math.min(1, p['score_' + k] / CAT[k].max)) / 2;
+        function arc(c, l) { return '<circle r="18" stroke="' + c + '" stroke-dasharray="' + l.toFixed(1) + ' 130" stroke-dashoffset="' + (-o).toFixed(1) + '"/>'; }
+        s += arc('#d3dbdf', w) + (q ? arc(HUE[k], w * q) : '');
+        o += L;
+      });
+      return pack(39, back + '<circle r="25" fill="#fff"/><g transform="rotate(-90)" fill="none" stroke-width="9">' + s + '</g><circle r="10" fill="' + p.col + '"/>');
+    }
+    if (FERN === 2) return pack(39, back + '<circle r="20" fill="' + shade(p.score) + '" stroke="#fff" stroke-width="4"/>');
+    if (FERN === 3) return pack(26, '<circle r="24" fill="#fff"/><circle r="16" fill="' + (p.st ? GOLD : '#fff') + '" stroke="' + (p.qr > 5 ? '#5B6B75' : p.col) + '" stroke-width="9"/>');
+    if (FERN === 4) return pack(26, '<circle r="11" fill="' + shade(p.score) + '" stroke="#fff" stroke-width="4"/>');
+    return pack(26, p.st ? spike(0, 0, 24, 11) + ' fill="' + GOLD + '" stroke="' + INK + '" stroke-width="2" stroke-linejoin="round"/>' : '<circle r="8" fill="#fff" stroke="#0B4453" stroke-width="4"/>');
+  }
+  // Schild der besten Plaetze: Punktzahl, dazu ein Stern bei Plaetzen mit Sternen.
+  function sign(p) {
+    var w = p.st ? 29 : 19;
+    return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + 2 * w + '" height="28" viewBox="' + -w + ' -14 ' + 2 * w + ' 28"><rect x="' + (1.5 - w) +
+      '" y="-12.5" width="' + (2 * w - 3) + '" height="25" rx="12.5" fill="' + shade(p.score) + '" stroke="#fff" stroke-width="2.5"/>' +
+      say(p.st ? -8 : 0, 5.4, 15, p.score >= 40 ? '#fff' : INK, p.score) + (p.st ? spike(13, 0.6, 7.5, 3.3) + ' fill="' + GOLD + '"/>' : '') + '</svg>');
   }
 
   // Language of the info card.`);
-  t = once(t, '|score(_\\w+)?|[ar]_\\w+)$/', '|score(_\\w+)?|[ardw]_\\w+|s[0-3](_\\w+)?|img)$/');
+  t = once(t, '|score(_\\w+)?|[ar]_\\w+)$/', '|score(_\\w+)?|[ardw]_\\w+|s[0-3](_\\w+)?|img|far|top)$/');
   t = once(t, "dry: answer(p.drinking_water) === 'no' });", "dry: answer(p.drinking_water) === 'no', name: p.name });");
   t = once(t, 'var here = {};', 'var closest = {};\n      var here = {};');
   t = once(t, 'if (!f) return;\n', 'if (!f) return;\n        if (!closest[q.k] || d < closest[q.k].d) closest[q.k] = { d: d, name: q.name };\n');
@@ -170,7 +236,7 @@ function transform(id) {
         p['d_' + k] = Math.round(closest[k].d);
         if (closest[k].name) p['w_' + k] = closest[k].name;
       });`);
-  t = once(t, 'if (z) p.st = z;', 'if (z) p.st = z;\n      p.img = seal(p);');
+  t = once(t, 'if (z) p.st = z;', 'if (z) p.st = z;\n      p.img = seal(p);\n      p.far = far(p);\n      if (FERN === 4 && p.score >= (p.st ? 40 : 60)) p.top = sign(p);');
   // Zeichen an einer Flaeche setzt MapLibre je Kachel einmal, nah herangezoomt also
   // mehrfach. Darum bekommt jede Flaeche genau einen eigenen Punkt.
   t = once(t, 'data.features = others.concat(camps);', `data.features = camps.slice().sort(function (a, b) { return b.properties.score - a.properties.score; }).filter(function (c) {
@@ -188,11 +254,12 @@ function transform(id) {
   const from = t.indexOf('var areas = camps.filter('), to = t.indexOf('// Grid over the POI.');
   if (from < 0 || to < from) throw Error('Dublettenpruefung nicht gefunden');
   t = t.slice(0, from) + MERGE + t.slice(to);
+  t = once(t, "var UI = 'auto'", `var UI = '${cur.lang}'`);
   if (/[^\x00-\xff]/.test(t)) throw Error('Zeichen jenseits von Latin-1');
   return t;
 }
 
-const link = (k, view = '') => `https://overpass-ultra.us/#map${view}&query=url:${base}karte-${k}.ultra`;
+const link = (k, view = '', l = cur.lang) => `https://overpass-ultra.us/#map${view}&query=url:${base}karte-${k}${l === 'auto' ? '' : '-' + l}.ultra`;
 
 // Neu berechnen: Ultra merkt sich den Ausschnitt nur fuer seine Editor-Ansicht
 // (#run ohne Position). Dort rechnet der Knopf Run den sichtbaren Ausschnitt neu.
@@ -205,10 +272,9 @@ const MORE = {
   here: ['am Platz', 'on site', 'sur place', 'en el lugar', 'sul posto'],
   none: ['nichts in der Nähe', 'nothing nearby', 'rien à proximité', 'nada cerca', 'nulla vicino'],
   whole: ['Für alle Plätze', 'For all places', 'Pour tous', 'Para todos', 'Per tutti'],
+  keep: ['Immer auf Deutsch', 'Always in English', 'Toujours en français', 'Siempre en español', 'Sempre in italiano'],
   open: ['Noch nicht eingetragen', 'Not recorded yet', 'Pas encore renseigné', 'Aún sin datos', 'Non ancora indicato'],
 };
-
-const STAR = Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 22 : 37; return (r * Math.cos(a)).toFixed(1) + ',' + (r * Math.sin(a)).toFixed(1); }).join(' ');
 
 function ring(n) {
   const R = 20.5, C = 2 * Math.PI * R; let o = 0;
@@ -216,7 +282,7 @@ function ring(n) {
     const m = P[ids[n]].max[i], L = C * m / 100, w = L - 2, off = (-o).toFixed(1); o += L;
     return `<circle r="${R}" stroke="#dde3e6" stroke-dasharray="${w.toFixed(1)} 130" stroke-dashoffset="${off}"/>{% if tags.s${n}_${k} > 0 %}<circle r="${R}" stroke="${c}" stroke-dasharray="{{tags.s${n}_${k} | times: ${(w / m).toFixed(4)} | round: 1}} 130" stroke-dashoffset="${off}"/>{% endif %}`;
   }).join('');
-  return `<svg class="only q${n}" viewBox="-39 -39 78 78" width="58" height="58">{% if tags.st %}<polygon points="${STAR}" fill="#FFC21A" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>{% endif %}<circle r="25" fill="#fff"/><g transform="rotate(-90)" fill="none" stroke-width="6">${arcs}</g><circle r="15.5" fill="{{tags.col}}"/><text y="5.8" text-anchor="middle" font-weight="700" font-size="{% if tags.s${n} > 99 %}14{% else %}16.5{% endif %}" fill="{% if tags.qr == 3 or tags.qr > 4 %}#17262e{% else %}#fff{% endif %}">{{tags.s${n}}}</text>{% if tags.st %}${PILL}<text x="{% if tags.st.size > 1 %}-4{% else %}-5{% endif %}" y="34.6" text-anchor="middle" font-weight="700" font-size="12.5" fill="#17262e">{{tags.st}}</text>{% endif %}</svg>`;
+  return `<svg class="only q${n}" viewBox="-39 -39 78 78" width="58" height="58">{{tags.r_sb}}<circle r="25" fill="#fff"/><g transform="rotate(-90)" fill="none" stroke-width="6">${arcs}</g><circle r="15.5" fill="{{tags.col}}"/><text y="5.8" text-anchor="middle" font-weight="700" font-size="{% if tags.s${n} > 99 %}14{% else %}16.5{% endif %}" fill="{% if tags.qr == 3 or tags.qr > 4 %}#17262e{% else %}#fff{% endif %}">{{tags.s${n}}}</text>{{tags.r_sf}}</svg>`;
 }
 
 function score(n, id) {
@@ -265,7 +331,7 @@ function popup(id) {
       {% if tags.website %}<span>🌐&nbsp;<a href="{{tags.website}}">{{T_website}}</a></span>{% endif %}
       {% if tags.phone %}<span>📞&nbsp;<a href="tel:{{tags.phone}}">{{tags.phone}}</a></span>{% endif %}
       {% if tags.email %}<span>✉️&nbsp;<a href="mailto:{{tags.email}}">{{T_email}}</a></span>{% endif %}
-      ${ids.map((k, n) => k === id ? '' : `<a class="only q${n} all" href="${link(k, '&m=13/{{tags.nav_lat}}/{{tags.nav_lon}}').replace(/&/g, '&amp;')}">{{T_whole}}&nbsp;↗</a>`).join('')}
+      ${ids.map((k, n) => { const a = `<a class="only q${n} all" href="${link(k, '&m=13/{{tags.nav_lat}}/{{tags.nav_lon}}', '{{L}}').replace(/&/g, '&amp;')}">`; return k === id ? `{% if L != tags.lg %}${a}{{T_keep}}&nbsp;↗</a>{% endif %}` : `${a}{{T_whole}}&nbsp;↗</a>`; }).join('')}
       {% if offen != "" %}<span class="miss">{{T_open}}: {{offen | remove_first: ", "}}</span>{% endif %}
     </div>`;
 
@@ -301,22 +367,30 @@ ${ids.map((_, n) => `.P${n}:checked~.body .q${n}{display:block}.P${n}:checked~.b
   </div>{% endfor %}</div></div>{% endif %}`;
 }
 
-// Bis Zoom 10 die bisherigen Punkte und Sterne, darueber die Ringe.
+// Bis Zoom 10 die Fernsicht, darueber die Bubbles. Die Groessen schliessen an.
 function layers() {
-  const old = ['camp-hitarea', 'camp-star', 'camp-dot', 'camp-stars'], L = [];
-  const size = (a, b) => ['interpolate', ['linear'], ['get', 'score'], 0, a, 100, b];
+  const L = [], size = (a, b) => ['interpolate', ['linear'], ['get', 'score'], 0, a, 100, b];
+  const out = ['interpolate', ['linear'], ['zoom'], 9.8, 1, 10.2, 0];
+  const over = { 'icon-overlap': 'always', 'icon-ignore-placement': true };
   for (const l of structuredClone(doc.style.layers)) {
-    if (/^camp-(disc|tent)$/.test(l.id)) continue;
-    if (old.includes(l.id)) {
-      l.maxzoom = 10.2;
-      if (l.id === 'camp-star') l.paint['icon-color'] = '#FFC21A';
-      for (const k of ['icon-opacity', 'text-opacity']) if (Array.isArray(l.paint[k])) l.paint[k] = ['interpolate', ['linear'], ['zoom'], 9.8, 1, 10.2, 0];
-    }
-    if (old.includes(l.id) || l.id === 'camp-label') l.filter = ['all', l.filter, ['has', 'pt']];
+    if (/^camp-(disc|tent|star|dot|stars)$/.test(l.id)) continue;
+    if (l.id === 'camp-hitarea') { l.maxzoom = 10.2; if (Array.isArray(l.paint['icon-opacity'])) l.paint['icon-opacity'] = out; }
+    if (l.id === 'camp-hitarea' || l.id === 'camp-label') l.filter = ['all', l.filter, ['has', 'pt']];
     if (l.id === 'camp-label') {
+      if (cur.fern === 5) L.push({ id: 'camp-heat', type: 'heatmap', maxzoom: 10.2, filter: ['has', 'pt'], paint: {
+        'heatmap-weight': ['interpolate', ['linear'], ['get', 'score'], 0, 0.02, 100, 1],
+        'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 5, 0.5, 10, 1.3], 'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 5, 12, 10, 58],
+        'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(255,214,102,0)', 0.15, 'rgba(255,214,102,0.45)', 0.45, 'rgba(247,148,60,0.65)', 0.75, 'rgba(214,72,60,0.75)', 1, 'rgba(140,28,72,0.85)'],
+        'heatmap-opacity': out } });
+      L.push({ id: 'camp-far', type: 'symbol', maxzoom: 10.2, filter: ['has', 'pt'],
+        layout: { 'icon-image': ['get', 'far'], 'icon-size': ['interpolate', ['linear'], ['zoom'], 6, size(0.2, 0.42), 8, size(0.28, 0.58), 10, size(0.42, 0.78)], ...over,
+          'symbol-sort-key': ['+', ['get', 'score'], ['case', ['has', 'st'], 100, 0]] }, paint: { 'icon-opacity': out } });
+      // Schilder verdraengen einander, das beste gewinnt.
+      if (cur.fern === 4) L.push({ id: 'camp-top', type: 'symbol', maxzoom: 10.2, filter: ['all', ['has', 'pt'], ['has', 'top']],
+        layout: { 'icon-image': ['get', 'top'], 'icon-size': ['interpolate', ['linear'], ['zoom'], 6, 0.72, 10, 0.95], 'icon-padding': 3,
+          'symbol-sort-key': ['-', 0, ['+', ['get', 'score'], ['case', ['has', 'st'], 15, 0]]] }, paint: { 'icon-opacity': out } });
       L.push({ id: 'camp-seal', type: 'symbol', minzoom: 9.8, filter: ['has', 'pt'],
-        layout: { 'icon-image': ['get', 'img'], 'icon-size': ['interpolate', ['linear'], ['zoom'], 10, size(0.42, 0.78), 12, size(0.52, 0.96), 16, size(0.66, 1.15)],
-          'icon-overlap': 'always', 'icon-ignore-placement': true, 'symbol-sort-key': ['get', 'score'] },
+        layout: { 'icon-image': ['get', 'img'], 'icon-size': ['interpolate', ['linear'], ['zoom'], 10, size(0.42, 0.78), 12, size(0.52, 0.96), 16, size(0.66, 1.15)], ...over, 'symbol-sort-key': ['get', 'score'] },
         paint: { 'icon-opacity': ['interpolate', ['linear'], ['zoom'], 9.8, 0, 10.2, 1] } });
       l.layout['text-offset'] = ['case', ['has', 'st'], ['literal', [0, 3.2]], ['literal', [0, 2.4]]];
     }
@@ -337,16 +411,24 @@ const PANEL = {
 // Woerter, die schon in der oeffentlichen Karte uebersetzt sind.
 const word = (l, w) => doc.popupTemplate.split(l === 'en' ? '{%- else -%}' : `{%- when '${l}' -%}`)[1].match(new RegExp(`T_${w} = '([^']+)'`))[1];
 
+const FAR = {
+  de: ['Übersicht', ['Ring ohne Zahl, der gelbe Stern bleibt', 'je dunkler, desto mehr Punkte', 'Ringfarbe wie die Mitte, gelb gefüllt mit Sternen', 'Schilder zeigen die besten Plätze, je dunkler, desto mehr Punkte', 'je kräftiger, desto mehr gute Plätze']],
+  en: ['Overview', ['ring without number, the yellow star stays', 'the darker, the more points', 'ring colour as in the centre, filled yellow for starred sites', 'labels show the best places, the darker, the more points', 'the stronger, the more good places']],
+  fr: ['Vue large', ['anneau sans chiffre, l’étoile jaune reste', 'plus c’est foncé, plus il y a de points', 'couleur comme au centre, rempli de jaune si étoilé', 'les étiquettes montrent les meilleurs lieux, plus foncé = plus de points', 'plus c’est intense, plus il y a de bons lieux']],
+  es: ['Vista general', ['anillo sin número, la estrella amarilla se mantiene', 'cuanto más oscuro, más puntos', 'color como en el centro, relleno amarillo con estrellas', 'las etiquetas muestran los mejores lugares, más oscuro = más puntos', 'cuanto más intenso, más lugares buenos']],
+  it: ['Panoramica', ['anello senza numero, la stella gialla resta', 'più è scuro, più punti', 'colore come al centro, giallo dentro se con stelle', 'le etichette mostrano i luoghi migliori, più scuro = più punti', 'più è intenso, più luoghi buoni']],
+};
+
 function control(id) {
   const C = 2 * Math.PI * 20.5; let o = 0;
   const arcs = CATS.map(([, c], i) => { const L = C * P[id].max[i] / 100, a = (col, f) => `<circle r="20.5" stroke="${col}" stroke-dasharray="${((L - 2) * f).toFixed(1)} 130" stroke-dashoffset="${(-o).toFixed(1)}"/>`, s = a('#dde3e6', 1) + a(c, [1, 0.6, 0.8, 0.5][i]); o += L; return s; }).join('');
   const dot = (c, w) => `<span class="n"><i style="background:${c}"></i>${w}</span> `;
-  const body = l => { const T = PANEL[l], n = k => P[k].n[LANGS.indexOf(l)]; return `<div class="lang l-${l}"><div class="s">${ids.map(k => k === id ? `<b>${n(k)}</b>` : `<a href="${link(k)}">${n(k)}&nbsp;↗</a>`).join('')}</div>
-<div class="h">${T[1]}</div><div class="l"><svg viewBox="-39 -39 78 78" width="74" height="74"><polygon points="${STAR}" fill="#FFC21A"/><circle r="25" fill="#fff"/><g transform="rotate(-90)" fill="none" stroke-width="6">${arcs}</g><circle r="15.5" fill="#2E9E52"/><text y="5.8" text-anchor="middle" font-weight="700" font-size="16.5" fill="#fff">76</text>${PILL}<text x="-5" y="34.6" text-anchor="middle" font-weight="700" font-size="12.5" fill="#17262e">4</text></svg><div>
-<b>${T[2]}</b> ${T[3]}<br><b>${T[4]}</b> ${CATS.map(([k, c]) => dot(c, word(l, k))).join('')}<br>${T[5]}<br><b>${T[6]}</b> ${[['#2563C9', 'deluxe'], ['#2E9E52', 'serviced'], ['#A03CB0', 'glamping'], ['#E8A33D', 'standard'], ['#D4562B', 'basic'], ['#7A8794', 'single']].map(([c, w]) => dot(c, word(l, w))).join('')}${dot('#9AA5B1', T[9])}<br><b>${T[7]}</b> ${T[8]}</div></div><div class="x">${T[11]}</div>
+  const body = l => { const T = PANEL[l], n = k => P[k].n[LANGS.indexOf(l)]; return `<div class="lang l-${l}"><div class="s">${ids.map(k => k === id ? `<b>${n(k)}</b>` : `<a href="${link(k, '', l)}">${n(k)}&nbsp;↗</a>`).join('')}</div>
+<div class="h">${T[1]}</div><div class="l"><svg viewBox="-39 -39 78 78" width="74" height="74">${deco('4', cur.chip)[0]}<circle r="25" fill="#fff"/><g transform="rotate(-90)" fill="none" stroke-width="6">${arcs}</g><circle r="15.5" fill="#2E9E52"/><text y="5.8" text-anchor="middle" font-weight="700" font-size="16.5" fill="#fff">76</text>${deco('4', cur.chip)[1]}</svg><div>
+<b>${T[2]}</b> ${T[3]}<br><b>${T[4]}</b> ${CATS.map(([k, c]) => dot(c, word(l, k))).join('')}<br>${T[5]}<br><b>${T[6]}</b> ${[['#2563C9', 'deluxe'], ['#2E9E52', 'serviced'], ['#A03CB0', 'glamping'], ['#E8A33D', 'standard'], ['#D4562B', 'basic'], ['#7A8794', 'single']].map(([c, w]) => dot(c, word(l, w))).join('')}${dot('#9AA5B1', T[9])}<br><b>${T[7]}</b> ${T[8]}<br><b>${FAR[l][0]}</b> ${FAR[l][1][cur.fern - 1]}</div></div><div class="x">${T[11]}</div>
 <div class="pick">${LANGS.map(x => `<label for="b-${x}" class="l-${x}">${x.toUpperCase()}</label>`).join('')}</div></div>`; };
-  const html = `<div class="maplibregl-ctrl maplibregl-ctrl-group p">${LANGS.map((l, i) => `<input class="r L-${l}" type="radio" name="b" id="b-${l}"${i ? '' : ' checked'}>`).join('')}<details><summary>${LANGS.map((l, i) => `<span class="lang l-${l}">${PANEL[l][0]}: <b>${P[id].n[i]}</b></span>`).join('')}</summary>${LANGS.map(body).join('')}</details>
-<a class="re" href="https://overpass-ultra.us/#run&amp;query=url:${base}karte-${id}.ultra">↻&nbsp;${LANGS.map(l => `<span class="lang l-${l}">${PANEL[l][10]}</span>`).join('')}&nbsp;↗</a><span class="f5">(F5)</span></div>`;
+  const html = `<div class="maplibregl-ctrl maplibregl-ctrl-group p">${LANGS.map((l, i) => `<input class="r L-${l}" type="radio" name="b" id="b-${l}"${l === (cur.lang === 'auto' ? 'en' : cur.lang) ? ' checked' : ''}>`).join('')}<details><summary>${LANGS.map((l, i) => `<span class="lang l-${l}">${PANEL[l][0]}: <b>${P[id].n[i]}</b></span>`).join('')}</summary>${LANGS.map(body).join('')}</details>
+<a class="re" href="https://overpass-ultra.us/#run&amp;query=url:${base}${cur.self}">↻&nbsp;${LANGS.map(l => `<span class="lang l-${l}">${PANEL[l][10]}</span>`).join('')}&nbsp;↗</a><span class="f5">(F5)</span></div>`;
   const css = `.p{padding:3px;border-radius:12px;font:13px/1.5 system-ui,sans-serif;color:#17262e;max-width:min(390px,calc(100vw - 20px));max-height:70vh;overflow:auto}.r{position:absolute;opacity:0;pointer-events:none}.lang{display:none}
 ${LANGS.map(l => `.L-${l}:checked~details .lang.l-${l}{display:block}.L-${l}:checked~details summary .lang.l-${l},.L-${l}:checked~.re .lang.l-${l}{display:inline}.L-${l}:checked~details .pick .l-${l}{background:#eef1f3;color:#17262e}`).join('')}
 summary{padding:7px 11px;cursor:pointer;font-size:14px;border-radius:9px}summary:hover{background:#eef1f3}.s{display:flex;flex-wrap:wrap;gap:3px;padding:4px 7px}.s a,.s b{padding:7px 10px;border-radius:8px;color:inherit;text-decoration:none;font-weight:600;background:#eef1f3}.s b{background:#17262e;color:#fff}.s a:hover{background:#d9e0e4}
@@ -358,12 +440,17 @@ summary{padding:7px 11px;cursor:pointer;font-size:14px;border-radius:9px}summary
 // Symbol fuer Kopfzeile und Tab.
 const ICON = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="-26 -26 52 52"><circle r="25" fill="#fff"/><g fill="none" stroke-width="6"><circle r="20.5" stroke="#734a08" stroke-dasharray="55 130"/><circle r="20.5" stroke="#ac39ac" stroke-dasharray="30 130" stroke-dashoffset="-58"/><circle r="20.5" stroke="#C77400" stroke-dasharray="20 130" stroke-dashoffset="-91"/><circle r="20.5" stroke="#0d7a52" stroke-dasharray="12 130" stroke-dashoffset="-114"/></g><circle r="15.5" fill="#2E9E52"/></svg>');
 
-fs.mkdirSync(out, { recursive: true });
-for (const id of ids) {
+function write(id, name, set = {}) {
+  cur = { ...STIL, lang: 'auto', ...set, self: name };
   const o = { server: doc.server, popupOnHover: true, title: 'Campingkarte', icon: ICON, options: { hash: 'm', center: [8.2, 56], zoom: 11 },
     controls: [control(id), { type: 'NavigationControl', position: 'top-right' }, { type: 'GeolocateControl', position: 'top-right' }],
     popupTemplate: popup(id), transform: transform(id), style: { layers: layers() } };
   const text = yaml.dump(o, { lineWidth: -1 });
   if (/^---/m.test(text)) throw Error('--- im Kopf');
-  fs.writeFileSync(`${out}/karte-${id}.ultra`, `---\n# TESTKARTE, Bewertungsmodus ${P[id].n[0]}. Gebaut von entwurf/bauen.mjs, nicht von Hand ändern.\n${text}---\n${query}`);
+  fs.mkdirSync(`${out}/${name}`.replace(/\/[^/]*$/, ''), { recursive: true });
+  fs.writeFileSync(`${out}/${name}`, `---\n# TESTKARTE, Bewertungsmodus ${P[id].n[0]}. Gebaut von entwurf/bauen.mjs, nicht von Hand ändern.\n${text}---\n${query}`);
 }
+// Je Bewertungsmodus eine Karte in der Browsersprache und fuenf mit fester Sprache.
+for (const id of ids) for (const lang of ['auto', ...LANGS]) write(id, `karte-${id}${lang === 'auto' ? '' : '-' + lang}.ultra`, { lang });
+// Stilvarianten zum Vergleich.
+for (let n = 1; n <= 5; n++) write('ausgewogen', `varianten/variante-${n}.ultra`, { lang: 'de', chip: n, fern: n });
