@@ -91,6 +91,18 @@ function transform(id) {
         if (closest[k].name) p['w_' + k] = closest[k].name;
       });`);
   t = once(t, 'if (z) p.st = z;', 'if (z) p.st = z;\n      p.img = seal(p);');
+  // Zeichen an einer Flaeche setzt MapLibre je Kachel einmal, nah herangezoomt also
+  // mehrfach. Darum bekommt jede Flaeche genau einen eigenen Punkt.
+  t = once(t, 'data.features = others.concat(camps);', `data.features = others.concat(camps, camps.filter(function (c) {
+      if (c.geometry.type === 'Point') c.properties.pt = 1;
+      return c.geometry.type !== 'Point';
+    }).map(function (c) {
+      var v = vertices(c.geometry), xs = v.map(function (q) { return q[0]; }), ys = v.map(function (q) { return q[1]; });
+      function mid(a) { return (Math.min.apply(null, a) + Math.max.apply(null, a)) / 2; }
+      var m = [mid(xs), mid(ys)];
+      if (polygons(c.geometry).length && !contains(c.geometry, m)) m = navPoint(c) || m;
+      return { type: 'Feature', id: c.id, geometry: { type: 'Point', coordinates: m }, properties: Object.assign({}, c.properties, { pt: 1 }) };
+    }));`);
   if (/[^\x00-\xff]/.test(t)) throw Error('Zeichen jenseits von Latin-1');
   return t;
 }
@@ -151,7 +163,7 @@ function popup(id) {
         <div style="color:#4c5f69; margin-top:2px;">{% if tags.kind == "motorhome" %}🚐{% elsif tags.kind == "tent" %}⛺{% elsif tags.kind == "shelter" %}🛖{% elsif tags.kind == "wild" %}🌲{% else %}🏕️{% endif %} {% if tags.tourism == "camp_site" %}{{T_campsite}}{% else %}{{T_pitchsite}}{% endif %}${ids.map((_, n) => `<span class="only in q${n}">, <b style="color:#17262e;">{{tags.s${n}}}/100</b></span>`).join('')}</div>
       </div>
     </div>
-    <div class="tabs">${ids.map((_, n) => `<label for="p${n}-{{id}}" class="t${n}"><b>{{tags.s${n}}}</b>{{T_p${n}}}</label>`).join('')}</div>
+    <div class="tabs">${ids.map((_, n) => `<label for="p${n}-{{K}}" class="t${n}"><b>{{tags.s${n}}}</b>{{T_p${n}}}</label>`).join('')}</div>
     ${ids.map((_, n) => score(n, id)).join('\n    ')}
     <div style="margin-bottom:1px;">`;
   t = t.slice(0, a) + top + t.slice(b + chips.length);
@@ -170,20 +182,22 @@ function popup(id) {
   </div>
   `;
   t = t.slice(0, f) + foot + t.slice(g);
-  const css = `.card{width:300px;max-width:100%;font:12.5px/1.4 system-ui,sans-serif;color:#17262e}.r{position:absolute;opacity:0;pointer-events:none}.only,.lang,.go span{display:none}.lang{max-height:calc(50vh - 95px);min-height:150px;overflow:auto;scrollbar-width:thin;background:linear-gradient(#fff0,#fff 70%) bottom/100% 36px no-repeat local,linear-gradient(#17262e00,#17262e33) bottom/100% 12px no-repeat scroll}
+  const css = `:host{display:block;max-height:calc(50vh - 28px);overflow:auto;scrollbar-width:thin}.card{width:300px;max-width:100%;font:12.5px/1.4 system-ui,sans-serif;color:#17262e}.r{position:absolute;opacity:0;pointer-events:none}.only,.lang,.go span{display:none}.lang{max-height:calc(50vh - 95px);overflow:auto;scrollbar-width:thin;background:linear-gradient(#fff0,#fff 70%) bottom/100% 36px no-repeat local,linear-gradient(#17262e00,#17262e33) bottom/100% 12px no-repeat scroll}
 ${LANGS.map(l => `.L-${l}:checked~.lang.l-${l}{display:block}.L-${l}:checked~.pick .l-${l}{background:#eef1f3;color:#17262e}.L-${l}:checked~.pick .w-${l}{display:inline}.L-${l}:focus-visible~.pick .l-${l}{outline:3px solid #1d6fd1;outline-offset:1px}`).join('')}
-${ids.map((_, n) => `.P${n}:checked~.lang .q${n}{display:block}.P${n}:checked~.lang .in.q${n}{display:inline}.P${n}:checked~.lang .t${n}{background:#17262e;color:#fff}.P${n}:focus-visible~.lang .t${n}{outline:3px solid #1d6fd1;outline-offset:-3px}`).join('')}
+.P0~.lang{min-height:150px}${ids.map((_, n) => `.P${n}:checked~.lang .q${n}{display:block}.P${n}:checked~.lang .in.q${n}{display:inline}.P${n}:checked~.lang .t${n}{background:#17262e;color:#fff}.P${n}:focus-visible~.lang .t${n}{outline:3px solid #1d6fd1;outline-offset:-3px}`).join('')}
 .tabs{display:flex;gap:2px;margin-top:11px;border-radius:8px;overflow:hidden;text-align:center;font-size:10.5px}.tabs label{flex:1 1 0;min-width:0;padding:6px 1px;background:#eef1f3;cursor:pointer}.tabs label:hover,.pick label:hover{background:#d9e0e4}.tabs b{display:block;font-size:16px;line-height:1.2}
 .pick{display:flex;align-items:center;gap:1px;margin-top:8px;padding-top:9px;border-top:1px solid #dde3e6;font-size:11px;font-weight:600}.pick label{padding:4px 7px;border-radius:5px;cursor:pointer;color:#4c5f69}.go{margin-right:auto;background:#17262e;color:#fff;font-size:12.5px;text-decoration:none;padding:7px 13px;border-radius:7px}.go:hover{background:#2c424d}`;
+  // Ein Klick auf die Bubble trifft auch die Flaeche darunter. Dann nur ein Fenster.
+  const one = '{% if tags.score %}{% unless tags.pt %}div:has(>.k-{{id}}):has(~div>.k-{{id}}p),div:has(>.k-{{id}}):has(~div>.k-{{id}}p)+hr,div:has(>.k-{{id}}p)~div:has(>.k-{{id}}),div:has(>.k-{{id}}p)~hr:has(+div>.k-{{id}}){display:none}{% endunless %}{% endif %}';
   // Die Kennungen tragen die OSM-Nummer: an einer Stelle koennen mehrere Fenster stehen.
-  return `{% if tags.c or tags.score %}<div class="card"><style>${css}</style>
-  ${LANGS.map(l => `<input class="r L-${l}" type="radio" name="l-{{id}}" id="l-${l}-{{id}}"{% if tags.lg == "${l}" %} checked{% endif %}>`).join('')}
-  {% if tags.score %}${ids.map((k, n) => `<input class="r P${n}" type="radio" name="p-{{id}}" id="p${n}-{{id}}"${k === id ? ' checked' : ''}>`).join('')}{% endif %}
+  return `{%- capture K -%}{{id}}{% if tags.pt %}p{% endif %}{%- endcapture -%}{% if tags.c or tags.score %}<div class="card k-{{K}}"><style>${css}${one}</style>
+  ${LANGS.map(l => `<input class="r L-${l}" type="radio" name="l-{{K}}" id="l-${l}-{{K}}"{% if tags.lg == "${l}" %} checked{% endif %}>`).join('')}
+  {% if tags.score %}${ids.map((k, n) => `<input class="r P${n}" type="radio" name="p-{{K}}" id="p${n}-{{K}}"${k === id ? ' checked' : ''}>`).join('')}{% endif %}
   {%- assign LS = "${LANGS.join(',')}" | split: "," -%}
   {% for L in LS %}<div class="lang l-{{L}}">
   ${t}
   </div>{% endfor %}
-  <div class="pick"><a class="go" href="https://www.google.com/maps/search/?api=1&amp;query={{tags.nav_lat}},{{tags.nav_lon}}">🧭&nbsp;${LANGS.map(l => `<span class="w-${l}">${word(l, 'route')}</span>`).join('')}</a>${LANGS.map(l => `<label for="l-${l}-{{id}}" class="l-${l}">${l.toUpperCase()}</label>`).join('')}</div>
+  <div class="pick"><a class="go" href="https://www.google.com/maps/search/?api=1&amp;query={{tags.nav_lat}},{{tags.nav_lon}}">🧭&nbsp;${LANGS.map(l => `<span class="w-${l}">${word(l, 'route')}</span>`).join('')}</a>${LANGS.map(l => `<label for="l-${l}-{{K}}" class="l-${l}">${l.toUpperCase()}</label>`).join('')}</div>
   </div>{% endif %}`;
 }
 
@@ -197,12 +211,13 @@ function layers() {
       l.maxzoom = 10.2;
       for (const k of ['icon-opacity', 'text-opacity']) if (Array.isArray(l.paint[k])) l.paint[k] = ['interpolate', ['linear'], ['zoom'], 9.8, 1, 10.2, 0];
     }
+    if (old.includes(l.id) || l.id === 'camp-label') l.filter = ['all', l.filter, ['has', 'pt']];
     if (l.id === 'camp-label') {
-      L.push({ id: 'camp-seal', type: 'symbol', minzoom: 9.8, filter: ['has', 'score'],
+      L.push({ id: 'camp-seal', type: 'symbol', minzoom: 9.8, filter: ['has', 'pt'],
         layout: { 'icon-image': ['get', 'img'], 'icon-size': ['interpolate', ['linear'], ['zoom'], 10, size(0.42, 0.78), 12, size(0.52, 0.96), 16, size(0.66, 1.15)],
           'icon-overlap': 'always', 'icon-ignore-placement': true, 'symbol-sort-key': ['get', 'score'] },
         paint: { 'icon-opacity': ['interpolate', ['linear'], ['zoom'], 9.8, 0, 10.2, 1] } });
-      l.layout['text-offset'] = [0, 2];
+      l.layout['text-offset'] = [0, 2.7];
     }
     L.push(l);
   }

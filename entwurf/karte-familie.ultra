@@ -39,13 +39,13 @@ controls:
   - type: GeolocateControl
     position: top-right
 popupTemplate: |-
-  {% if tags.c or tags.score %}<div class="card"><style>.card{width:300px;max-width:100%;font:12.5px/1.4 system-ui,sans-serif;color:#17262e}.r{position:absolute;opacity:0;pointer-events:none}.only,.lang,.go span{display:none}.lang{max-height:calc(50vh - 95px);min-height:150px;overflow:auto;scrollbar-width:thin;background:linear-gradient(#fff0,#fff 70%) bottom/100% 36px no-repeat local,linear-gradient(#17262e00,#17262e33) bottom/100% 12px no-repeat scroll}
+  {%- capture K -%}{{id}}{% if tags.pt %}p{% endif %}{%- endcapture -%}{% if tags.c or tags.score %}<div class="card k-{{K}}"><style>:host{display:block;max-height:calc(50vh - 28px);overflow:auto;scrollbar-width:thin}.card{width:300px;max-width:100%;font:12.5px/1.4 system-ui,sans-serif;color:#17262e}.r{position:absolute;opacity:0;pointer-events:none}.only,.lang,.go span{display:none}.lang{max-height:calc(50vh - 95px);overflow:auto;scrollbar-width:thin;background:linear-gradient(#fff0,#fff 70%) bottom/100% 36px no-repeat local,linear-gradient(#17262e00,#17262e33) bottom/100% 12px no-repeat scroll}
   .L-de:checked~.lang.l-de{display:block}.L-de:checked~.pick .l-de{background:#eef1f3;color:#17262e}.L-de:checked~.pick .w-de{display:inline}.L-de:focus-visible~.pick .l-de{outline:3px solid #1d6fd1;outline-offset:1px}.L-en:checked~.lang.l-en{display:block}.L-en:checked~.pick .l-en{background:#eef1f3;color:#17262e}.L-en:checked~.pick .w-en{display:inline}.L-en:focus-visible~.pick .l-en{outline:3px solid #1d6fd1;outline-offset:1px}.L-fr:checked~.lang.l-fr{display:block}.L-fr:checked~.pick .l-fr{background:#eef1f3;color:#17262e}.L-fr:checked~.pick .w-fr{display:inline}.L-fr:focus-visible~.pick .l-fr{outline:3px solid #1d6fd1;outline-offset:1px}.L-es:checked~.lang.l-es{display:block}.L-es:checked~.pick .l-es{background:#eef1f3;color:#17262e}.L-es:checked~.pick .w-es{display:inline}.L-es:focus-visible~.pick .l-es{outline:3px solid #1d6fd1;outline-offset:1px}.L-it:checked~.lang.l-it{display:block}.L-it:checked~.pick .l-it{background:#eef1f3;color:#17262e}.L-it:checked~.pick .w-it{display:inline}.L-it:focus-visible~.pick .l-it{outline:3px solid #1d6fd1;outline-offset:1px}
-  .P0:checked~.lang .q0{display:block}.P0:checked~.lang .in.q0{display:inline}.P0:checked~.lang .t0{background:#17262e;color:#fff}.P0:focus-visible~.lang .t0{outline:3px solid #1d6fd1;outline-offset:-3px}.P1:checked~.lang .q1{display:block}.P1:checked~.lang .in.q1{display:inline}.P1:checked~.lang .t1{background:#17262e;color:#fff}.P1:focus-visible~.lang .t1{outline:3px solid #1d6fd1;outline-offset:-3px}.P2:checked~.lang .q2{display:block}.P2:checked~.lang .in.q2{display:inline}.P2:checked~.lang .t2{background:#17262e;color:#fff}.P2:focus-visible~.lang .t2{outline:3px solid #1d6fd1;outline-offset:-3px}.P3:checked~.lang .q3{display:block}.P3:checked~.lang .in.q3{display:inline}.P3:checked~.lang .t3{background:#17262e;color:#fff}.P3:focus-visible~.lang .t3{outline:3px solid #1d6fd1;outline-offset:-3px}
+  .P0~.lang{min-height:150px}.P0:checked~.lang .q0{display:block}.P0:checked~.lang .in.q0{display:inline}.P0:checked~.lang .t0{background:#17262e;color:#fff}.P0:focus-visible~.lang .t0{outline:3px solid #1d6fd1;outline-offset:-3px}.P1:checked~.lang .q1{display:block}.P1:checked~.lang .in.q1{display:inline}.P1:checked~.lang .t1{background:#17262e;color:#fff}.P1:focus-visible~.lang .t1{outline:3px solid #1d6fd1;outline-offset:-3px}.P2:checked~.lang .q2{display:block}.P2:checked~.lang .in.q2{display:inline}.P2:checked~.lang .t2{background:#17262e;color:#fff}.P2:focus-visible~.lang .t2{outline:3px solid #1d6fd1;outline-offset:-3px}.P3:checked~.lang .q3{display:block}.P3:checked~.lang .in.q3{display:inline}.P3:checked~.lang .t3{background:#17262e;color:#fff}.P3:focus-visible~.lang .t3{outline:3px solid #1d6fd1;outline-offset:-3px}
   .tabs{display:flex;gap:2px;margin-top:11px;border-radius:8px;overflow:hidden;text-align:center;font-size:10.5px}.tabs label{flex:1 1 0;min-width:0;padding:6px 1px;background:#eef1f3;cursor:pointer}.tabs label:hover,.pick label:hover{background:#d9e0e4}.tabs b{display:block;font-size:16px;line-height:1.2}
-  .pick{display:flex;align-items:center;gap:1px;margin-top:8px;padding-top:9px;border-top:1px solid #dde3e6;font-size:11px;font-weight:600}.pick label{padding:4px 7px;border-radius:5px;cursor:pointer;color:#4c5f69}.go{margin-right:auto;background:#17262e;color:#fff;font-size:12.5px;text-decoration:none;padding:7px 13px;border-radius:7px}.go:hover{background:#2c424d}</style>
-    <input class="r L-de" type="radio" name="l-{{id}}" id="l-de-{{id}}"{% if tags.lg == "de" %} checked{% endif %}><input class="r L-en" type="radio" name="l-{{id}}" id="l-en-{{id}}"{% if tags.lg == "en" %} checked{% endif %}><input class="r L-fr" type="radio" name="l-{{id}}" id="l-fr-{{id}}"{% if tags.lg == "fr" %} checked{% endif %}><input class="r L-es" type="radio" name="l-{{id}}" id="l-es-{{id}}"{% if tags.lg == "es" %} checked{% endif %}><input class="r L-it" type="radio" name="l-{{id}}" id="l-it-{{id}}"{% if tags.lg == "it" %} checked{% endif %}>
-    {% if tags.score %}<input class="r P0" type="radio" name="p-{{id}}" id="p0-{{id}}"><input class="r P1" type="radio" name="p-{{id}}" id="p1-{{id}}"><input class="r P2" type="radio" name="p-{{id}}" id="p2-{{id}}" checked><input class="r P3" type="radio" name="p-{{id}}" id="p3-{{id}}">{% endif %}
+  .pick{display:flex;align-items:center;gap:1px;margin-top:8px;padding-top:9px;border-top:1px solid #dde3e6;font-size:11px;font-weight:600}.pick label{padding:4px 7px;border-radius:5px;cursor:pointer;color:#4c5f69}.go{margin-right:auto;background:#17262e;color:#fff;font-size:12.5px;text-decoration:none;padding:7px 13px;border-radius:7px}.go:hover{background:#2c424d}{% if tags.score %}{% unless tags.pt %}div:has(>.k-{{id}}):has(~div>.k-{{id}}p),div:has(>.k-{{id}}):has(~div>.k-{{id}}p)+hr,div:has(>.k-{{id}}p)~div:has(>.k-{{id}}),div:has(>.k-{{id}}p)~hr:has(+div>.k-{{id}}){display:none}{% endunless %}{% endif %}</style>
+    <input class="r L-de" type="radio" name="l-{{K}}" id="l-de-{{K}}"{% if tags.lg == "de" %} checked{% endif %}><input class="r L-en" type="radio" name="l-{{K}}" id="l-en-{{K}}"{% if tags.lg == "en" %} checked{% endif %}><input class="r L-fr" type="radio" name="l-{{K}}" id="l-fr-{{K}}"{% if tags.lg == "fr" %} checked{% endif %}><input class="r L-es" type="radio" name="l-{{K}}" id="l-es-{{K}}"{% if tags.lg == "es" %} checked{% endif %}><input class="r L-it" type="radio" name="l-{{K}}" id="l-it-{{K}}"{% if tags.lg == "it" %} checked{% endif %}>
+    {% if tags.score %}<input class="r P0" type="radio" name="p-{{K}}" id="p0-{{K}}"><input class="r P1" type="radio" name="p-{{K}}" id="p1-{{K}}"><input class="r P2" type="radio" name="p-{{K}}" id="p2-{{K}}" checked><input class="r P3" type="radio" name="p-{{K}}" id="p3-{{K}}">{% endif %}
     {%- assign LS = "de,en,fr,es,it" | split: "," -%}
     {% for L in LS %}<div class="lang l-{{L}}">
     {%- comment -%}Card language. The transform writes tags.lg from the browser or
@@ -185,7 +185,7 @@ popupTemplate: |-
           <div style="color:#4c5f69; margin-top:2px;">{% if tags.kind == "motorhome" %}🚐{% elsif tags.kind == "tent" %}⛺{% elsif tags.kind == "shelter" %}🛖{% elsif tags.kind == "wild" %}🌲{% else %}🏕️{% endif %} {% if tags.tourism == "camp_site" %}{{T_campsite}}{% else %}{{T_pitchsite}}{% endif %}<span class="only in q0">, <b style="color:#17262e;">{{tags.s0}}/100</b></span><span class="only in q1">, <b style="color:#17262e;">{{tags.s1}}/100</b></span><span class="only in q2">, <b style="color:#17262e;">{{tags.s2}}/100</b></span><span class="only in q3">, <b style="color:#17262e;">{{tags.s3}}/100</b></span></div>
         </div>
       </div>
-      <div class="tabs"><label for="p0-{{id}}" class="t0"><b>{{tags.s0}}</b>{{T_p0}}</label><label for="p1-{{id}}" class="t1"><b>{{tags.s1}}</b>{{T_p1}}</label><label for="p2-{{id}}" class="t2"><b>{{tags.s2}}</b>{{T_p2}}</label><label for="p3-{{id}}" class="t3"><b>{{tags.s3}}</b>{{T_p3}}</label></div>
+      <div class="tabs"><label for="p0-{{K}}" class="t0"><b>{{tags.s0}}</b>{{T_p0}}</label><label for="p1-{{K}}" class="t1"><b>{{tags.s1}}</b>{{T_p1}}</label><label for="p2-{{K}}" class="t2"><b>{{tags.s2}}</b>{{T_p2}}</label><label for="p3-{{K}}" class="t3"><b>{{tags.s3}}</b>{{T_p3}}</label></div>
       <div class="only q0">
         <div style="display:flex; gap:2px; height:10px; margin:9px 0 6px;"><div style="flex:45 0 0; background:#dde3e6; overflow:hidden; border-radius:5px 0 0 5px;"><div style="height:100%; width:{{tags.s0_san | times: 100 | divided_by: 45}}%; background:#734a08;"></div></div><div style="flex:25 0 0; background:#dde3e6; overflow:hidden;"><div style="height:100%; width:{{tags.s0_ver | times: 100 | divided_by: 25}}%; background:#ac39ac;"></div></div><div style="flex:18 0 0; background:#dde3e6; overflow:hidden;"><div style="height:100%; width:{{tags.s0_gas | times: 100 | divided_by: 18}}%; background:#C77400;"></div></div><div style="flex:12 0 0; background:#dde3e6; overflow:hidden; border-radius:0 5px 5px 0;"><div style="height:100%; width:{{tags.s0_att | times: 100 | divided_by: 12}}%; background:#0d7a52;"></div></div></div>
         <table style="width:100%; border-collapse:collapse; margin-bottom:9px;">
@@ -283,7 +283,7 @@ popupTemplate: |-
     {% endif %}
 
     </div>{% endfor %}
-    <div class="pick"><a class="go" href="https://www.google.com/maps/search/?api=1&amp;query={{tags.nav_lat}},{{tags.nav_lon}}">🧭&nbsp;<span class="w-de">Route</span><span class="w-en">Directions</span><span class="w-fr">Itinéraire</span><span class="w-es">Cómo llegar</span><span class="w-it">Percorso</span></a><label for="l-de-{{id}}" class="l-de">DE</label><label for="l-en-{{id}}" class="l-en">EN</label><label for="l-fr-{{id}}" class="l-fr">FR</label><label for="l-es-{{id}}" class="l-es">ES</label><label for="l-it-{{id}}" class="l-it">IT</label></div>
+    <div class="pick"><a class="go" href="https://www.google.com/maps/search/?api=1&amp;query={{tags.nav_lat}},{{tags.nav_lon}}">🧭&nbsp;<span class="w-de">Route</span><span class="w-en">Directions</span><span class="w-fr">Itinéraire</span><span class="w-es">Cómo llegar</span><span class="w-it">Percorso</span></a><label for="l-de-{{K}}" class="l-de">DE</label><label for="l-en-{{K}}" class="l-en">EN</label><label for="l-fr-{{K}}" class="l-fr">FR</label><label for="l-es-{{K}}" class="l-es">ES</label><label for="l-it-{{K}}" class="l-it">IT</label></div>
     </div>{% endif %}
 transform: |
   // == SETTINGS. Everything worth tuning lives in this block. ================
@@ -822,7 +822,16 @@ transform: |
 
     // Drawing order for areas. Good quality last, therefore on top.
     camps.sort(function (a, b) { return b.properties.sk - a.properties.sk; });
-    data.features = others.concat(camps);
+    data.features = others.concat(camps, camps.filter(function (c) {
+        if (c.geometry.type === 'Point') c.properties.pt = 1;
+        return c.geometry.type !== 'Point';
+      }).map(function (c) {
+        var v = vertices(c.geometry), xs = v.map(function (q) { return q[0]; }), ys = v.map(function (q) { return q[1]; });
+        function mid(a) { return (Math.min.apply(null, a) + Math.max.apply(null, a)) / 2; }
+        var m = [mid(xs), mid(ys)];
+        if (polygons(c.geometry).length && !contains(c.geometry, m)) m = navPoint(c) || m;
+        return { type: 'Feature', id: c.id, geometry: { type: 'Point', coordinates: m }, properties: Object.assign({}, c.properties, { pt: 1 }) };
+      }));
     data.duplicates = before - camps.length;
     return data;
   }
@@ -892,8 +901,11 @@ style:
       type: symbol
       maxzoom: 10.2
       filter:
-        - has
-        - score
+        - all
+        - - has
+          - score
+        - - has
+          - pt
       layout:
         icon-image: maki:circle
         icon-size:
@@ -963,10 +975,13 @@ style:
       maxzoom: 10.2
       filter:
         - all
+        - - all
+          - - has
+            - score
+          - - has
+            - st
         - - has
-          - score
-        - - has
-          - st
+          - pt
       layout:
         icon-image: maki:star
         icon-size:
@@ -1041,8 +1056,11 @@ style:
       type: symbol
       maxzoom: 10.2
       filter:
-        - has
-        - score
+        - all
+        - - has
+          - score
+        - - has
+          - pt
       layout:
         icon-image: maki:circle
         icon-size:
@@ -1118,10 +1136,13 @@ style:
       maxzoom: 10.2
       filter:
         - all
+        - - all
+          - - has
+            - score
+          - - has
+            - st
         - - has
-          - score
-        - - has
-          - st
+          - pt
       layout:
         text-field:
           - get
@@ -1303,7 +1324,7 @@ style:
       minzoom: 9.8
       filter:
         - has
-        - score
+        - pt
       layout:
         icon-image:
           - get
@@ -1358,10 +1379,13 @@ style:
       minzoom: 12.3
       filter:
         - all
+        - - all
+          - - has
+            - score
+          - - has
+            - name
         - - has
-          - score
-        - - has
-          - name
+          - pt
       layout:
         symbol-sort-key:
           - get
@@ -1382,7 +1406,7 @@ style:
           - 12.5
         text-offset:
           - 0
-          - 2
+          - 2.7
         text-anchor: top
         text-optional: true
       paint:
