@@ -2,6 +2,18 @@
 
 All notable changes to this project.
 
+## v3.2.4 — 2026-12-28
+
+### Changed
+- The card is tidy on phones: languages, address, phone and links each keep to their line, the route button has full width. Name and buttons stay in place when the language changes.
+- The name stays visible while the card scrolls.
+- The four modes are buttons in the panel again, with a note on the script view.
+- *For all places* is now called *Reload the whole map*.
+
+### Fixed
+- The open panel was taller than small phones.
+- Map images show the buttons at the bottom right.
+
 ## v3.2.3 — 2026-12-28
 
 ### Changed

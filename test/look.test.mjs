@@ -114,7 +114,7 @@ test('reloading sends to the page itself and so keeps the visible area in the fu
     assert.ok(!/class="re"[^>]*href/.test(panelOf(text)), name);
   }
 });
-test('the editor view is only offered for other modes, at the end of the panel', () => {
+test('the panel offers the other modes and says that they open the editor view', () => {
   for (const [name, text] of Object.entries(files)) {
     const panel = panelOf(text), own = name.match(/(motorhome|family|no-car)/)?.[1] || 'balanced';
     for (const [l, w] of [['de', 'Skriptansicht'], ['en', 'script view'], ['fr', 'avec le script'], ['es', 'con el script'], ['it', 'con lo script']]) {
@@ -122,8 +122,20 @@ test('the editor view is only offered for other modes, at the end of the panel',
       for (const m of ['balanced', 'motorhome', 'family', 'no-car'])
         assert.equal(panel.includes(`href="https://overpass-ultra.us/#run&amp;query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/maps/${m}-${l}.ultra"`), m !== own, `${name}: ${m}-${l}`);
     }
-    for (const w of ['Für alle Plätze', 'For all places', 'Pour tous', 'Para todos', 'Per tutti'])
+    for (const w of ['Ganze Karte neu laden', 'Reload the whole map', 'Recharger toute la carte', 'Recargar todo el mapa', 'Ricarica tutta la mappa'])
       assert.ok(panel.includes(`<b>${w}</b>`) && text.includes(`T_whole = '${w}'`), `${name}: ${w}`);
+  }
+});
+test('on phones nothing in the card wraps or moves with the language', () => {
+  for (const [name, text] of Object.entries(files)) {
+    const phone = text.slice(text.indexOf('@media(max-width:580px)'));
+    // the languages have their own row, name, contact and buttons stay on one line
+    assert.match(phone, /\.sub\{display:block/, name);
+    assert.match(phone, /\.info>span\{[^}]*white-space:nowrap/, name);
+    assert.match(phone, /\.card \.go\{float:none/, name);
+    assert.ok(text.includes('.info a{white-space:nowrap}'), name);
+    // a link that only some languages show must come after the route button
+    assert.ok(text.indexOf('{{T_keep}}') > text.indexOf('<div class="info">', text.indexOf('class="tabs"')), name);
   }
 });
 test('card, panel and buttons leave room for each other', () => {
