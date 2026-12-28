@@ -21,9 +21,9 @@ const P = {
     js: '{ max: [35, 45, 15, 5], ver: [[0.55, CAT.ver.slots[0].use], [0.3, { bakery: 1, pastry: 0.5 }], [0.1, CAT.ver.slots[2].use], [0.1, CAT.ver.slots[3].use]] }' },
 };
 const ids = Object.keys(P);
-// Vier Farben, die auch bei Rot-Gruen- und Blau-Gelb-Schwaeche auseinanderzuhalten
+// Vier Farben aus dem Set "Petroff 10" (arXiv 2107.02270, auch in Matplotlib), die auch bei Rot-Gruen- und Blau-Gelb-Schwaeche auseinanderzuhalten
 // sind. test.mjs rechnet das nach. SHADE faerbt Punktzahlen, je dunkler desto besser.
-const CATS = [['san', '#00566A'], ['ver', '#8B2FC9'], ['gas', '#4798DB'], ['att', '#D0700F']];
+const CATS = [['san', '#BD1F01'], ['ver', '#832DB6'], ['gas', '#3F90DA'], ['att', '#E76300']];
 const SHADE = [[80, '#0B4453'], [60, '#17697A'], [40, '#2C7F8E'], [20, '#8CBFC6'], [0, '#BFD9DC']];
 
 // Einstellungen einer Karte. chip: Darstellung der Sterne an der Bubble,
@@ -49,11 +49,10 @@ const DRAW = String.raw`
   function deco(st, chip) {
     var n = Math.min(5, parseInt(st, 10) || 1), i, s = '';
     function sign(bg, fg, star) {
-      var two = st.length > 1, w = two ? 15.5 : 13.5;
-      return '<rect x="' + -w + '" y="16" width="' + 2 * w + '" height="24" rx="10" fill="' + bg + '" stroke="#fff" stroke-width="2"/>' +
-             spike(two ? 8.4 : 6, 32, two ? 4.6 : 5.2, 2.2) + ' fill="' + star + '"/>' + say(two ? -4.4 : -5, 36.5, two ? 11.5 : 12.5, fg, st);
+      return '<rect x="-14.5" y="23.5" width="29" height="15.5" rx="7.75" fill="' + bg + '" stroke="#fff" stroke-width="2"/>' +
+             spike(6, 31.6, 5.2, 2.2) + ' fill="' + star + '"/>' + say(st.length > 1 ? -4 : -5, 35.8, 12.5, fg, st);
     }
-    if (chip === 1) return [spike(0, 0, 41, 21) + ' fill="' + GOLD + '" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>' + sign(GOLD, PETROL, PETROL), ''];
+    if (chip === 1) return [spike(0, 0, 37, 22) + ' fill="' + GOLD + '" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>' + sign(GOLD, PETROL, PETROL), ''];
     if (chip === 2) {
       for (i = 0; i < n; i++) s += spike((i - (n - 1) / 2) * 10, 31, 5, 2.2) + ' fill="' + GOLD + '"/>';
       return ['', '<rect x="' + (-5 * n - 4) + '" y="23" width="' + (10 * n + 8) + '" height="15" rx="7.5" fill="' + INK + '" stroke="#fff" stroke-width="2"/>' + s];
@@ -171,7 +170,7 @@ ${DRAW}
   function seal(p) {
     var R = 20.5, C = 2 * Math.PI * R, o = 0, s = '', D = p.st ? deco(p.st, CHIP) : ['', ''];
     p.r_sb = D[0]; p.r_sf = D[1];
-    var m = p.st ? 43 : 26;
+    var m = p.st ? 40 : 26;
     Object.keys(CAT).forEach(function (k) {
       var L = C * CAT[k].max / 100, w = L - 2, f = w * Math.min(1, p['score_' + k] / CAT[k].max);
       function arc(c, l) {
@@ -286,7 +285,7 @@ function ring(n) {
     const m = P[ids[n]].max[i], L = C * m / 100, w = L - 2, off = (-o).toFixed(1); o += L;
     return `<circle r="${R}" stroke="#dde3e6" stroke-dasharray="${w.toFixed(1)} 130" stroke-dashoffset="${off}"/>{% if tags.s${n}_${k} > 0 %}<circle r="${R}" stroke="${c}" stroke-dasharray="{{tags.s${n}_${k} | times: ${(w / m).toFixed(4)} | round: 1}} 130" stroke-dashoffset="${off}"/>{% endif %}`;
   }).join('');
-  return `<svg class="only q${n}" viewBox="-43 -43 86 86" width="62" height="62">{{tags.r_sb}}<circle r="25" fill="#fff"/><g transform="rotate(-90)" fill="none" stroke-width="6">${arcs}</g><circle r="15.5" fill="{% if tags.s${n} >= 80 %}${SHADE[0][1]}{% elsif tags.s${n} >= 60 %}${SHADE[1][1]}{% elsif tags.s${n} >= 40 %}${SHADE[2][1]}{% elsif tags.s${n} >= 20 %}${SHADE[3][1]}{% else %}${SHADE[4][1]}{% endif %}"/><text y="5.8" text-anchor="middle" font-weight="700" font-size="{% if tags.s${n} > 99 %}14{% else %}16.5{% endif %}" fill="{% if tags.s${n} < 40 %}#17262e{% else %}#fff{% endif %}">{{tags.s${n}}}</text>{{tags.r_sf}}</svg>`;
+  return `<svg class="only q${n}" viewBox="-40 -40 80 80" width="60" height="60">{{tags.r_sb}}<circle r="25" fill="#fff"/><g transform="rotate(-90)" fill="none" stroke-width="6">${arcs}</g><circle r="15.5" fill="{% if tags.s${n} >= 80 %}${SHADE[0][1]}{% elsif tags.s${n} >= 60 %}${SHADE[1][1]}{% elsif tags.s${n} >= 40 %}${SHADE[2][1]}{% elsif tags.s${n} >= 20 %}${SHADE[3][1]}{% else %}${SHADE[4][1]}{% endif %}"/><text y="5.8" text-anchor="middle" font-weight="700" font-size="{% if tags.s${n} > 99 %}14{% else %}16.5{% endif %}" fill="{% if tags.s${n} < 40 %}#17262e{% else %}#fff{% endif %}">{{tags.s${n}}}</text>{{tags.r_sf}}</svg>`;
 }
 
 function score(n, id) {
@@ -399,7 +398,7 @@ function layers() {
       L.push({ id: 'camp-seal', type: 'symbol', minzoom: 9.8, filter: ['has', 'pt'],
         layout: { 'icon-image': ['get', 'img'], 'icon-size': ['interpolate', ['linear'], ['zoom'], 10, size(0.42, 0.78), 12, size(0.52, 0.96), 16, size(0.66, 1.15)], ...over, 'symbol-sort-key': ['get', 'score'] },
         paint: { 'icon-opacity': ['interpolate', ['linear'], ['zoom'], 9.8, 0, 10.2, 1] } });
-      l.layout['text-offset'] = ['case', ['has', 'st'], ['literal', [0, 3.5]], ['literal', [0, 2.4]]];
+      l.layout['text-offset'] = ['case', ['has', 'st'], ['literal', [0, 3.3]], ['literal', [0, 2.4]]];
     }
     L.push(l);
   }
@@ -431,7 +430,7 @@ function control(id) {
   const arcs = CATS.map(([, c], i) => { const L = C * P[id].max[i] / 100, a = (col, f) => `<circle r="20.5" stroke="${col}" stroke-dasharray="${((L - 2) * f).toFixed(1)} 130" stroke-dashoffset="${(-o).toFixed(1)}"/>`, s = a('#dde3e6', 1) + a(c, [1, 0.6, 0.8, 0.5][i]); o += L; return s; }).join('');
   const dot = (c, w) => `<span class="n"><i style="background:${c}"></i>${w}</span> `;
   const body = l => { const T = PANEL[l], n = k => P[k].n[LANGS.indexOf(l)]; return `<div class="lang l-${l}"><div class="s">${ids.map(k => k === id ? `<b>${n(k)}</b>` : `<a href="${link(k, '', l)}">${n(k)}&nbsp;↗</a>`).join('')}</div>
-<div class="h">${T[1]}</div><div class="l"><svg viewBox="-43 -43 86 86" width="80" height="80">${deco('4', cur.chip)[0]}<circle r="25" fill="#fff"/><g transform="rotate(-90)" fill="none" stroke-width="6">${arcs}</g><circle r="15.5" fill="${SHADE[1][1]}"/><text y="5.8" text-anchor="middle" font-weight="700" font-size="16.5" fill="#fff">76</text>${deco('4', cur.chip)[1]}</svg><div>
+<div class="h">${T[1]}</div><div class="l"><svg viewBox="-40 -40 80 80" width="76" height="76">${deco('4', cur.chip)[0]}<circle r="25" fill="#fff"/><g transform="rotate(-90)" fill="none" stroke-width="6">${arcs}</g><circle r="15.5" fill="${SHADE[1][1]}"/><text y="5.8" text-anchor="middle" font-weight="700" font-size="16.5" fill="#fff">76</text>${deco('4', cur.chip)[1]}</svg><div>
 <b>${T[2]}</b> ${T[3]}<br><b>${T[4]}</b> ${CATS.map(([k, c]) => dot(c, word(l, k))).join('')}<br>${T[5]}<br><b>${T[6]}</b> ${T[9]}<br><span class="n sc">0 ${SHADE.toReversed().map(([, c]) => `<i style="background:${c}"></i>`).join('')} 100</span><br><b>${T[7]}</b> ${T[8]}<br><b>${FAR[l][0]}</b> ${FAR[l][1][cur.fern - 1]}</div></div><div class="x">${T[11]}</div>
 <div class="pick">${LANGS.map(x => `<label for="b-${x}" class="l-${x}">${x.toUpperCase()}</label>`).join('')}</div></div>`; };
   const html = `<div class="maplibregl-ctrl maplibregl-ctrl-group p">${LANGS.map((l, i) => `<input class="r L-${l}" type="radio" name="b" id="b-${l}"${l === (cur.lang === 'auto' ? 'en' : cur.lang) ? ' checked' : ''}>`).join('')}<details><summary>${LANGS.map((l, i) => `<span class="lang l-${l}">${PANEL[l][0]}: <b>${P[id].n[i]}</b></span>`).join('')}</summary>${LANGS.map(body).join('')}</details>

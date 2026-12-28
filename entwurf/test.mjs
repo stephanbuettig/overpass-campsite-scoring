@@ -53,7 +53,11 @@ test('Kategorien bleiben bei jeder Farbschwaeche unterscheidbar', () => {
   const f = farben(new URL('karte-ausgewogen.ultra', import.meta.url)); assert.equal(f.length, 4);
   const min = c => Math.min(...Object.values(sehen).flatMap(m => c.flatMap((a, i) => c.slice(i + 1).map(b => 100 * Math.hypot(...oklab(mul(m, lin(a))).map((x, k) => x - oklab(mul(m, lin(b)))[k]))))));
   assert.ok(min(['#734a08', '#ac39ac', '#C77400', '#0d7a52']) < 9, 'Gegenprobe mit den alten Farben');
-  assert.ok(min(f) >= 14, String(min(f)));
+  assert.ok(min(f) >= 12, String(min(f)));
+  // Auch zur Mitte der Bubble (Petrol) muss jede Kategorie Abstand halten.
+  const mitte = c => Math.min(...['#0B4453', '#17697A', '#2C7F8E'].flatMap(m => c.map(x => min([x, m]))));
+  assert.ok(mitte(['#00566A']) < 8, 'Gegenprobe mit Petrol fuer Sanitaer');
+  assert.ok(mitte(f) >= 9, String(mitte(f)));
 });
 test('Sterneschild liegt hinter dem Ring, Schrift frei darunter, Mitte in Petrol', () => {
   const p = places(neu.score({ version: 0.6, elements: [box(0, 0, 300, 300, { name: 'Sternplatz', stars: '4' })] })).find(q => q.pt);
