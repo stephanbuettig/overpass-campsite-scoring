@@ -30,7 +30,7 @@ Or open any of them and drag the map. It asks again for the new view. A region t
 > [!TIP]
 > `TypeError: Failed to fetch` means the public Overpass server did not answer. Wait a few seconds and reload.
 
-## Read the map
+## <img src="assets/favicon.svg" width="28" alt=""> Read the map
 
 ![The four zoom stages](images/zoom-stages.png)
 

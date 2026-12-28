@@ -403,18 +403,19 @@ function control(id) {
 <div class="h">${T[1]}</div><div class="l"><svg viewBox="-40 -40 80 80" width="76" height="76">${deco('4')}<circle r="25" fill="#fff"/><g transform="rotate(-90)" fill="none" stroke-width="6">${arcs}</g><circle r="15.5" fill="${SHADE[1][1]}"/><text y="5.8" text-anchor="middle" font-weight="700" font-size="16.5" fill="#fff">76</text></svg><div>
 <b>${T[2]}</b> ${T[3]}<br><b>${T[4]}</b> ${CATS.map(([k, c]) => dot(c, word(l, k))).join('')}<br>${T[5]}<br><b>${T[6]}</b> ${T[9]}<br><span class="n sc">0 ${SHADE.toReversed().map(([, c]) => `<i style="background:${c}"></i>`).join('')} 100</span><br><b>${T[7]}</b> ${T[8]}<br><b>${FAR[l][0]}</b> ${FAR[l][1]}</div></div><div class="x">${T[11]}</div>
 <div class="pick">${LANGS.map(x => `<label for="b-${x}" class="l-${x}">${x.toUpperCase()}</label>`).join('')}</div></div>`; };
-  const html = `<div class="maplibregl-ctrl maplibregl-ctrl-group p">${LANGS.map((l, i) => `<input class="r L-${l}" type="radio" name="b" id="b-${l}"${l === (cur.lang === 'auto' ? 'en' : cur.lang) ? ' checked' : ''}>`).join('')}<details><summary>${LANGS.map((l, i) => `<span class="lang l-${l}">${PANEL[l][0]}: <b>${P[id].n[i]}</b></span>`).join('')}</summary>${LANGS.map(body).join('')}</details>
+  const html = `<div class="maplibregl-ctrl maplibregl-ctrl-group p">${LANGS.map((l, i) => `<input class="r L-${l}" type="radio" name="b" id="b-${l}"${l === (cur.lang === 'auto' ? 'en' : cur.lang) ? ' checked' : ''}>`).join('')}<details><summary><img src="${LOGO}" width="26" height="26" alt="">${LANGS.map((l, i) => `<span class="lang l-${l}">${PANEL[l][0]}: <b>${P[id].n[i]}</b></span>`).join('')}</summary>${LANGS.map(body).join('')}</details>
 <a class="re" href="https://overpass-ultra.us/#run&amp;query=url:${RAW}${cur.self}">↻&nbsp;${LANGS.map(l => `<span class="lang l-${l}">${PANEL[l][10]}</span>`).join('')}&nbsp;↗</a><span class="f5">(F5)</span></div>`;
   const css = `.p{padding:3px;border-radius:12px;font:13px/1.5 system-ui,sans-serif;color:#17262e;max-width:min(390px,calc(100vw - 20px));max-height:calc(100vh - 60px);overflow:auto}.r{position:absolute;opacity:0;pointer-events:none}.lang{display:none}
 ${LANGS.map(l => `.L-${l}:checked~details .lang.l-${l}{display:block}.L-${l}:checked~details summary .lang.l-${l},.L-${l}:checked~.re .lang.l-${l}{display:inline}.L-${l}:checked~details .pick .l-${l}{background:#eef1f3;color:#17262e}`).join('')}
-summary{padding:7px 11px;cursor:pointer;font-size:14px;border-radius:9px}summary:hover{background:#eef1f3}.s{display:flex;flex-wrap:wrap;gap:3px;padding:4px 7px}.s a,.s b{padding:7px 10px;border-radius:8px;color:inherit;text-decoration:none;font-weight:600;background:#eef1f3}.s b{background:${SHADE[0][1]};color:#fff}.s a:hover{background:#d9e0e4}
+summary{padding:7px 11px;cursor:pointer;font-size:14px;border-radius:9px}summary:hover{background:#eef1f3}summary img{vertical-align:middle;margin:-3px 7px -1px 3px}.s{display:flex;flex-wrap:wrap;gap:3px;padding:4px 7px}.s a,.s b{padding:7px 10px;border-radius:8px;color:inherit;text-decoration:none;font-weight:600;background:#eef1f3}.s b{background:${SHADE[0][1]};color:#fff}.s a:hover{background:#d9e0e4}
 .h{font-weight:600;padding:8px 11px 2px}.l{display:flex;gap:12px;padding:2px 11px 6px;font-size:12.5px;line-height:1.65}.l svg{flex:none}.n{white-space:nowrap}.l i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 2px}.l .sc i{width:22px;margin:0;border-radius:0}.re{display:inline-block;padding:5px 11px 7px;color:#0a58a8;font-weight:600;font-size:13.5px}@media(hover:none){.f5{display:none}}.f5{color:#43555f;padding-right:10px}.x{padding:2px 11px 8px;font-size:12.5px}.pick{display:flex;gap:1px;padding:2px 5px 6px;font-size:11.5px;font-weight:600}.pick label{padding:4px 8px;border-radius:5px;cursor:pointer;color:#4c5f69}
 @media(max-width:640px){.p{margin-bottom:52px!important}}`;
   return { type: 'HTMLControl', position: 'bottom-left', options: { html, css } };
 }
 
-// Icon for the title and the tab.
-const ICON = 'data:image/svg+xml,' + encodeURIComponent(fs.readFileSync(path.join(ROOT, 'assets', 'favicon.svg'), 'utf8').trim());
+// Ring with tent for the title and the tab, tile with tent for the panel.
+const asset = f => 'data:image/svg+xml,' + encodeURIComponent(fs.readFileSync(path.join(ROOT, 'assets', f), 'utf8').trim());
+const ICON = asset('favicon.svg'), LOGO = asset('app-icon.svg');
 
 function map(id, lang) {
   cur = { lang, self: fileOf(id, lang) };

@@ -2,7 +2,7 @@
 
 All notable changes to this project.
 
-## v3.2.0 — unreleased
+## v3.2.0 — 2026-12-28
 
 The scores are unchanged. Compared over 356 places in Rügen, western Denmark and Lake Garda: none differs.
 
@@ -11,7 +11,7 @@ The scores are unchanged. Compared over 356 places in Rügen, western Denmark an
 - **Labels in the overview** show the best places from far away, all others are small dots.
 - **Language and scoring mode switch inside the card.** Four modes: balanced, motorhome, family, no car. `maps/` holds one map per mode and fixed language.
 - The card names the nearest hit per category, and other places under the cursor are one click away.
-- An icon for the browser tab and an app icon, in `assets/`.
+- An icon for the browser tab and an app icon, shown in the panel of the map and in the README. Files in `assets/`.
 - A panel with the legend, the modes and a link to score the visible area again.
 
 ### Fixed
