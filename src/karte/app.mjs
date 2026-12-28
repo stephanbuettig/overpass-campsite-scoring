@@ -8,6 +8,7 @@ import osm2geojson from 'osm2geojson-ultra';
 import { Liquid } from 'liquidjs';
 import DOMPurify from 'dompurify';
 import { TEXT, MODES, LANGS } from './text.mjs';
+import { icon, MODE_ICONS } from './icons.mjs';
 
 // Both allow use by any website. The server of the .ultra files does not.
 const SERVERS = [['https://overpass.private.coffee/api/interpreter', 30], ['https://overpass-api.de/api/interpreter', 60]];
@@ -19,6 +20,9 @@ const hash = new URLSearchParams(location.hash.slice(1));
 const browser = (navigator.languages || []).map(l => l.slice(0, 2)).find(l => LANGS.includes(l));
 let mode = MODES.includes(hash.get('mode')) ? hash.get('mode') : 'balanced';
 let lang = LANGS.includes(hash.get('lang')) ? hash.get('lang') : browser || 'en';
+// Drafts to compare, chosen in the address: &design=a, b, c or d
+document.body.dataset.design = ['a', 'b', 'c', 'd'].includes(hash.get('design')) ? hash.get('design') : 'a';
+for (const [d, s] of [['a', '#bar'], ['b', '#modes'], ['b', '#tools'], ['c', '#bar']]) if (document.body.dataset.design === d) $(s).classList.add('glass');
 let raw = null, area = null, features = [], file = null, busy = null, card = null, popup = null, turn = 0;
 
 // One .ultra file, read the way Ultra reads it
@@ -39,16 +43,26 @@ function texts() {
   document.querySelectorAll('[data-t]').forEach(e => { e.textContent = T()[e.dataset.t]; });
   $('#modes').setAttribute('aria-label', T().mode);
   document.querySelectorAll('#modes button').forEach((b, i) => {
-    b.textContent = T().modes[i];
+    b.lastChild.textContent = b.title = T().modes[i];
+    b.setAttribute('aria-label', T().modes[i]);
     b.setAttribute('aria-pressed', MODES[i] === mode);
   });
-  $('#lang').value = lang;
+  const i = MODES.indexOf(mode);
+  $('#now').innerHTML = icon(MODE_ICONS[i]) + `<span>${T().modes[i]}</span>` + icon('down');
+  $('#lang').value = lang; $('#code').textContent = lang.toUpperCase();
+  $('#help').title = T().help; $('#help').setAttribute('aria-label', T().help);
+  slide();
   $('#shut').setAttribute('aria-label', T().close);
 }
 function remember() {
   const h = new URLSearchParams(location.hash.slice(1));
   h.set('mode', mode); h.set('lang', lang);
   history.replaceState(null, '', '#' + decodeURIComponent(h.toString()));
+}
+// The marker behind the active mode glides to the next one
+function slide() {
+  const b = $('#modes [aria-pressed=true]'), s = $('#modes').style;
+  if (b) { s.setProperty('--x', b.offsetLeft + 'px'); s.setProperty('--w', b.offsetWidth + 'px'); }
 }
 const say = (key, kind = '') => { const e = $('#say'); e.textContent = key ? T()[key] : ''; e.className = kind; e.hidden = !key; };
 
@@ -98,7 +112,7 @@ function button() {
   const far = map.getZoom() < MIN_ZOOM, b = $('#load');
   b.hidden = !!busy || inside();
   b.disabled = far;
-  b.textContent = far ? T().closer : T().load;
+  b.innerHTML = (far ? '' : icon('again')) + `<span>${far ? T().closer : T().load}</span>`;
 }
 const pause = (s, signal) => new Promise((ok, no) => {
   const t = setTimeout(ok, s * 1000);
@@ -169,7 +183,7 @@ function at(point) {
 }
 const OWN = `:host{margin:0!important}:host::before,.tap,.all,.keep,.also,.pick{display:none!important}
 div:has(>div>.card){animation:none!important;width:auto!important;max-height:none!important;overflow:visible!important}
-.card .go{flex:1 1 100%!important}.sub .wide{display:inline!important}`;
+.card .go{flex:1 1 100%!important}.sub .wide{display:inline!important}.name{padding-right:36px!important}`;
 function render(f, full) {
   const host = document.createElement('div'), p = f.properties;
   host.className = 'host';
@@ -183,10 +197,12 @@ function render(f, full) {
   root.addEventListener('change', e => { const m = e.target.className.match(/\bP(\d)/); if (m) setMode(MODES[m[1]]); });
   return host;
 }
-function clear() { popup?.remove(); popup = null; $('#sheet').hidden = true; $('#inner').replaceChildren(); document.body.classList.remove('open'); }
+function clear() { popup?.remove(); popup = null; $('#sheet').hidden = true; $('#sheet').style.transform = ''; $('#inner').replaceChildren(); document.body.classList.remove('open'); }
 function close() { card = null; clear(); }
 function open(f, full, where) {
+  const still = !$('#sheet').hidden;            // same card, other mode: no second entrance
   clear();
+  $('#sheet').classList.toggle('still', still);
   card = { key: key(f.properties), full, at: where };
   const host = render(f, full);
   if (phone.matches) {
@@ -201,7 +217,7 @@ function open(f, full, where) {
 function uncover() {
   const m = $('#map').getBoundingClientRect(), pad = 10;
   if (phone.matches) {
-    const p = map.project(card.at), top = $('#bar').getBoundingClientRect().bottom + 45, low = $('#sheet').getBoundingClientRect().top - 45;
+    const p = map.project(card.at), bar = $('#bar').getBoundingClientRect(), top = (bar.top < m.height / 2 ? bar.bottom : 0) + 45, low = $('#sheet').getBoundingClientRect().top - 45;
     const y = p.y < top ? p.y - top : p.y > low ? p.y - low : 0, x = p.x < 30 ? p.x - 30 : p.x > m.width - 30 ? p.x - m.width + 30 : 0;
     if (x || y) map.panBy([x, y], { duration: 250 });
     return;
@@ -209,7 +225,7 @@ function uncover() {
   const r = popup.getElement().getBoundingClientRect(), b = $('#bar').getBoundingClientRect();
   let x = r.left < pad ? r.left - pad : r.right > m.width - pad ? r.right - m.width + pad : 0;
   let y = r.top < pad ? r.top - pad : r.bottom > m.height - pad ? r.bottom - m.height + pad : 0;
-  if (r.left - x < b.right + pad && r.right - x > b.left && r.top - y < b.bottom + pad) y = r.top - b.bottom - pad;
+  if (r.left - x < b.right + pad && r.right - x > b.left && r.top - y < b.bottom + pad) y = b.top < m.height / 2 ? r.top - b.bottom - pad : r.bottom - b.top + pad;
   if (x || y) map.panBy([x, y], { duration: 250 });
 }
 const spot = (f, e) => f.geometry.type === 'Point' ? f.geometry.coordinates.slice(0, 2) : [+f.properties.nav_lon || e.lngLat.lng, +f.properties.nav_lat || e.lngLat.lat];
@@ -227,20 +243,51 @@ map.on('click', e => {
   open(f, true, spot(f, e)); uncover();
 });
 addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
-$('#shut').onclick = close;
+$('#shut').innerHTML = icon('x'); $('#shut').onclick = close;
+$('#help').innerHTML = icon('help');
 phone.addEventListener('change', close);
 
 // ---- controls ----
-$('#modes').append(...MODES.map(m => { const b = document.createElement('button'); b.type = 'button'; b.onclick = () => setMode(m); return b; }));
+$('#modes').append(...MODES.map(m => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = icon(MODE_ICONS[MODES.indexOf(m)]) + '<span></span>'; b.onclick = () => { fold(); setMode(m); }; return b; }));
 $('#lang').append(...LANGS.map(l => new Option(l.toUpperCase(), l)));
-$('#lang').onchange = async e => { lang = e.target.value; texts(); remember(); button(); legend(); try { await draw(); } catch (x) { console.error(x); say('failed', 'bad'); } };
+$('#lang').onchange = async e => { lang = e.target.value; e.target.blur(); texts(); remember(); button(); legend(); try { await draw(); } catch (x) { console.error(x); say('failed', 'bad'); } };
 $('#load').onclick = load;
 async function legend() {
   if ($('#legend').hidden) return;
   const html = new DOMParser().parseFromString((await read(mode, lang)).doc.controls[0].options.html, 'text/html').querySelector(`details>.lang.l-${lang}`);
   $('#legend').innerHTML = DOMPurify.sanitize([...html.querySelectorAll('.h,.l,.l~.x')].map(e => e.outerHTML).join(''));
 }
-$('#help').onclick = () => { const b = $('#help'), on = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', on); $('#legend').hidden = !on; legend(); };
+const toggle = (b, box) => { const on = box.hidden; fold(); box.hidden = !on; b.setAttribute('aria-expanded', on); document.body.classList.toggle('menu', on && b.id === 'now'); };
+function fold() {
+  $('#legend').hidden = true; document.body.classList.remove('menu');
+  for (const b of ['#help', '#now']) $(b).setAttribute('aria-expanded', false);
+}
+$('#help').onclick = () => { toggle($('#help'), $('#legend')); legend(); };
+$('#now').onclick = () => { const on = !document.body.classList.contains('menu'); fold(); document.body.classList.toggle('menu', on); $('#now').setAttribute('aria-expanded', on); };
+map.on('mousedown', fold); map.on('touchstart', fold);
+// While a finger or the mouse moves the map, everything above it steps back
+let rest;
+map.on('movestart', e => { if (e.originalEvent) { clearTimeout(rest); document.body.classList.add('moving'); } });
+map.on('moveend', () => { clearTimeout(rest); rest = setTimeout(() => document.body.classList.remove('moving'), 350); });
+addEventListener('resize', slide);
+document.fonts?.ready.then(slide);
+new ResizeObserver(slide).observe($('#modes'));
+// Credits show for a few seconds, then stay behind the small i
+setTimeout(() => { const c = document.querySelector('.maplibregl-ctrl-attrib'); c?.classList.remove('maplibregl-compact-show'); c?.removeAttribute('open'); }, 6000);
+// Pull the card down to close it
+let from = null;
+$('#sheet').addEventListener('touchstart', e => { from = $('#inner').scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
+$('#sheet').addEventListener('touchmove', e => {
+  if (from === null) return;
+  const d = Math.max(0, e.touches[0].clientY - from);
+  $('#sheet').style.transition = 'none'; $('#sheet').style.transform = d > 6 ? `translateY(${d}px)` : '';
+}, { passive: true });
+$('#sheet').addEventListener('touchend', e => {
+  if (from === null) return;
+  $('#sheet').style.transition = '';
+  if (e.changedTouches[0].clientY - from > 70) close(); else $('#sheet').style.transform = '';
+  from = null;
+});
 map.on('moveend', button);
 addEventListener('hashchange', () => { const h = new URLSearchParams(location.hash.slice(1)), m = h.get('mode'); if (MODES.includes(m) && m !== mode) setMode(m); });
 here.on('geolocate', () => map.once('moveend', () => { if (!inside()) load(); }));
