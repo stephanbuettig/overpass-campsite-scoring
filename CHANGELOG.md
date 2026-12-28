@@ -2,6 +2,11 @@
 
 All notable changes to this project.
 
+## Unreleased
+
+### Added
+- **Test page** in `karte/`: the same map on a page of its own. The mode buttons at the top switch in place, in the visible area. On phones the card slides in from the bottom.
+
 ## v3.2.5 — 2026-12-28
 
 ### Changed
