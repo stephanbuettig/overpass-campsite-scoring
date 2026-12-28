@@ -37,7 +37,7 @@
 
 **The yellow star** marks a starred site, the number of stars is below.
 
-**Point at a place** for a preview, **click** for the full card, with the nearest hit per category, the facilities and a route link.
+**Point at a place** for a preview with points and facilities, **click** for the full card, with the nearest hit per category, the contact details and a route link.
 
 **Dragged the map?** *Score this area again* at the bottom left scores what you see.
 

@@ -154,7 +154,7 @@ You get hover or you get pinning, not both. The card surviving a move into it is
 
 ## Preview and full card
 
-With a mouse, pointing at a place shows a preview: name, four scores and the bar. A click on the bubble or the preview opens the full card without scrolling. Touch opens the full card at once.
+With a mouse, pointing at a place shows a preview: name, four scores, the bar with the points per category below it, and the facilities. A click on the bubble or the preview opens the full card without scrolling. Touch opens the full card at once.
 
 Ultra builds the same card for both events, so CSS makes the difference. An invisible label covers preview and bubble and ticks a checkbox. MapLibre places a card once, by its size at that moment. The card therefore starts with the height of the full one and shrinks at once, so it still fits after the click.
 

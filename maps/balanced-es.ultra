@@ -93,7 +93,8 @@ popupTemplate: |-
   @media(max-width:380px){.card .acts>a{font-size:10px}.card .go{flex-basis:28%}}
   .tap,.hint,.slim{display:none}@media(max-width:580px){.slim{display:inline}}
   @media(hover:hover){@keyframes room{from{min-height:300px}}div:has(>div>.card>.full){animation:room 10ms}.hint{color:#5d6e77;font-size:11px;margin-top:5px}
-  div:has(>div>.card):not(:has(.full:checked)){overflow:visible!important}div:has(>div>.card):not(:has(.full:checked)) .tabs~.grid,div:has(>div>.card):not(:has(.full:checked)) .tabs~.acts,div:has(>div>.card):not(:has(.full:checked)) .tabs~.chips,div:has(>div>.card):not(:has(.full:checked)) .tabs~.info,div:has(>div>.card):not(:has(.full:checked)) .grid{display:none}
+  div:has(>div>.card):not(:has(.full:checked)){overflow:visible!important}div:has(>div>.card):not(:has(.full:checked)) .tabs~.acts,div:has(>div>.card):not(:has(.full:checked)) .tabs~.info,div:has(>div>.card):not(:has(.full:checked)) .d{display:none}
+  div:has(>div>.card):not(:has(.full:checked)) .grid{grid-template-columns:repeat(4,auto);justify-content:space-between;gap:0 6px;margin:5px 0 7px}div:has(>div>.card):not(:has(.full:checked)) .g{display:block;white-space:nowrap;font-size:11.5px}div:has(>div>.card):not(:has(.full:checked)) .g i{display:inline-block}div:has(>div>.card):not(:has(.full:checked)) .g span{display:block;margin:0 0 0 13px;font-size:12px}div:has(>div>.card):not(:has(.full:checked)) .g b{font-size:14px}
   div:has(>div>.card):not(:has(.full:checked)) :is(.tap,.hint){display:block}.tap{position:absolute;inset:-26px -22px;z-index:2;cursor:pointer}}
   .r:focus-visible~.body .tabs,.r:focus-visible~.body .pick{outline:2px solid #1d6fd1}{% if tags.score %}{% unless tags.pt %}div:has(>.k-{{id}}p)~div:has(>.k-{{id}}){display:none}{% endunless %}{% endif %}</style>
     <input class="r w" type="radio" name="w" id="w-{{K}}">
