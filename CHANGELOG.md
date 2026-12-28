@@ -8,6 +8,11 @@ All notable changes to this project.
 - **Test page** in `karte/`: the same map on a page of its own. The mode buttons at the top switch in place, in the visible area. On phones the card slides in from the bottom.
 - Test page: lighter look with one chip per mode. The bar slides away while the map moves, the card closes with a cross or by pulling it down.
 
+## v3.2.7 — 2026-12-28
+
+### Changed
+- The preview on pointing also shows the points per category, side by side below the bar, and the facilities. Route, contact and the nearest hits follow on a click.
+
 ## v3.2.6 — 2026-12-28
 
 ### Changed

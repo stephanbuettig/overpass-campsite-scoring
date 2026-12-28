@@ -143,7 +143,10 @@ test('pointing shows a preview, a click the full card, touch the full card at on
     // everything about the preview is limited to devices that can hover
     const i = text.indexOf('@media(hover:hover){@keyframes room'), hover = text.slice(i, text.indexOf('\n.r:focus-visible', i));
     assert.ok(i > 0, name);
-    for (const s of ['.grid', '.acts', '.chips', '.info']) assert.ok(hover.includes(`:not(:has(.full:checked)) .tabs~${s}`), `${name}: ${s}`);
+    for (const s of ['.acts', '.info', '.grid', '.chips']) assert.equal(hover.includes(`:not(:has(.full:checked)) .tabs~${s}`), s === '.acts' || s === '.info', `${name}: ${s}`);
+    // points per category side by side, the nearest hit only after the click
+    assert.match(hover, /\.grid\{grid-template-columns:repeat\(4,auto\)/, name);
+    assert.ok(hover.includes(':not(:has(.full:checked)) .d{display:none}'), name);
     // MapLibre measures once, so the full height is reserved when the card opens
     assert.ok(hover.includes('from{min-height:300px}') && hover.includes('animation:room'), name);
     assert.ok(text.includes('class="r full" type="checkbox" id="f-{{K}}"') && text.includes('class="tap" for="f-{{K}}"'), name);
