@@ -7,7 +7,7 @@ All notable changes to this project.
 ### Fixed
 - The two buttons at the top of the README were no longer links. With v3.1.0 the URL grew to 34 000 characters, and GitHub drops a link beyond about 32 000. The file header now holds only the essentials, the rest was in `docs/` already. `npm run verify` checks the length.
 
-- **The map often failed with `TypeError: Failed to fetch`.** It used `overpass.openstreetmap.fr`, which answers unreliably and does not allow websites in its terms. The map now uses `overpass.private.coffee`, which allows any project. Query, scores and appearance are unchanged.
+- **The map often failed with `TypeError: Failed to fetch`.** It used `overpass.openstreetmap.fr`, which answers unreliably and does not allow websites in its terms. The map now uses `overpass.private.coffee`, which allows any project. It can be busy too, then the map says so and a reload helps. Query, scores and appearance are unchanged.
 
 ## v3.1.0 — 2026-12-28
 

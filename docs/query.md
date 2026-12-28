@@ -109,7 +109,16 @@ The map uses `https://overpass.private.coffee/api/interpreter`. Its operator all
 
 **Do not go back to `overpass.openstreetmap.fr`.** Its [terms](https://overpass.openstreetmap.fr/k/) reserve it for contributing to OSM and say "Do not build any apps or websites that use this API". On 28 December 2026 it also answered the same query with 200, 404, 405 and 502 in turn. Those errors carry no CORS headers, so the visitor sees `TypeError: Failed to fetch`.
 
-`overpass-api.de` discourages use by websites. The VK Maps instance allows any project, but took 6 to 10 seconds and answered every third request with a 504 in a short test.
+`overpass-api.de` discourages use by websites. The VK Maps instance `https://maps.vk.com/osm/tools/overpass/api/interpreter` allows any project too and is run by a Russian company.
+
+Short test on 28 December 2026 from a data centre with a shared address, the start view, 5 to 11 seconds between requests. Both servers were busy, a home connection may fare better:
+
+| Server | Answered | Time when answered |
+|---|---|---|
+| `overpass.private.coffee` | 8 of 22 | 1.6 to 4.2 s |
+| `maps.vk.com` | 13 of 19 | 4.7 to 16.8 s |
+
+A smaller declared `timeout` and `maxsize` made no difference. When private.coffee is busy, the visitor reads that the server is too busy and to wait, and can reload.
 
 ### Earlier measurement
 
