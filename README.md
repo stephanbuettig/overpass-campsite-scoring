@@ -1,52 +1,68 @@
-<img src="assets/app-icon.svg" width="96" alt="">
+<h1 align="center">
+  <a href="https://stephanbuettig.github.io/overpass-campsite-scoring/?lang=en"><img src="images/banner.png" alt="Campsite Scoring. Shower, bakery and playground within walking distance?"></a>
+</h1>
 
-# Campsite Scoring
+<p align="center">
+  <b>Every campsite gets 0 to 100 points for what lies around it.</b><br>
+  See at a glance where you can walk to a shower, a bakery or a playground, anywhere in the world.
+</p>
 
-**Which campsite has a shower, a bakery and a playground within walking distance? This map shows it at a glance, anywhere in the world.**
+<p align="center">
+  <a href="https://stephanbuettig.github.io/overpass-campsite-scoring/?lang=en"><img src="assets/buttons/open.svg" height="44" alt="Open the map"></a>
+  <a href="https://stephanbuettig.github.io/overpass-campsite-scoring/?lang=de"><img src="assets/buttons/de.svg" height="38" alt="Deutsch"></a>
+  <a href="https://stephanbuettig.github.io/overpass-campsite-scoring/?lang=fr"><img src="assets/buttons/fr.svg" height="38" alt="Français"></a>
+  <a href="https://stephanbuettig.github.io/overpass-campsite-scoring/?lang=es"><img src="assets/buttons/es.svg" height="38" alt="Español"></a>
+  <a href="https://stephanbuettig.github.io/overpass-campsite-scoring/?lang=it"><img src="assets/buttons/it.svg" height="38" alt="Italiano"></a>
+</p>
 
-[![Open the map][badge-map]](https://overpass-ultra.us/#run&map&m=11.00/56.0000/8.2000&query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/campsite-scoring.ultra) [![Edit the source][badge-edit]](https://overpass-ultra.us/#run&m=11.00/56.0000/8.2000&query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/campsite-scoring.ultra)
+<p align="center">
+  <sub>Opens at your location, if you allow it. Or start here: <a href="https://overpass-ultra.us/#run&amp;map&amp;m=11.00/56.0000/8.2000&amp;query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/campsite-scoring.ultra">Danish west coast</a> &nbsp;·&nbsp; <a href="https://overpass-ultra.us/#run&amp;map&amp;m=10.80/54.4200/13.5500&amp;query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/campsite-scoring.ultra">Rügen</a> &nbsp;·&nbsp; <a href="https://overpass-ultra.us/#run&amp;map&amp;m=10.80/53.4200/12.7000&amp;query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/campsite-scoring.ultra">Müritz lakes</a> &nbsp;·&nbsp; <a href="https://overpass-ultra.us/#run&amp;map&amp;m=10.80/45.6500/10.7000&amp;query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/campsite-scoring.ultra">Lake Garda</a> &nbsp;·&nbsp; <a href="https://overpass-ultra.us/#run&amp;map&amp;m=11.00/43.1400/6.3600&amp;query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/campsite-scoring.ultra">French Riviera</a></sub>
+</p>
 
-[![Hvide Sande harbour with its pitches and everything around them](images/hero.png)](https://overpass-ultra.us/#run&map&m=14.60/55.9985/8.1270&query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/campsite-scoring.ultra)
-
-- **Every place gets 0 to 100 points** for what lies around it: sanitary, food supply, eating out, attractions.
-- **Nothing is filtered away.** Good places are large, thin ones are small.
-- **Gaps are shown as gaps.** The card tells you what nobody has recorded yet.
-- **No account, no app, no server of your own.** The map runs in [Overpass Ultra][ultra] on live OpenStreetMap data.
-
-## Start where you want to go
-
-| Region | |
-|---|---|
-| Danish west coast | [open](https://overpass-ultra.us/#run&map&m=11.00/56.0000/8.2000&query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/campsite-scoring.ultra) |
-| Rügen, Baltic Sea | [open](https://overpass-ultra.us/#run&map&m=10.80/54.4200/13.5500&query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/campsite-scoring.ultra) |
-| Müritz lakes | [open](https://overpass-ultra.us/#run&map&m=10.80/53.4200/12.7000&query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/campsite-scoring.ultra) |
-| Lake Garda | [open](https://overpass-ultra.us/#run&map&m=10.80/45.6500/10.7000&query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/campsite-scoring.ultra) |
-| French Riviera | [open](https://overpass-ultra.us/#run&map&m=11.00/43.1400/6.3600&query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/campsite-scoring.ultra) |
-
-Or open any of them, drag the map to where you want to go and reload the page (F5). Dragging alone loads nothing new. A region takes about a second, a whole country about three.
+<br>
 
 ![The middle of Denmark in one view, labels with the score for the best places, dots for the others](images/map-example.png)
 
-> [!TIP]
-> `TypeError: Failed to fetch` means the public Overpass server did not answer. Wait a few seconds and reload.
+- **Nothing is filtered away.** Good places stand out, thin ones stay visible.
+- **Gaps are shown as gaps.** The card tells you what nobody has recorded yet.
+- **No account, no app.** The map runs in [Overpass Ultra][ultra] on live OpenStreetMap data.
 
-## <img src="assets/favicon.svg" width="28" alt=""> Read the map
+## <img src="assets/favicon.svg" width="26" alt=""> Read the map
+
+<img src="images/legend.png" width="390" align="right" alt="The legend of the map. Number: points out of 100. Ring: red sanitary, purple food supply, blue eating out, orange attractions. Centre: petrol, the darker the more points. Yellow star: a starred site with the number of stars below.">
+
+**The number is the score.** The darker the centre, the more points.
+
+**The ring shows where the points come from.** Long arcs weigh more, a full arc is fully met. The colours stay apart with colour vision deficiency.
+
+**The yellow star** marks a starred site, the number of stars is below.
+
+**Point at a place** to open its card, with the nearest hit per category, the facilities and a route link.
+
+**Dragged the map?** Reload the page (F5) to score the new area.
+
+<br clear="right">
 
 ![The four zoom stages](images/zoom-stages.png)
 
-**The number is the score, the ring shows where it comes from.** Long arcs weigh more, a full arc is fully met. The darker the centre, the more points. The colours stay apart with red-green and blue-yellow colour vision deficiency.
-
-<img src="images/legend.png" width="400" alt="The legend of the map. Number: points out of 100. Ring: red sanitary, purple food supply, blue eating out, orange attractions. Centre: petrol, the darker the more points. Yellow star: a starred site with the number of stars below.">
-
-Zoomed out, labels show the best places and all others are dots. From zoom 12.3 the outlines, the names and every counted shop, shower and playground appear.
-
-**Point at a place to open its card.** It shows the score per category with the nearest hit, the facilities, a route link and what nobody has recorded yet. A cross means recorded as missing. Private, members only and permanent pitch sites are marked, never removed. Several entries for the same place count once.
-
-**Switch the language and the scoring mode right in the card.** German, English, French, Spanish and Italian, starting with the language of your browser. The link *Always in English* opens a map that keeps the language.
+### The card
 
 ![The info cards](images/info-cards.png)
 
-## How the score works
+A cross means recorded as missing. Private, members only and permanent pitch sites are marked, never removed. Several entries for the same place count once.
+
+**Language and scoring mode switch right in the card.** *Always in English* opens a map that keeps the language.
+
+## <img src="assets/favicon.svg" width="26" alt=""> How the score works
+
+Close is good. A bakery at 150 m brings full points, one at 400 m brings 60 %. The wider the slice, the more the category weighs.
+
+![How far each category reaches and how many points it brings. The same numbers are in the table below.](images/distances.svg)
+
+Only the best hit per need counts, so three taps are worth as much as one. Distances are straight lines to the nearest edge of the site, and zero inside it.
+
+<details>
+<summary><b>The same as a table, with what counts</b></summary>
 
 | Category | Max | Full points below | 60 % below | 30 % below | What counts |
 |---|---|---|---|---|---|
@@ -55,9 +71,18 @@ Zoomed out, labels show the best places and all others are dots. From zoom 12.3 
 | Eating out | 18 | 200 m | 500 m | 1000 m | the three nearest |
 | Attractions | 12 | 250 m | 550 m | 1000 m | the three nearest of different kinds |
 
-Only the best hit per need counts, so three taps are worth as much as one. Distances are straight lines to the nearest edge of the site, and zero inside it. The reasons and the measured distribution are in [docs/scoring.md](docs/scoring.md).
+The reasons and the measured distribution are in [docs/scoring.md](docs/scoring.md).
+
+</details>
 
 ### Four scoring modes
+
+![The weights of the four scoring modes as rings. The same numbers are in the table below.](images/modes.svg)
+
+The card shows all four scores of a place. Click a place, choose a mode, then *For all places* applies it to the whole map. Area and zoom stay.
+
+<details>
+<summary><b>The modes as a table</b></summary>
 
 | Mode | Sanitary | Food supply | Eating out | Attractions | |
 |---|---|---|---|---|---|
@@ -66,17 +91,20 @@ Only the best hit per need counts, so three taps are worth as much as one. Dista
 | Family | 38 | 22 | 12 | 28 | playgrounds and pools count more |
 | No car | 35 | 45 | 15 | 5 | groceries and a bakery on foot |
 
-The card shows all four scores of a place. Click a place, choose a mode, then *For all places* applies it to the whole map. Area and zoom stay.
+</details>
 
-## What it does not tell you
+## <img src="assets/favicon.svg" width="26" alt=""> What it does not tell you
 
 - **The score measures surroundings, not quality.** A quiet forest site with nothing around it scores near zero. That is correct for the question this map asks.
 - **OpenStreetMap has gaps.** 63 % of the measured places carry no sanitary tag at all. A low score on thin data may just be thin data, so check what the card lists as not recorded.
 - **The server is run by volunteers** of OpenStreetMap France, without any guarantee. See [docs/query.md](docs/query.md#server-choice).
 
+> [!TIP]
+> `TypeError: Failed to fetch` means the public Overpass server did not answer. Wait a few seconds and reload.
+
 Missing something you know is there? [Add it to OpenStreetMap](https://www.openstreetmap.org/fixthemap), and every map gets better.
 
-## Make it yours
+## <img src="assets/favicon.svg" width="26" alt=""> Make it yours
 
 Open the [source in the editor](https://overpass-ultra.us/#run&m=11.00/56.0000/8.2000&query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/campsite-scoring.ultra), change the numbers at the top of the `transform` block, press *Run*. Weights, distances, categories and card language all sit there. *Share* gives you a link to your own version.
 
@@ -84,7 +112,7 @@ Open the [source in the editor](https://overpass-ultra.us/#run&m=11.00/56.0000/8
 san: { max: 45, rings: [[150, 1.0], [350, 0.6], [600, 0.3]], ... }
 ```
 
-Keep the four maxima adding to 100. The card prints them as fixed text, `npm run build` keeps both in step. More in [docs/tuning.md](docs/tuning.md).
+Keep the four maxima adding to 100. The card prints them as fixed text, `npm run build` keeps card and pictures in step. More in [docs/tuning.md](docs/tuning.md).
 
 <details>
 <summary><b>For developers: files, checks, documentation</b></summary>
@@ -94,8 +122,9 @@ campsite-scoring.ultra   the public map, built, one file with everything
 maps/                    the same for each scoring mode and language, built
 index.html               start page: location, mode and language, then the map
 src/base.ultra           rules, query, texts
-src/build.mjs            look, card, scoring modes; writes the files above
-assets/                  tab icon and app icon
+src/build.mjs            look, card, scoring modes; writes the maps
+src/graphics.mjs         distance picture, mode rings and buttons of this page
+assets/                  tab icon, app icon, buttons
 tools/                   make-link, verify, measure, load
 test/                    rules of the map, counter checks, small OSM extracts (ODbL)
 docs/                    see below
@@ -129,5 +158,3 @@ The links above load `campsite-scoring.ultra` from the `main` branch, so they al
 Map data © OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright). Code under [MIT](LICENSE).
 
 [ultra]: https://overpass-ultra.us/
-[badge-map]: https://img.shields.io/badge/▶_open_the_map-2A6675?style=for-the-badge
-[badge-edit]: https://img.shields.io/badge/edit_the_source-7A8794?style=for-the-badge

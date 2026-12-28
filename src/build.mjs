@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import * as yaml from 'js-yaml';
+import { distances, modes, button, BUTTONS } from './graphics.mjs';
 
 const ROOT = path.join(import.meta.dirname, '..');
 export const BASE = path.join(ROOT, 'src', 'base.ultra');
@@ -447,8 +448,16 @@ export function build(base = fs.readFileSync(BASE, 'utf8'), only) {
   return files;
 }
 
+// Pictures of the README that follow the rules
+export function pictures(base = fs.readFileSync(BASE, 'utf8')) {
+  const colours = Object.fromEntries(CATS);
+  const says = { balanced: 'a bit of everything', motorhome: 'dump station and water first', family: 'playgrounds and pools count more', 'no-car': 'groceries and a bakery on foot' };
+  return { 'images/distances.svg': distances(base, colours), 'images/modes.svg': modes(P, colours, says),
+    ...Object.fromEntries(Object.entries(BUTTONS).map(([k, [text, o]]) => [`assets/buttons/${k}.svg`, button(text, o)])) };
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const check = process.argv.includes('--check'), files = build();
+  const check = process.argv.includes('--check'), files = { ...build(), ...pictures() };
   let stale = 0;
   for (const [name, text] of Object.entries(files)) {
     const file = path.join(ROOT, name);
@@ -458,6 +467,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, text);
   }
-  console.log(`${Object.keys(files).length} maps, ${stale} ${check ? 'out of date' : 'written'}`);
+  console.log(`${Object.keys(files).length} files, ${stale} ${check ? 'out of date' : 'written'}`);
   process.exit(check && stale ? 1 : 0);
 }
