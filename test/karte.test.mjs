@@ -39,8 +39,9 @@ test('page: text from OpenStreetMap is cleaned before it is shown', () => {
   // everything else is an icon or a text of the page itself
   for (const s of set) assert.match(s, /^(`<div><div>\$\{)?DOMPurify\.sanitize\(|^icon\(|^\(far \? '' : icon\(/);
 });
-test('page: the close button is easy to hit and every draft is complete', () => {
+test('page: the close button is easy to hit and help and language share a chip', () => {
   const page = read('src/karte/index.html');
   assert.match(page, /#shut\{[^}]*width:30px;height:30px\}#shut::after\{content:"";position:absolute;inset:-7px\}/);
-  for (const d of 'abcd') assert.ok(page.includes(`[data-design=${d}]`) && app.includes(`'${d}'`), d);
+  assert.ok(!/data-design|design=/.test(page + app));
+  assert.match(page, /<div id="tools" class="glass"><button id="help"[^>]*><\/button><label id="pick">/);
 });

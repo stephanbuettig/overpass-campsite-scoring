@@ -7,7 +7,6 @@ const ICONS = {
   again: '<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" />',
   x: '<path d="M18 6 6 18" /><path d="m6 6 12 12" />',
   help: '<circle cx="12" cy="12" r="10" /><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5" /><path d="M12 17h.01" />',
-  down: '<path d="m6 9 6 6 6-6" />',
 };
 export const MODE_ICONS = ['scale', 'caravan', 'users', 'walk'];
 export const icon = n => `<svg class="i i-${n}" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;

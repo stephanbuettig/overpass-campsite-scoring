@@ -20,9 +20,6 @@ const hash = new URLSearchParams(location.hash.slice(1));
 const browser = (navigator.languages || []).map(l => l.slice(0, 2)).find(l => LANGS.includes(l));
 let mode = MODES.includes(hash.get('mode')) ? hash.get('mode') : 'balanced';
 let lang = LANGS.includes(hash.get('lang')) ? hash.get('lang') : browser || 'en';
-// Drafts to compare, chosen in the address: &design=a, b, c or d
-document.body.dataset.design = ['a', 'b', 'c', 'd'].includes(hash.get('design')) ? hash.get('design') : 'a';
-for (const [d, s] of [['a', '#bar'], ['b', '#modes'], ['b', '#tools'], ['c', '#bar']]) if (document.body.dataset.design === d) $(s).classList.add('glass');
 let raw = null, area = null, features = [], file = null, busy = null, card = null, popup = null, turn = 0;
 
 // One .ultra file, read the way Ultra reads it
@@ -47,11 +44,9 @@ function texts() {
     b.setAttribute('aria-label', T().modes[i]);
     b.setAttribute('aria-pressed', MODES[i] === mode);
   });
-  const i = MODES.indexOf(mode);
-  $('#now').innerHTML = icon(MODE_ICONS[i]) + `<span>${T().modes[i]}</span>` + icon('down');
   $('#lang').value = lang; $('#code').textContent = lang.toUpperCase();
   $('#help').title = T().help; $('#help').setAttribute('aria-label', T().help);
-  slide();
+  reveal();
   $('#shut').setAttribute('aria-label', T().close);
 }
 function remember() {
@@ -59,10 +54,16 @@ function remember() {
   h.set('mode', mode); h.set('lang', lang);
   history.replaceState(null, '', '#' + decodeURIComponent(h.toString()));
 }
-// The marker behind the active mode glides to the next one
-function slide() {
-  const b = $('#modes [aria-pressed=true]'), s = $('#modes').style;
-  if (b) { s.setProperty('--x', b.offsetLeft + 'px'); s.setProperty('--w', b.offsetWidth + 'px'); }
+// On phones the row of modes is wider than the screen: bring the active one
+// into view and fade the side where more is waiting
+function edges() {
+  const m = $('#modes'), rest = m.scrollWidth - m.clientWidth;
+  m.classList.toggle('left', m.scrollLeft > 4); m.classList.toggle('right', m.scrollLeft < rest - 4);
+}
+function reveal() {
+  const m = $('#modes'), b = $('#modes [aria-pressed=true]');
+  if (b) m.scrollTo({ left: b.offsetLeft - (m.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' });
+  edges();
 }
 const say = (key, kind = '') => { const e = $('#say'); e.textContent = key ? T()[key] : ''; e.className = kind; e.hidden = !key; };
 
@@ -217,7 +218,7 @@ function open(f, full, where) {
 function uncover() {
   const m = $('#map').getBoundingClientRect(), pad = 10;
   if (phone.matches) {
-    const p = map.project(card.at), bar = $('#bar').getBoundingClientRect(), top = (bar.top < m.height / 2 ? bar.bottom : 0) + 45, low = $('#sheet').getBoundingClientRect().top - 45;
+    const p = map.project(card.at), top = $('#bar').getBoundingClientRect().bottom + 45, low = $('#sheet').getBoundingClientRect().top - 45;
     const y = p.y < top ? p.y - top : p.y > low ? p.y - low : 0, x = p.x < 30 ? p.x - 30 : p.x > m.width - 30 ? p.x - m.width + 30 : 0;
     if (x || y) map.panBy([x, y], { duration: 250 });
     return;
@@ -225,7 +226,7 @@ function uncover() {
   const r = popup.getElement().getBoundingClientRect(), b = $('#bar').getBoundingClientRect();
   let x = r.left < pad ? r.left - pad : r.right > m.width - pad ? r.right - m.width + pad : 0;
   let y = r.top < pad ? r.top - pad : r.bottom > m.height - pad ? r.bottom - m.height + pad : 0;
-  if (r.left - x < b.right + pad && r.right - x > b.left && r.top - y < b.bottom + pad) y = b.top < m.height / 2 ? r.top - b.bottom - pad : r.bottom - b.top + pad;
+  if (r.left - x < b.right + pad && r.right - x > b.left && r.top - y < b.bottom + pad) y = r.top - b.bottom - pad;
   if (x || y) map.panBy([x, y], { duration: 250 });
 }
 const spot = (f, e) => f.geometry.type === 'Point' ? f.geometry.coordinates.slice(0, 2) : [+f.properties.nav_lon || e.lngLat.lng, +f.properties.nav_lat || e.lngLat.lat];
@@ -257,21 +258,15 @@ async function legend() {
   const html = new DOMParser().parseFromString((await read(mode, lang)).doc.controls[0].options.html, 'text/html').querySelector(`details>.lang.l-${lang}`);
   $('#legend').innerHTML = DOMPurify.sanitize([...html.querySelectorAll('.h,.l,.l~.x')].map(e => e.outerHTML).join(''));
 }
-const toggle = (b, box) => { const on = box.hidden; fold(); box.hidden = !on; b.setAttribute('aria-expanded', on); document.body.classList.toggle('menu', on && b.id === 'now'); };
-function fold() {
-  $('#legend').hidden = true; document.body.classList.remove('menu');
-  for (const b of ['#help', '#now']) $(b).setAttribute('aria-expanded', false);
-}
-$('#help').onclick = () => { toggle($('#help'), $('#legend')); legend(); };
-$('#now').onclick = () => { const on = !document.body.classList.contains('menu'); fold(); document.body.classList.toggle('menu', on); $('#now').setAttribute('aria-expanded', on); };
+const fold = () => { $('#legend').hidden = true; $('#help').setAttribute('aria-expanded', false); };
+$('#help').onclick = () => { const on = $('#legend').hidden; $('#legend').hidden = !on; $('#help').setAttribute('aria-expanded', on); legend(); };
 map.on('mousedown', fold); map.on('touchstart', fold);
 // While a finger or the mouse moves the map, everything above it steps back
 let rest;
 map.on('movestart', e => { if (e.originalEvent) { clearTimeout(rest); document.body.classList.add('moving'); } });
 map.on('moveend', () => { clearTimeout(rest); rest = setTimeout(() => document.body.classList.remove('moving'), 350); });
-addEventListener('resize', slide);
-document.fonts?.ready.then(slide);
-new ResizeObserver(slide).observe($('#modes'));
+$('#modes').addEventListener('scroll', edges, { passive: true });
+new ResizeObserver(reveal).observe($('#modes'));
 // Credits show for a few seconds, then stay behind the small i
 setTimeout(() => { const c = document.querySelector('.maplibregl-ctrl-attrib'); c?.classList.remove('maplibregl-compact-show'); c?.removeAttribute('open'); }, 6000);
 // Pull the card down to close it

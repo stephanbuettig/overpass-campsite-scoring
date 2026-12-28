@@ -6,7 +6,7 @@ All notable changes to this project.
 
 ### Added
 - **Test page** in `karte/`: the same map on a page of its own. The mode buttons at the top switch in place, in the visible area. On phones the card slides in from the bottom.
-- Test page: four drafts for a lighter look (`&design=a` to `d`). The bar steps back while the map moves, the card closes with a cross or by pulling it down.
+- Test page: lighter look with one chip per mode. The bar slides away while the map moves, the card closes with a cross or by pulling it down.
 
 ## v3.2.5 — 2026-12-28
 

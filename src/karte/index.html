@@ -17,40 +17,20 @@ html,body{margin:0;height:100%;overflow:hidden;font:14px/1.4 system-ui,-apple-sy
 #map{position:absolute;inset:0}
 button,select{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer;padding:0}.i{flex:none;display:block}
 .glass,#legend,#say,#load:disabled,.maplibregl-ctrl-group:not(:empty){background:var(--glass)!important;backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);box-shadow:var(--lift)!important}
-/* bar: shared parts */
-#bar{position:absolute;z-index:3;top:max(var(--edge),env(safe-area-inset-top));left:var(--edge);display:flex;align-items:center;gap:6px;transition:opacity .25s,transform .35s var(--ease)}
-#modes{position:relative;display:flex}#modes button{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;height:36px;font-weight:600;font-size:13.5px;white-space:nowrap;color:var(--soft);transition:color .2s}
-#modes button[aria-pressed=true]{color:#fff}
-#modes::before{content:"";position:absolute;left:0;top:0;width:var(--w);height:100%;transform:translateX(var(--x));background:linear-gradient(180deg,#34798a,var(--petrol));border-radius:99px;box-shadow:0 2px 6px #2a667559;transition:transform .35s var(--ease),width .35s var(--ease)}
-#tools{display:flex;align-items:center}#tools>*{height:36px;min-width:36px;display:grid;place-items:center;border-radius:99px;color:var(--soft)}
+/* bar: one chip per mode, help and language share a chip. It slides away while the map moves */
+#bar{position:absolute;z-index:3;top:max(4px,env(safe-area-inset-top));left:0;max-width:100%;display:flex;align-items:center;gap:7px;padding-right:var(--edge);pointer-events:none;transition:opacity .25s,transform .35s var(--ease)}#bar>*{pointer-events:auto}
+#modes{position:relative;display:flex;gap:7px;min-width:0;padding:6px 1px 16px var(--edge);margin-bottom:-10px;overflow:auto hidden;scrollbar-width:none;overscroll-behavior-x:contain}#modes::-webkit-scrollbar{display:none}
+#modes.right{-webkit-mask:linear-gradient(90deg,#000 calc(100% - 26px),#0000);mask:linear-gradient(90deg,#000 calc(100% - 26px),#0000)}#modes.left{-webkit-mask:linear-gradient(270deg,#000 calc(100% - 26px),#0000);mask:linear-gradient(270deg,#000 calc(100% - 26px),#0000)}#modes.left.right{-webkit-mask:linear-gradient(90deg,#0000,#000 26px calc(100% - 26px),#0000);mask:linear-gradient(90deg,#0000,#000 26px calc(100% - 26px),#0000)}
+#modes button{flex:none;display:flex;align-items:center;gap:7px;height:40px;padding:0 14px 0 11px;border-radius:99px;font-weight:600;font-size:13.5px;white-space:nowrap;background:#fffffff0;box-shadow:var(--lift);transition:background .2s,color .2s,transform .15s}#modes button .i{width:18px}#modes button:active{transform:scale(.96)}
+#modes button[aria-pressed=true]{background:linear-gradient(180deg,#34798a,var(--petrol));color:#fff}
+#tools{flex:none;display:flex;align-items:center;height:40px;padding:0 3px;border-radius:99px}#tools>*{height:36px;min-width:36px;display:grid;place-items:center;border-radius:99px;color:var(--soft)}#help[aria-expanded=true]{background:#2a66751f;color:var(--petrol)}
 #pick{position:relative;font-weight:700;font-size:12.5px}#lang{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer;font-size:16px}
 #pick:focus-within:has(:focus-visible){outline:2px solid #1d6fd1}
-#now{display:none}
-#legend{position:absolute;top:calc(100% + 8px);left:0;width:min(380px,calc(100vw - 20px));max-height:calc(100dvh - 150px);overflow:auto;border-radius:18px;padding:12px 14px;font-size:13px;animation:pop .22s var(--ease)}
+#legend{position:absolute;top:56px;left:var(--edge);width:min(380px,calc(100vw - 20px));max-height:calc(100dvh - 150px);overflow:auto;border-radius:18px;padding:12px 14px;font-size:13px;animation:pop .22s var(--ease)}
 #legend{background:#fffffff7!important}#legend .h{font-weight:700;margin:0 0 6px}#legend .l{display:flex;gap:10px}#legend svg{flex:none}#legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}#legend .n{white-space:nowrap;margin-right:4px}#legend .sc i{width:18px;margin:0;border-radius:0}#legend .x{margin-top:8px;color:var(--soft)}
 @keyframes pop{from{opacity:0;transform:translateY(-6px) scale(.98)}}
-.moving #bar{opacity:.3}
+.moving #bar{opacity:0;transform:translateY(-60px)}.moving #bar>*{pointer-events:none}
 @media(hover:hover){#modes button:not([aria-pressed=true]):hover,#tools>:hover{color:var(--petrol)}}
-/* a: one glass bar, only the active mode is spelled out on phones */
-[data-design=a] #bar{padding:4px;border-radius:99px}[data-design=a] #modes button{padding:0 13px}[data-design=a] #tools{border-left:1px solid #17262e1f;padding-left:3px}
-@media(max-width:700px){[data-design=a] #bar{right:var(--edge)}[data-design=a] #modes{flex:1}[data-design=a] #modes button{flex:1 1 0;padding:0}[data-design=a] #modes button[aria-pressed=true]{flex:0 0 auto;padding:0 14px}[data-design=a] #modes button:not([aria-pressed=true]) span{display:none}}
-/* b: one chip, the modes open on demand */
-[data-design=b] #now{display:flex;align-items:center;gap:8px;height:var(--h);padding:0 12px 0 14px;border-radius:99px;font-weight:700;color:var(--petrol)}[data-design=b] #now .i-down{width:16px;color:var(--soft);transition:transform .25s}[data-design=b].menu #now .i-down{transform:rotate(180deg)}
-[data-design=b] #tools{height:var(--h);padding:0 4px;border-radius:99px}
-[data-design=b] #modes{display:none;position:absolute;top:calc(100% + 8px);left:0;flex-direction:column;padding:6px;border-radius:18px;min-width:210px;animation:pop .22s var(--ease)}[data-design=b].menu #modes{display:flex}[data-design=b] #modes::before{display:none}
-[data-design=b] #modes button{height:44px;justify-content:flex-start;gap:12px;padding:0 12px;border-radius:12px;font-size:15px;color:var(--ink)}[data-design=b] #modes button[aria-pressed=true]{background:var(--petrol);color:#fff}
-/* c: dock at the bottom, within reach of the thumb */
-[data-design=c] #bar{top:auto;bottom:max(var(--edge),env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:5px;border-radius:22px;width:min(480px,calc(100% - 20px))}
-[data-design=c] #modes{flex:1}[data-design=c] #modes button{flex:1 1 0;min-width:0;height:48px;flex-direction:column;gap:1px;font-size:11px}[data-design=c] #modes::before{border-radius:17px}
-[data-design=c] #tools{flex-direction:column;border-left:1px solid #17262e1f;padding-left:4px}[data-design=c] #tools>*{height:24px}[data-design=c] #tools .i{width:17px}
-[data-design=c] #legend{top:auto;bottom:calc(100% + 8px)}[data-design=c] .maplibregl-ctrl-bottom-right,[data-design=c] .maplibregl-ctrl-bottom-left{bottom:68px}[data-design=c] #mid{bottom:78px}
-[data-design=c].moving #bar{opacity:.3}
-/* d: single chips in a row that slides away while the map moves */
-[data-design=d] #bar{right:0;left:0;padding:4px var(--edge) 14px;margin-top:-4px;overflow:auto hidden;scrollbar-width:none;pointer-events:none}[data-design=d] #bar>*{pointer-events:auto}[data-design=d] #bar::-webkit-scrollbar{display:none}
-[data-design=d] #modes{gap:7px}[data-design=d] #modes::before{display:none}[data-design=d] #modes button{height:38px;padding:0 14px 0 11px;border-radius:99px;color:var(--ink);background:#fffffff0;box-shadow:var(--lift)}[data-design=d] #modes button[aria-pressed=true]{background:var(--petrol);color:#fff}[data-design=d] #modes button .i{width:18px}
-[data-design=d] #tools{gap:7px;order:0}[data-design=d] #tools>*{height:38px;min-width:38px;background:#fffffff0;box-shadow:var(--lift)}
-[data-design=d] #legend{position:fixed;top:62px;left:var(--edge)}
-[data-design=d].moving #bar{opacity:0;transform:translateY(-60px)}
 /* bottom line: credits, button and zoom share one centre line */
 #mid{position:absolute;z-index:2;left:0;right:0;bottom:var(--edge);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 62px;transition:bottom .3s var(--ease),opacity .25s}
 #load,#say{height:var(--h);display:flex;align-items:center;gap:9px;border-radius:99px;padding:0 20px 0 16px;font-weight:600;font-size:14.5px;white-space:nowrap;animation:rise .35s var(--ease)}
@@ -59,7 +39,7 @@ button,select{font:inherit;color:inherit}button{border:0;background:none;cursor:
 #say{font-weight:500;padding:0 18px}#say.bad{background:#fbe3dcf2!important;color:#8c2f17;height:auto;min-height:var(--h);padding:8px 18px;white-space:normal;text-align:center}
 #say.wait::before{content:"";width:15px;height:15px;border:2px solid var(--petrol);border-right-color:transparent;border-radius:50%;animation:turn .8s linear infinite}
 @keyframes turn{to{transform:rotate(1turn)}}@keyframes rise{from{opacity:0;transform:translateY(14px)}}
-body:has(.maplibregl-compact-show) #mid{bottom:64px}[data-design=c]:has(.maplibregl-compact-show) #mid{bottom:132px}
+body:has(.maplibregl-compact-show) #mid{bottom:64px}
 .maplibregl-ctrl-bottom-right .maplibregl-ctrl{margin:0 var(--edge) var(--edge) 0}.maplibregl-ctrl-group{border-radius:16px!important;overflow:hidden}.maplibregl-ctrl-group button{width:var(--h)!important;height:var(--h)!important}.maplibregl-ctrl-group button+button{border-top:1px solid #17262e1a!important}
 .maplibregl-ctrl-bottom-left .maplibregl-ctrl{margin:0 0 20px var(--edge)}.maplibregl-ctrl-attrib{max-width:calc(100vw - 80px)}
 .maplibregl-ctrl-bottom-left,.maplibregl-ctrl-bottom-right{transition:opacity .25s}.moving .maplibregl-ctrl-bottom-right{opacity:.45}
@@ -77,7 +57,6 @@ body:has(.maplibregl-compact-show) #mid{bottom:64px}[data-design=c]:has(.maplibr
 #inner{max-height:calc(100dvh - 190px);overflow:hidden auto;overscroll-behavior:contain}#inner .host{width:100%}
 body.open #mid{display:none}
 :focus-visible{outline:2px solid #1d6fd1;outline-offset:1px}
-@media(max-width:380px){[data-design=c] #modes button{font-size:10px;letter-spacing:-.1px}}
 @media(max-height:480px) and (hover:none){#sheet{left:auto;width:min(420px,50%);top:0;border-radius:22px 0 0 22px;animation-name:side}#sheet::before{display:none}#inner{max-height:calc(100dvh - 30px)}}
 @keyframes side{from{transform:translateX(100%)}}
 @media(prefers-reduced-transparency:reduce){:root{--glass:#fff}}
@@ -87,9 +66,8 @@ body.open #mid{display:none}
 <body>
 <div id="map"></div>
 <div id="bar">
-  <button id="now" class="glass" type="button" aria-expanded="false" aria-controls="modes"></button>
   <div id="modes" role="group"></div>
-  <div id="tools"><button id="help" type="button" aria-expanded="false" aria-controls="legend"></button><label id="pick"><span id="code"></span><select id="lang" aria-label="Language"></select></label></div>
+  <div id="tools" class="glass"><button id="help" type="button" aria-expanded="false" aria-controls="legend"></button><label id="pick"><span id="code"></span><select id="lang" aria-label="Language"></select></label></div>
   <div id="legend" hidden></div>
 </div>
 <div id="mid"><div id="say" role="status" hidden></div><button id="load" type="button" hidden></button></div>

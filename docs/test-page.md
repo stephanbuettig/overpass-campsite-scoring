@@ -12,4 +12,4 @@ Measured on 2026-12-28 with the query for northern Rügen: 2 of 5 requests to `o
 
 **Differences to the map in Ultra.** Calmer base map (OpenFreeMap Liberty). No list of further facilities under the same point. The language is chosen for the whole page, not per card.
 
-**Drafts.** Four looks to compare, chosen in the address with `&design=`: `a` one glass bar (default), `b` one chip with a menu, `c` a dock at the bottom, `d` single chips. Once one is picked, the others go. Icons: [Lucide](https://lucide.dev), ISC licence.
+**Look.** One chip per mode, help and language share a chip that stays in place while the modes scroll on phones. The bar slides away while the map moves. Icons: [Lucide](https://lucide.dev), ISC licence.
