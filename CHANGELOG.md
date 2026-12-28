@@ -2,6 +2,13 @@
 
 All notable changes to this project.
 
+## v3.2.5 — 2026-12-28
+
+### Changed
+- **Preview and full card.** Pointing shows name, scores and bar, a click opens everything without scrolling. Touch opens the full card at once.
+- The card is denser on phones, so most places fit without scrolling. Route and *Reload the whole map* share one row.
+- The links to the script view are small again, at the end of the panel.
+
 ## v3.2.4 — 2026-12-28
 
 ### Changed
