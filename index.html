@@ -88,14 +88,15 @@ const T = {
 const MODES = ['balanced', 'motorhome', 'family', 'no-car'];
 const $ = s => document.querySelector(s);
 const store = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch { return null; } };
-let lang = [store('lang'), ...navigator.languages.map(l => l.slice(0, 2))].find(l => LANGS.includes(l)) || 'en';
+// ?lang=de comes first, the README links to each language that way
+let lang = [new URLSearchParams(location.search).get('lang'), store('lang'), ...navigator.languages.map(l => l.slice(0, 2))].find(l => LANGS.includes(l)) || 'en';
 let mode = MODES.includes(store('mode')) ? store('mode') : 'balanced';
 let note = 'priv';
 
 const target = view => `https://overpass-ultra.us/#run&map&m=${view}&query=url:${MAPS}${mode}-${lang}.ultra`;
 const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 
-$('.langs').append(...LANGS.map(l => el('button', { type: 'button', textContent: l.toUpperCase(), lang: l, onclick() { lang = l; store('lang', l); draw(); } })));
+$('.langs').append(...LANGS.map(l => el('button', { type: 'button', textContent: l.toUpperCase(), lang: l, onclick() { lang = l; store('lang', l); history.replaceState(null, '', location.pathname); draw(); } })));
 $('.modes').append(...MODES.map(m => el('label', {}, el('input', { type: 'radio', name: 'mode', value: m, checked: m === mode, onchange() { mode = m; store('mode', m); draw(); } }), el('b', {}), el('span', {}))));
 $('.places').append(...REGIONS.map(() => el('li', {}, el('a', {}))));
 
