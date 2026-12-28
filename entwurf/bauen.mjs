@@ -105,6 +105,8 @@ const MORE = {
   none: ['nichts in der Nähe', 'nothing nearby', 'rien à proximité', 'nada cerca', 'nulla vicino'],
   whole: ['Ganze Karte so bewerten', 'Score the whole map this way', 'Noter toute la carte ainsi', 'Puntuar así todo el mapa', 'Valuta così tutta la mappa'],
 };
+// Das Wort fuer Route steht schon in der oeffentlichen Karte.
+const ROUTE = Object.fromEntries(LANGS.map(l => [l, doc.popupTemplate.split(l === 'en' ? '{%- else -%}' : `{%- when '${l}' -%}`)[1].match(/T_route = '([^']+)'/)[1]]));
 const A = 'color:#0a58a8; font-weight:600; text-decoration:underline; white-space:nowrap;';
 
 function ring(n) {
@@ -138,6 +140,8 @@ function popup(id) {
   t = t.replace(/(assign (chip\w*) = ')[^']*'/g, (_, a, n) => a + C + { chip: ' background:#eef1f3; color:#26363f;', chipJa: ' background:#e2f1e7; color:#14512f;', chipNein: ' background:#fbe3dc; color:#8c2f17; font-weight:600;',
     chipFehlt: ' background:#fff; color:#7c4a39; box-shadow:inset 0 0 0 1px #dcc8c0;', chipStern: ' background:#fff0c7; color:#5c4300; font-weight:600;' }[n] + "'");
   t = t.replaceAll('✅&nbsp;', '✓&nbsp;').replaceAll('⚠️&nbsp;{{T_no', '✕&nbsp;{{T_no').replace('⭐&nbsp;{{tags.st}}', '★&nbsp;{{tags.st}}');
+  // Route steht unten im Rahmen. Hier trifft es das Fenster der Einrichtungen.
+  t = t.replace(/ *<a href="\{\{gmaps\}\}\{\{tags\.nav_lat[^\n]*T_route\}\}<\/span><\/a> &nbsp;\n/, '');
   // Kopf mit Ring, dann Massstaebe, Balken, naechste Ziele.
   const a = t.indexOf('<div style="max-width:320px;'), chips = '<div style="margin-top:8px; line-height:2.1;">', b = t.indexOf(chips);
   if (a < 0 || b < a) throw Error('Kopf der Karte nicht gefunden');
@@ -159,8 +163,7 @@ function popup(id) {
   t = t.replaceAll('color:#777; font-size:11px;', 'color:#4c5f69; font-size:11.5px;').replaceAll('margin-top:7px; color:#555;', 'margin-top:5px; color:#4c5f69; font-size:11.5px;');
   // Fuss: Route als Knopf, der Rest als Verweise.
   const f = t.lastIndexOf('<div style="margin-top:8px; padding-top:6px;'), g = t.lastIndexOf('{% endif %}');
-  const foot = `<div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-top:11px;">
-      <a href="{{gmaps}}{{tags.nav_lat}},{{tags.nav_lon}}" style="background:#17262e; color:#fff; font-weight:600; text-decoration:none; padding:8px 14px; border-radius:7px;">🧭&nbsp;{{T_route}}</a>
+  const foot = `<div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; margin-top:9px;">
       {% if tags.website %}<a href="{{tags.website}}" style="${A}">{{T_website}}</a>{% endif %}
       {% if tags.phone %}<a href="tel:{{tags.phone}}" style="${A}">{{tags.phone}}</a>{% endif %}
       {% if tags.email %}<a href="mailto:{{tags.email}}" style="${A}">{{T_email}}</a>{% endif %}
@@ -169,11 +172,11 @@ function popup(id) {
   </div>
   `;
   t = t.slice(0, f) + foot + t.slice(g);
-  const css = `.card{width:300px;max-width:100%;font:12.5px/1.4 system-ui,sans-serif;color:#17262e}.r{position:absolute;opacity:0;pointer-events:none}.only,.lang{display:none}
-${LANGS.map(l => `.L-${l}:checked~.lang.l-${l}{display:block}.L-${l}:checked~.pick .l-${l}{background:#17262e;color:#fff}.L-${l}:focus-visible~.pick .l-${l}{outline:3px solid #1d6fd1;outline-offset:1px}`).join('')}
+  const css = `.card{width:300px;max-width:100%;font:12.5px/1.4 system-ui,sans-serif;color:#17262e}.r{position:absolute;opacity:0;pointer-events:none}.only,.lang,.go span{display:none}.lang{max-height:calc(50vh - 95px);min-height:150px;overflow:auto;scrollbar-width:thin}
+${LANGS.map(l => `.L-${l}:checked~.lang.l-${l}{display:block}.L-${l}:checked~.pick .l-${l}{background:#eef1f3;color:#17262e}.L-${l}:checked~.pick .w-${l}{display:inline}.L-${l}:focus-visible~.pick .l-${l}{outline:3px solid #1d6fd1;outline-offset:1px}`).join('')}
 ${ids.map((_, n) => `.P${n}:checked~.lang .q${n}{display:block}.P${n}:checked~.lang .in.q${n}{display:inline}.P${n}:checked~.lang .t${n}{background:#17262e;color:#fff}.P${n}:focus-visible~.lang .t${n}{outline:3px solid #1d6fd1;outline-offset:-3px}`).join('')}
 .tabs{display:flex;gap:2px;margin-top:11px;border-radius:8px;overflow:hidden;text-align:center;font-size:10.5px}.tabs label{flex:1 1 0;min-width:0;padding:6px 1px;background:#eef1f3;cursor:pointer}.tabs label:hover,.pick label:hover{background:#d9e0e4}.tabs b{display:block;font-size:16px;line-height:1.2}
-.pick{display:flex;gap:2px;margin-top:11px;font-size:11px;font-weight:600}.pick label{padding:4px 7px;border-radius:5px;cursor:pointer;color:#4c5f69}`;
+.pick{display:flex;align-items:center;gap:1px;margin-top:8px;padding-top:9px;border-top:1px solid #dde3e6;font-size:11px;font-weight:600}.pick label{padding:4px 7px;border-radius:5px;cursor:pointer;color:#4c5f69}.go{margin-right:auto;background:#17262e;color:#fff;font-size:12.5px;text-decoration:none;padding:7px 13px;border-radius:7px}.go:hover{background:#2c424d}`;
   // Die Kennungen tragen die OSM-Nummer: an einer Stelle koennen mehrere Fenster stehen.
   return `{% if tags.c or tags.score %}<div class="card"><style>${css}</style>
   ${LANGS.map(l => `<input class="r L-${l}" type="radio" name="l-{{id}}" id="l-${l}-{{id}}"{% if tags.lg == "${l}" %} checked{% endif %}>`).join('')}
@@ -182,7 +185,7 @@ ${ids.map((_, n) => `.P${n}:checked~.lang .q${n}{display:block}.P${n}:checked~.l
   {% for L in LS %}<div class="lang l-{{L}}">
   ${t}
   </div>{% endfor %}
-  <div class="pick">${LANGS.map(l => `<label for="l-${l}-{{id}}" class="l-${l}">${l.toUpperCase()}</label>`).join('')}</div>
+  <div class="pick"><a class="go" href="https://www.google.com/maps/search/?api=1&amp;query={{tags.nav_lat}},{{tags.nav_lon}}">🧭&nbsp;${LANGS.map(l => `<span class="w-${l}">${ROUTE[l]}</span>`).join('')}</a>${LANGS.map(l => `<label for="l-${l}-{{id}}" class="l-${l}">${l.toUpperCase()}</label>`).join('')}</div>
   </div>{% endif %}`;
 }
 
@@ -209,10 +212,10 @@ function layers() {
 }
 
 function control(id) {
-  const html = `<div class="maplibregl-ctrl maplibregl-ctrl-group p"><div class="s">${ids.map(k => k === id ? `<b>${P[k].n[0]}</b>` : `<a href="${link(k)}">${P[k].n[0]}</a>`).join('')}</div>
+  const html = `<div class="maplibregl-ctrl maplibregl-ctrl-group p"><div class="s">${ids.map(k => k === id ? `<b>${P[k].n[0]}</b>` : `<a href="${link(k)}" title="öffnet einen neuen Tab">${P[k].n[0]}&nbsp;↗</a>`).join('')}</div>
 <details><summary>So liest du die Bubbles</summary><div class="l"><svg viewBox="-26 -26 52 52" width="58" height="58"><circle r="25" fill="#fff"/><g transform="rotate(-90)" fill="none" stroke-width="6">${(() => { const C = 2 * Math.PI * 20.5; let o = 0; return CATS.map(([, c], i) => { const L = C * P[id].max[i] / 100, s = `<circle r="20.5" stroke="#dde3e6" stroke-dasharray="${(L - 2).toFixed(1)} 130" stroke-dashoffset="${(-o).toFixed(1)}"/><circle r="20.5" stroke="${c}" stroke-dasharray="${((L - 2) * [1, .6, .8, .5][i]).toFixed(1)} 130" stroke-dashoffset="${(-o).toFixed(1)}"/>`; o += L; return s; }).join(''); })()}</g><circle r="15.5" fill="#2E9E52"/></svg>
 <div><b>Zahl</b> Punkte von 100<br><b>Ring</b> ${['Sanitär', 'Versorgung', 'Gastronomie', 'Attraktion'].map((n, i) => `<i style="background:${CATS[i][1]}"></i>${n}`).join(' ')}. Lange Bögen zählen viel, volle Bögen sind erfüllt.<br><b>Mitte</b> <i style="background:#2563C9"></i>Deluxe <i style="background:#2E9E52"></i>Komfort <i style="background:#A03CB0"></i>Glamping <i style="background:#E8A33D"></i>Standard <i style="background:#D4562B"></i>Einfach <i style="background:#7A8794"></i>Einzelplatz <i style="background:#9AA5B1"></i>unbekannt<br><b>Zacken</b> Platz mit Sternen, Anzahl in der kleinen Marke</div></div></details></div>`;
-  const css = '.p{padding:5px;border-radius:12px;font:14px system-ui,sans-serif;color:#17262e;max-width:min(400px,calc(100vw - 70px))}.s{display:flex;flex-wrap:wrap}.s a,.s b{padding:8px 11px;border-radius:8px;color:inherit;text-decoration:none;font-weight:600}.s b{background:#17262e;color:#fff}.s a:hover{background:#eef1f3}summary{padding:6px 11px;cursor:pointer;font-size:13px;font-weight:600}.l{display:flex;gap:12px;padding:4px 11px 10px;font-size:12.5px;line-height:1.65}.l svg{flex:none}.l i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 3px}';
+  const css = '.p{padding:5px;border-radius:12px;font:14px system-ui,sans-serif;color:#17262e;max-width:min(400px,calc(100vw - 70px))}.s{display:flex;flex-wrap:wrap}.s a,.s b{padding:8px 9px;font-size:13.5px;border-radius:8px;color:inherit;text-decoration:none;font-weight:600}.s b{background:#17262e;color:#fff}.s a:hover{background:#eef1f3}summary{padding:6px 11px;cursor:pointer;font-size:13px;font-weight:600}.l{display:flex;gap:12px;padding:4px 11px 10px;font-size:12.5px;line-height:1.65}.l svg{flex:none}.l i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 3px}';
   return { type: 'HTMLControl', position: 'top-left', options: { html, css } };
 }
 
