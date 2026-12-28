@@ -13,7 +13,7 @@
 // The links are written INLINE, not as Markdown reference definitions. GitHub
 // renders with cmark-gfm, which stops expanding reference links once about
 // 85 000 characters of destinations have been produced for one document. With
-// a 28 000 character URL that is three uses, and every further one is left as
+// a 33 000 character URL that is two uses, and every further one is left as
 // literal text. Inline links have no such budget. Measured, not assumed.
 
 import fs from 'node:fs';

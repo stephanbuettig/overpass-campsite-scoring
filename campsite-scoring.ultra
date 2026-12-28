@@ -1,6 +1,6 @@
 ---
 # ==================================================================
-#  CAMPSITE SCORING  v3
+#  CAMPSITE SCORING  v3.1
 #  Overpass Ultra map that ranks campsites and motorhome pitches
 #  by what is actually within walking distance.
 # ==================================================================
@@ -21,8 +21,31 @@
 #         full below 200 m, 60 % below 500 m, 30 % below 1000 m
 #    att  12 pts  green   #0d7a52  attractions
 #         full below 250 m, 60 % below 550 m, 30 % below 1000 m
-#  The three nearest hits per category count. Three full hits give
-#  the category maximum. Everything above is capped.
+#  Sanitary and food supply are made of NEEDS. Only the best hit per
+#  need counts, so three taps are worth as much as one.
+#    san  toilet 1/3, shower 1/3, water or disposal 1/3, laundry 1/10
+#    ver  groceries 60 %, bakery 25 %, fresh food 15 %, kiosk 10 %,
+#         graded by usefulness, a supermarket before a corner shop
+#  Eating out: the three nearest hits. Attractions: the three nearest
+#  hits of different kinds. Everything is capped at the maximum.
+#  Distance is zero inside the site, otherwise to its nearest edge.
+#
+#  WHAT COUNTS
+#    access=private, access=no    never, in any category
+#    access=customers, sanitary   only for the site it stands on. A
+#                                 site mapped as a point has no area,
+#                                 so nothing can be on it.
+#    facilities tagged on the site itself count as a full hit
+#
+#  WHAT THE CARD SAYS ABOUT THE DATA
+#  Six facts: toilets, shower, drinking water, dump station, power,
+#  internet. Yes is a grey chip, a recorded no is a chip with a
+#  cross, and what nobody has recorded is listed by name. Missing is
+#  not no.
+#
+#  MARKED, NEVER REMOVED
+#  access=private and no, access=members, group_only, motorhome=no,
+#  permanent_camping=only, shelter_type=lean_to.
 #
 #  ZOOM STAGING
 #    up to 12.3   dot sized by score. Where a star rating exists,
@@ -57,62 +80,38 @@
 #  Deliberately excluded:
 #    leisure=swimming_pool    3.0 M uses, 59.5 % access=private.
 #                             Those are garden pools, not an offer.
+#    leisure=adult_gaming_centre  gambling halls, not an attraction
 #    leisure=pitch            2.8 M uses, every ball court, too vague
 #    shop=clothes, mall, department_store, wholesale
 #                             not food supply
 #
-#  MEASURED over eight regions, 1084 places, 10696 POI
-#    Region            places  p25  median  p75  max
-#    Lake Garda           122   43      65   83   97
-#    Baltic Sea Ruegen     65   36      60   75  100
-#    Mueritz              110   25      48   68   95
-#    Bernese Oberland      61   24      45   64   88
-#    Denmark West coast   122    9      31   45   93
-#    Eifel                138   14      30   55   95
-#    Provence coast       188   15      26   49  100
-#    Zealand              278    3      15   30   88
-#  The spread between regions is real. Zealand contains hundreds
-#  of primitive Danish shelter sites with no facilities at all,
-#  and they correctly score zero.
+#  MEASURED on 28 December 2026, eight regions, 1310 places
+#    Region              places  p25  median  p75  max
+#    Lake Garda            163   51     69    82   97
+#    Baltic Sea Ruegen      65   41     60    69   95
+#    Mueritz                85   40     53    66   81
+#    Bernese Oberland       76   24     44    65   88
+#    Provence coast        234   15     31    49   94
+#    Danish west coast     133   13     30    40   91
+#    Eifel                 179   12     30    51   88
+#    Zealand               375    3     15    30   91
 #
-#  PERFORMANCE, median of three runs against openstreetmap.fr
-#    Region             before   now    factor
-#    Denmark West coast   3.1 s  2.4 s   1.3
-#    Lake Garda           3.7 s  2.9 s   1.3
-#    Zealand             12.0 s 10.1 s   1.2
-#  Where the time goes, measured on the Zealand extent
-#    network round trip                         0.24 s
-#    server floor, even for an empty query       1.1 s
-#    fetching the camps                          1.6 s
-#    around filter for the POI                   2.5 s
-#    serialising and transferring 754 KB         4.7 s
-#    browser, JSON.parse plus osm2geojson plus
-#    scoring, all together                       0.09 s
-#  The browser is not the bottleneck. A query returning nine
-#  objects already costs 1.3 seconds on this server. That is the
-#  floor, and no amount of query tuning goes below it.
-#
-#  MEASURED AND REJECTED
-#    three separate key queries          12.0 instead of 5.5 s
-#    around directly on the camp areas   10.9 instead of 5.5 s
-#    regex instead of a value union       3.8 instead of 2.9 s
-#    radius 600 instead of 1000 m         no difference
-#    per statement bbox instead of global no difference
-#    raw out center instead of convert    318 instead of 208 B per POI
-#    XML instead of JSON                  667 instead of 754 KB, but
-#                                         no reliable time gain
-#    a different server                   openstreetmap.fr 3.1 s,
-#                                         overpass-api.de 3.4 s and
-#                                         12 to 22 s plus HTTP 429 on
-#                                         the large query
+#  PERFORMANCE, median of five runs against openstreetmap.fr
+#    Region             v3.0.2   v3.1
+#    Ruegen             0.75 s  0.81 s
+#    Mueritz            0.85 s  0.84 s
+#    Lake Garda         1.18 s  1.09 s
+#    Denmark            2.64 s  2.73 s
+#  The view limits the places only, their surroundings come through
+#  around. Older timings and rejected ideas are in docs/query.md.
 #
 #  CATEGORY WHEN AN OBJECT CARRIES SEVERAL TAGS
 #  An object with shop=bakery AND amenity=cafe belongs to two
-#  categories but is drawn once. The output order decides, the
-#  last statement wins. It reads attraction, eating out, supply,
-#  sanitary, so the more important category wins.
+#  categories but is drawn once. The first match in KINDS wins:
+#  sanitary, supply, eating out, attraction. A sanitary object that
+#  also carries shower=yes and the like serves those needs too.
 #
-#  QUERY LENGTH  2031 characters raw, 2847 URL encoded. The
+#  QUERY LENGTH  823 characters raw, 1081 URL encoded. The
 #  practical GET limit is around 8000, so HTTP 414 is far away.
 #
 #  LANGUAGE OF THE INFO CARD
@@ -125,8 +124,7 @@
 #    var UI = 'de';     forces one language
 #  Only the card is translated. Place names come from OpenStreetMap and
 #  stay in the local language, which is what a traveller wants on a map.
-#  Cost of the five language table: 8118 characters in this file, 3688 in
-#  the shareable link.
+#  Cost of the five language table: 9510 characters in this file.
 #
 #  MOUSE OVER AND CLICK
 #  Ultra routes hover and click through the same handler with the
@@ -161,6 +159,10 @@ popupTemplate: |
   {%- assign T_dogs = 'Hunde' -%}{%- assign T_leashed = 'angeleint' -%}{%- assign T_pitches = 'Plätze' -%}
   {%- assign T_paid = 'Kostenpflichtig' -%}{%- assign T_route = 'Route' -%}{%- assign T_website = 'Website' -%}
   {%- assign T_email = 'E-Mail' -%}
+  {%- assign T_nomotorhome = 'Keine Wohnmobile' -%}{%- assign T_motorhome = 'Wohnmobile' -%}{%- assign T_members = 'Nur Mitglieder' -%}
+  {%- assign T_groups = 'Nur Gruppen' -%}{%- assign T_permanent = 'Nur Dauercamping' -%}{%- assign T_shelter = 'Schutzhütte' -%}
+  {%- assign T_customers = 'Nur für Gäste' -%}{%- assign T_data = 'Datenlage' -%}{%- assign T_of = 'von' -%}
+  {%- assign T_known = 'Angaben bekannt' -%}{%- assign T_unknown = 'ohne Angabe' -%}
   {%- when 'fr' -%}
   {%- assign T_dec = ',' -%}
   {%- assign T_san = 'Sanitaires' -%}{%- assign T_ver = 'Ravitaillement' -%}{%- assign T_gas = 'Restauration' -%}
@@ -176,6 +178,10 @@ popupTemplate: |
   {%- assign T_dogs = 'Chiens' -%}{%- assign T_leashed = 'en laisse' -%}{%- assign T_pitches = 'emplacements' -%}
   {%- assign T_paid = 'Payant' -%}{%- assign T_route = 'Itinéraire' -%}{%- assign T_website = 'Site web' -%}
   {%- assign T_email = 'E-mail' -%}
+  {%- assign T_nomotorhome = 'Camping-cars interdits' -%}{%- assign T_motorhome = 'Camping-cars' -%}{%- assign T_members = 'Membres uniquement' -%}
+  {%- assign T_groups = 'Groupes uniquement' -%}{%- assign T_permanent = 'Résidents à l’année uniquement' -%}{%- assign T_shelter = 'Abri' -%}
+  {%- assign T_customers = 'Réservé aux clients' -%}{%- assign T_data = 'Données' -%}{%- assign T_of = 'sur' -%}
+  {%- assign T_known = 'informations connues' -%}{%- assign T_unknown = 'non renseigné' -%}
   {%- when 'es' -%}
   {%- assign T_dec = ',' -%}
   {%- assign T_san = 'Sanitarios' -%}{%- assign T_ver = 'Alimentación' -%}{%- assign T_gas = 'Restauración' -%}
@@ -191,6 +197,10 @@ popupTemplate: |
   {%- assign T_dogs = 'Perros' -%}{%- assign T_leashed = 'con correa' -%}{%- assign T_pitches = 'parcelas' -%}
   {%- assign T_paid = 'De pago' -%}{%- assign T_route = 'Cómo llegar' -%}{%- assign T_website = 'Sitio web' -%}
   {%- assign T_email = 'Correo' -%}
+  {%- assign T_nomotorhome = 'Sin autocaravanas' -%}{%- assign T_motorhome = 'Autocaravanas' -%}{%- assign T_members = 'Solo socios' -%}
+  {%- assign T_groups = 'Solo grupos' -%}{%- assign T_permanent = 'Solo estancias permanentes' -%}{%- assign T_shelter = 'Refugio' -%}
+  {%- assign T_customers = 'Solo clientes' -%}{%- assign T_data = 'Datos' -%}{%- assign T_of = 'de' -%}
+  {%- assign T_known = 'datos conocidos' -%}{%- assign T_unknown = 'sin datos' -%}
   {%- when 'it' -%}
   {%- assign T_dec = ',' -%}
   {%- assign T_san = 'Servizi igienici' -%}{%- assign T_ver = 'Alimentari' -%}{%- assign T_gas = 'Ristorazione' -%}
@@ -206,6 +216,10 @@ popupTemplate: |
   {%- assign T_dogs = 'Cani' -%}{%- assign T_leashed = 'al guinzaglio' -%}{%- assign T_pitches = 'piazzole' -%}
   {%- assign T_paid = 'A pagamento' -%}{%- assign T_route = 'Percorso' -%}{%- assign T_website = 'Sito web' -%}
   {%- assign T_email = 'E-mail' -%}
+  {%- assign T_nomotorhome = 'No camper' -%}{%- assign T_motorhome = 'Camper' -%}{%- assign T_members = 'Solo soci' -%}
+  {%- assign T_groups = 'Solo gruppi' -%}{%- assign T_permanent = 'Solo stanziali' -%}{%- assign T_shelter = 'Riparo' -%}
+  {%- assign T_customers = 'Solo clienti' -%}{%- assign T_data = 'Dati' -%}{%- assign T_of = 'su' -%}
+  {%- assign T_known = 'informazioni note' -%}{%- assign T_unknown = 'non indicato' -%}
   {%- else -%}
   {%- assign T_dec = '.' -%}
   {%- assign T_san = 'Sanitary' -%}{%- assign T_ver = 'Food supply' -%}{%- assign T_gas = 'Eating out' -%}
@@ -221,10 +235,15 @@ popupTemplate: |
   {%- assign T_dogs = 'Dogs' -%}{%- assign T_leashed = 'on a lead' -%}{%- assign T_pitches = 'pitches' -%}
   {%- assign T_paid = 'Paid' -%}{%- assign T_route = 'Directions' -%}{%- assign T_website = 'Website' -%}
   {%- assign T_email = 'Email' -%}
+  {%- assign T_nomotorhome = 'No motorhomes' -%}{%- assign T_motorhome = 'Motorhomes' -%}{%- assign T_members = 'Members only' -%}
+  {%- assign T_groups = 'Groups only' -%}{%- assign T_permanent = 'Permanent pitches only' -%}{%- assign T_shelter = 'Lean-to shelter' -%}
+  {%- assign T_customers = 'Guests only' -%}{%- assign T_data = 'Data' -%}{%- assign T_of = 'of' -%}
+  {%- assign T_known = 'facts recorded' -%}{%- assign T_unknown = 'not recorded' -%}
   {%- endcase -%}
   {%- assign chip = 'background:#eef1f4; border-radius:9px; padding:2px 7px; white-space:nowrap;' -%}
   {%- assign chipJa = 'background:#e4f2e8; border-radius:9px; padding:2px 7px; white-space:nowrap;' -%}
   {%- assign chipNein = 'background:#fbe3dc; color:#9c3316; border-radius:9px; padding:2px 7px; white-space:nowrap;' -%}
+  {%- assign chipFehlt = 'background:#f3f0ee; color:#8a5a4a; border-radius:9px; padding:2px 7px; white-space:nowrap;' -%}
   {%- assign chipStern = 'background:#fff4d6; border-radius:9px; padding:2px 7px; white-space:nowrap;' -%}
   {%- assign link = 'color:#0066cc; text-decoration:none;' -%}
   {%- assign linkGrau = 'color:#8a94a0; text-decoration:none;' -%}
@@ -238,6 +257,7 @@ popupTemplate: |
     </div>
     <div style="font-weight:700; color:#1c2b3a; font-size:14px;">{{tags.n | default: tags.v}}</div>
     <div style="color:#777; font-size:11px; margin-top:1px;">{{tags.v}}</div>
+    {% if tags.acc %}<div style="margin-top:4px; color:#9c3316;">⚠️&nbsp;{% if tags.acc == "customers" %}{{T_customers}}{% else %}{{T_private}}{% endif %}</div>{% endif %}
     {% if tags.opening_hours %}<div style="margin-top:4px; color:#555;">🕐&nbsp;{{tags.opening_hours}}</div>{% endif %}
     <div style="margin-top:6px; padding-top:5px; border-top:1px solid #e2e6ea; font-size:11px;">
       <a href="{{gmaps}}{{tags.nav_lat}},{{tags.nav_lon}}" target="_blank" style="{{link}}">🧭&nbsp;<span style="{{u}}">{{T_route}}</span></a> &nbsp;
@@ -247,7 +267,7 @@ popupTemplate: |
   {% elsif tags.tourism == "camp_site" or tags.tourism == "caravan_site" %}
   <div style="max-width:320px; font-family:sans-serif; font-size:12px;">
     <div style="font-weight:700; font-size:15px; color:#1c2b3a; line-height:1.3;">
-      <span style="margin-right:3px;">{% if tags.kind == "motorhome" %}🚐{% elsif tags.kind == "tent" %}⛺{% elsif tags.kind == "wild" %}🌲{% else %}🏕️{% endif %}</span>{{tags.name | default: T_place}}
+      <span style="margin-right:3px;">{% if tags.kind == "motorhome" %}🚐{% elsif tags.kind == "tent" %}⛺{% elsif tags.kind == "shelter" %}🛖{% elsif tags.kind == "wild" %}🌲{% else %}🏕️{% endif %}</span>{{tags.name | default: T_place}}
       <span style="color:{{tags.col}}; white-space:nowrap;">({{tags.score}}/100)</span>
     </div>
     <div style="height:3px; background:{{tags.col}}; border-radius:2px; margin:5px 0 7px 0;"></div>
@@ -264,28 +284,48 @@ popupTemplate: |
           <td style="padding:1px 0;"><span style="color:#0d7a52;">&#9632;</span>&nbsp;{{T_att}} <b>{{tags.score_att | replace: ".", T_dec}}</b>/12</td></tr>
     </table>
     <div style="margin-top:8px; line-height:2.1;">
-      {%- comment -%} 1. stars  2. red exclusions  3. green confirmations  4. grey facts {%- endcomment -%}
+      {%- comment -%} 1. stars  2. red exclusions  3. green confirmations  4. grey facts  5. recorded as missing {%- endcomment -%}
       {% if tags.st %}<span style="{{chipStern}}">⭐&nbsp;{{tags.st}} {% if tags.st == "1" %}{{T_star}}{% else %}{{T_stars}}{% endif %}</span>{% endif %}
-      {% if tags.caravans == "no" %}<span style="{{chipNein}}">⚠️&nbsp;{{T_nocaravan}}</span>{% endif %}
-      {% if tags.tents == "no" %}<span style="{{chipNein}}">⚠️&nbsp;{{T_notent}}</span>{% endif %}
-      {% if tags.dog == "no" %}<span style="{{chipNein}}">⚠️&nbsp;{{T_nodog}}</span>{% endif %}
-      {% if tags.access == "private" %}<span style="{{chipNein}}">⚠️&nbsp;{{T_private}}</span>{% endif %}
-      {% if tags.caravans and tags.caravans != "no" %}<span style="{{chipJa}}">✅&nbsp;{{T_caravan}}</span>{% endif %}
-      {% if tags.tents and tags.tents != "no" %}<span style="{{chipJa}}">✅&nbsp;{{T_tent}}</span>{% endif %}
+      {% if tags.a_ca == "no" %}<span style="{{chipNein}}">⚠️&nbsp;{{T_nocaravan}}</span>{% endif %}
+      {% if tags.a_te == "no" %}<span style="{{chipNein}}">⚠️&nbsp;{{T_notent}}</span>{% endif %}
+      {% if tags.a_dog == "no" %}<span style="{{chipNein}}">⚠️&nbsp;{{T_nodog}}</span>{% endif %}
+      {% if tags.a_mh == "no" %}<span style="{{chipNein}}">⚠️&nbsp;{{T_nomotorhome}}</span>{% endif %}
+      {% if tags.r_acc == "private" %}<span style="{{chipNein}}">⚠️&nbsp;{{T_private}}</span>{% elsif tags.r_acc == "members" %}<span style="{{chipNein}}">⚠️&nbsp;{{T_members}}</span>{% endif %}
+      {% if tags.r_grp %}<span style="{{chipNein}}">⚠️&nbsp;{{T_groups}}</span>{% endif %}
+      {% if tags.r_perm %}<span style="{{chipNein}}">⚠️&nbsp;{{T_permanent}}</span>{% endif %}
+      {% if tags.a_mh == "yes" %}<span style="{{chipJa}}">✅&nbsp;{{T_motorhome}}</span>{% endif %}
+      {% if tags.a_ca == "yes" %}<span style="{{chipJa}}">✅&nbsp;{{T_caravan}}</span>{% endif %}
+      {% if tags.a_te == "yes" %}<span style="{{chipJa}}">✅&nbsp;{{T_tent}}</span>{% endif %}
       {% if tags.fee == "no" %}<span style="{{chipJa}}">✅&nbsp;{{T_free}}</span>{% endif %}
       <span style="{{chip}}">{% if tags.tourism == "camp_site" %}{{T_campsite}}{% else %}{{T_pitchsite}}{% endif %}</span>
       {% if tags.camp_site %}<span style="{{chip}}">{% if tags.camp_site == "basic" %}{{T_basic}}{% elsif tags.camp_site == "standard" %}{{T_standard}}{% elsif tags.camp_site == "serviced" %}{{T_serviced}}{% elsif tags.camp_site == "deluxe" %}{{T_deluxe}}{% elsif tags.camp_site == "glamping" %}{{T_glamping}}{% elsif tags.camp_site == "pitch" or tags.camp_site == "camp_pitch" %}{{T_single}}{% else %}{{tags.camp_site}}{% endif %}</span>{% endif %}
+      {% if tags.r_lean %}<span style="{{chip}}">{{T_shelter}}</span>{% endif %}
       {% if tags.backcountry == "yes" %}<span style="{{chip}}">{{T_wild}}</span>{% endif %}
-      {% if tags.toilets %}<span style="{{chip}}">{{T_wc}}</span>{% endif %}
-      {% if tags.shower %}<span style="{{chip}}">{{T_shower}}</span>{% endif %}
-      {% if tags.drinking_water %}<span style="{{chip}}">{{T_water}}</span>{% endif %}
-      {% if tags.sanitary_dump_station %}<span style="{{chip}}">{{T_dump}}</span>{% endif %}
-      {% if tags.power_supply %}<span style="{{chip}}">{{T_power}}</span>{% endif %}
-      {% if tags.internet_access %}<span style="{{chip}}">{% if tags.internet_access == "wlan" %}{{T_wifi}}{% else %}{{T_internet}}{% endif %}</span>{% endif %}
-      {% if tags.dog and tags.dog != "no" %}<span style="{{chip}}">{{T_dogs}}{% if tags.dog == "leashed" %} {{T_leashed}}{% endif %}</span>{% endif %}
+      {% if tags.a_wc == "yes" %}<span style="{{chip}}">{{T_wc}}</span>{% endif %}
+      {% if tags.a_sh == "yes" %}<span style="{{chip}}">{{T_shower}}</span>{% endif %}
+      {% if tags.a_dw == "yes" %}<span style="{{chip}}">{{T_water}}</span>{% endif %}
+      {% if tags.a_du == "yes" %}<span style="{{chip}}">{{T_dump}}</span>{% endif %}
+      {% if tags.a_el == "yes" %}<span style="{{chip}}">{{T_power}}</span>{% endif %}
+      {% if tags.a_net == "yes" %}<span style="{{chip}}">{% if tags.internet_access contains "wlan" %}{{T_wifi}}{% else %}{{T_internet}}{% endif %}</span>{% endif %}
+      {% if tags.a_dog == "yes" %}<span style="{{chip}}">{{T_dogs}}{% if tags.dog == "leashed" %} {{T_leashed}}{% endif %}</span>{% endif %}
       {% if tags.capacity %}<span style="{{chip}}">{{tags.capacity}} {{T_pitches}}</span>{% endif %}
       {% if tags.charge %}<span style="{{chip}}">{{tags.charge}}</span>{% elsif tags.fee == "yes" %}<span style="{{chip}}">{{T_paid}}</span>{% endif %}
+      {% if tags.a_wc == "no" %}<span style="{{chipFehlt}}">✕&nbsp;{{T_wc}}</span>{% endif %}
+      {% if tags.a_sh == "no" %}<span style="{{chipFehlt}}">✕&nbsp;{{T_shower}}</span>{% endif %}
+      {% if tags.a_dw == "no" %}<span style="{{chipFehlt}}">✕&nbsp;{{T_water}}</span>{% endif %}
+      {% if tags.a_du == "no" %}<span style="{{chipFehlt}}">✕&nbsp;{{T_dump}}</span>{% endif %}
+      {% if tags.a_el == "no" %}<span style="{{chipFehlt}}">✕&nbsp;{{T_power}}</span>{% endif %}
+      {% if tags.a_net == "no" %}<span style="{{chipFehlt}}">✕&nbsp;{{T_internet}}</span>{% endif %}
     </div>
+    {%- capture offen -%}
+      {%- unless tags.a_wc -%}, {{T_wc}}{%- endunless -%}
+      {%- unless tags.a_sh -%}, {{T_shower}}{%- endunless -%}
+      {%- unless tags.a_dw -%}, {{T_water}}{%- endunless -%}
+      {%- unless tags.a_du -%}, {{T_dump}}{%- endunless -%}
+      {%- unless tags.a_el -%}, {{T_power}}{%- endunless -%}
+      {%- unless tags.a_net -%}, {{T_internet}}{%- endunless -%}
+    {%- endcapture %}
+    <div style="margin-top:6px; color:#777; font-size:11px;">📋&nbsp;{{T_data}}: {{tags.dk}} {{T_of}} {{tags.dn}} {{T_known}}{% if tags.dk < tags.dn %}, {{T_unknown}}: {{offen | remove_first: ", "}}{% endif %}</div>
     {% if tags.opening_hours %}<div style="margin-top:7px; color:#555;">🕐&nbsp;{{tags.opening_hours}}</div>{% endif %}
     {% if tags.operator %}<div style="margin-top:5px; color:#777; font-size:11px;">🏢&nbsp;{{tags.operator}}</div>{% endif %}
     <div style="margin-top:5px; color:#777; font-size:11px;">
@@ -304,26 +344,47 @@ transform: |
   // == SETTINGS. Everything worth tuning lives in this block. ================
   // Points are normalised to 100. The four maxima add up to 100.
   // Order of importance: sanitary, food supply, eating out, attractions.
+  //
+  // A category works in one of two ways.
+  //   slots  each slot is one NEED. Only the best hit per slot counts, so three
+  //          taps are worth as much as one. share is the part of the category
+  //          maximum, the number behind a value is its usefulness for that need.
+  //          The sum is capped at the maximum.
+  //   best   the nearest hits count, three full hits give the maximum. With
+  //          distinct: true every kind counts once.
   var CAT = {
-    san: { max: 45, rings: [[150, 1.0], [350, 0.6], [600, 0.3]] },
-    ver: { max: 25, rings: [[150, 1.0], [400, 0.6], [1000, 0.3]] },
-    gas: { max: 18, rings: [[200, 1.0], [500, 0.6], [1000, 0.3]] },
-    att: { max: 12, rings: [[250, 1.0], [550, 0.6], [1000, 0.3]] }
+    san: { max: 45, rings: [[150, 1.0], [350, 0.6], [600, 0.3]], slots: [
+      { share: 1 / 3, use: { toilets: 1 } },
+      { share: 1 / 3, use: { shower: 1, public_bath: 0.6 } },
+      { share: 1 / 3, use: { drinking_water: 1, water_point: 1, sanitary_dump_station: 1 } },
+      { share: 0.10,  use: { laundry: 1 } }
+    ] },
+    ver: { max: 25, rings: [[150, 1.0], [400, 0.6], [1000, 0.3]], slots: [
+      { share: 0.60,  use: { supermarket: 1, convenience: 0.8, grocery: 0.8, general: 0.7,
+                             farm: 0.5, marketplace: 0.5, frozen_food: 0.5, health_food: 0.5 } },
+      { share: 0.25,  use: { bakery: 1, pastry: 0.5 } },
+      { share: 0.15,  use: { butcher: 1, greengrocer: 1, deli: 0.8, dairy: 0.8, cheese: 0.8, seafood: 0.8 } },
+      { share: 0.10,  use: { kiosk: 1, beverages: 1, alcohol: 0.5, confectionery: 0.5 } }
+    ] },
+    gas: { max: 18, rings: [[200, 1.0], [500, 0.6], [1000, 0.3]], best: 3 },
+    att: { max: 12, rings: [[250, 1.0], [550, 0.6], [1000, 0.3]], best: 3, distinct: true }
   };
-  // The BEST_N nearest hits count per category. Three full hits give the
-  // category maximum.
-  var BEST_N = 3;
 
   // Language of the info card. 'auto' follows the browser, otherwise set one of
   // de, en, fr, es, it. Anything unknown falls back to English. Only the card is
   // translated, place names come from OpenStreetMap and stay local.
   var UI = 'auto';
 
-  // Sanitary on the site itself. These tags together occupy ONE of the three
-  // slots, not all three. Otherwise the map would measure how diligently a
-  // place was tagged rather than what surrounds it.
-  var ONSITE = ['toilets', 'shower', 'drinking_water', 'sanitary_dump_station',
-                'washing_machine', 'laundry'];
+  // Facilities tagged on the place itself, and the need they serve. They count
+  // as a full hit in that slot.
+  var ONSITE = { toilets: 'toilets', shower: 'shower', drinking_water: 'drinking_water',
+                 sanitary_dump_station: 'sanitary_dump_station', water_point: 'water_point',
+                 washing_machine: 'laundry', laundry: 'laundry' };
+
+  // The six facts behind the data line of the info card. Each one ends up as
+  // yes, no or absent. Absent means nobody has recorded it, which is not a no.
+  var FACTS = { a_wc: 'toilets', a_sh: 'shower', a_dw: 'drinking_water',
+                a_du: 'sanitary_dump_station', a_el: 'power_supply', a_net: 'internet_access' };
 
   // Quality classes. The rank drives both colour and drawing order.
   // Rank 0 is on top, rank 6 at the bottom.
@@ -337,7 +398,7 @@ transform: |
   ];
   var GREY = '#9AA5B1';   // no information
 
-  // Icon per POI value. All 51 names were checked against the maki and
+  // Icon per POI value. All 50 names were checked against the maki and
   // temaki sprite lists, none is missing.
   var ICON = {
     toilets:'maki:toilet', shower:'temaki:shower', drinking_water:'maki:drinking-water',
@@ -356,28 +417,28 @@ transform: |
     playground:'maki:playground', miniature_golf:'maki:golf', water_park:'maki:swimming',
     swimming_area:'maki:swimming', sports_centre:'maki:fitness-centre',
     fitness_centre:'maki:fitness-centre', fitness_station:'maki:fitness-centre',
-    sauna:'temaki:shower', amusement_arcade:'maki:gaming', adult_gaming_centre:'maki:gaming',
+    sauna:'temaki:shower', amusement_arcade:'maki:gaming',
     beach_resort:'maki:beach', bowling_alley:'maki:bowling-alley', horse_riding:'maki:horse-riding',
     theme_park:'maki:amusement-park', zoo:'maki:zoo', aquarium:'maki:aquarium'
   };
   // Fallback in case a value is ever missing.
   var ICON_FALLBACK = { san:'maki:toilet', ver:'maki:grocery', gas:'maki:restaurant', att:'maki:playground' };
 
-  // Value to category. The query now returns the bare value and the
-  // classification happens here. No value appears in two categories, so the
-  // mapping is unambiguous.
-  var CATEGORY = {};
-  'toilets shower drinking_water sanitary_dump_station water_point public_bath laundry'
-    .split(' ').forEach(function (k) { CATEGORY[k] = 'san'; });
-  ('marketplace supermarket convenience bakery butcher greengrocer deli dairy cheese ' +
-   'seafood pastry confectionery beverages alcohol health_food frozen_food farm grocery general kiosk')
-    .split(' ').forEach(function (k) { CATEGORY[k] = 'ver'; });
-  'restaurant fast_food cafe ice_cream biergarten pub bar food_court'
-    .split(' ').forEach(function (k) { CATEGORY[k] = 'gas'; });
-  ('playground miniature_golf water_park swimming_area sports_centre fitness_centre ' +
-   'fitness_station sauna amusement_arcade adult_gaming_centre beach_resort bowling_alley ' +
-   'horse_riding theme_park zoo aquarium')
-    .split(' ').forEach(function (k) { CATEGORY[k] = 'att'; });
+  // Tag to category. Where an object carries several of them, the first category
+  // in this list wins: sanitary, food supply, eating out, attractions.
+  var KINDS = [
+    ['san', 'amenity', 'toilets shower drinking_water sanitary_dump_station water_point public_bath'],
+    ['san', 'shop',    'laundry'],
+    ['ver', 'amenity', 'marketplace'],
+    ['ver', 'shop',    'supermarket convenience bakery butcher greengrocer deli dairy cheese ' +
+                       'seafood pastry confectionery beverages alcohol health_food frozen_food ' +
+                       'farm grocery general kiosk'],
+    ['gas', 'amenity', 'restaurant fast_food cafe ice_cream biergarten pub bar food_court'],
+    ['att', 'leisure', 'playground miniature_golf water_park swimming_area sports_centre ' +
+                       'fitness_centre fitness_station sauna amusement_arcade beach_resort ' +
+                       'bowling_alley horse_riding'],
+    ['att', 'tourism', 'theme_park zoo aquarium']
+  ].map(function (z) { return { cat: z[0], key: z[1], values: z[2].split(' ') }; });
 
   // == Machinery from here on ================================================
   var UI_LANGS = ['de', 'en', 'fr', 'es', 'it'];
@@ -404,12 +465,29 @@ transform: |
     for (var i = 0; i < rings.length; i++) if (d <= rings[i][0]) return rings[i][1];
     return 0;
   }
-  function haversine(a, b) {                        // [lon,lat] -> metres
-    var R = 6371008.8, rad = Math.PI / 180;
-    var dLat = (b[1] - a[1]) * rad, dLon = (b[0] - a[0]) * rad;
-    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-            Math.cos(a[1] * rad) * Math.cos(b[1] * rad) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
-    return 2 * R * Math.asin(Math.sqrt(h));
+  // yes, no or '' for not recorded. OSM knows many spellings of both.
+  function answer(v) {
+    v = String(v == null ? '' : v).trim().toLowerCase();
+    if (/^(|unknown?|unspecified|undefined|planned|proposed|yno|\?)$/.test(v)) return '';
+    if (/^(no|none|false|0|private|closed|disused|abandoned|untreated|boil|not_potable|non_potable)$/.test(v)) return 'no';
+    return 'yes';
+  }
+  // Several values are separated by semicolons.
+  function has(v, x) { return String(v || '').split(/\s*;\s*/).indexOf(x) >= 0; }
+  // Who may use it: '' everybody, else members, customers or private. The most
+  // generous value of a list decides.
+  function access(v) {
+    if (has(v, 'yes') || has(v, 'permissive') || has(v, 'public')) return '';
+    if (has(v, 'members')) return 'members';
+    if (has(v, 'customers')) return 'customers';
+    return has(v, 'private') || has(v, 'no') ? 'private' : '';
+  }
+  function classify(p) {
+    for (var i = 0; i < KINDS.length; i++) {
+      var v = p[KINDS[i].key];
+      if (v && KINDS[i].values.indexOf(v) >= 0) return { cat: KINDS[i].cat, v: v };
+    }
+    return null;
   }
   // Multipolygon relations arrive as a GeometryCollection. Without this step
   // every evaluation throws and the map stays empty.
@@ -432,13 +510,9 @@ transform: |
     })(g.coordinates);
     return out;
   }
-  function polygonRings(g) {
-    if (!g) return [];
-    if (g.type === 'Polygon') return g.coordinates;
-    if (g.type === 'MultiPolygon') {
-      var o = []; g.coordinates.forEach(function (p) { p.forEach(function (r) { o.push(r); }); });
-      return o;
-    }
+  function polygons(g) {                            // [[outer, hole, hole], ...]
+    if (g && g.type === 'Polygon') return [g.coordinates];
+    if (g && g.type === 'MultiPolygon') return g.coordinates;
     return [];
   }
   function pointInRing(pt, ring) {
@@ -449,7 +523,87 @@ transform: |
     }
     return inside;
   }
-  function normalise(s) { return (s || '').toLowerCase().replace(/[^a-z0-9]+/g, ''); }
+  function contains(g, pt) {                        // holes are outside
+    return polygons(g).some(function (rings) {
+      if (!rings.length || !pointInRing(pt, rings[0])) return false;
+      for (var i = 1; i < rings.length; i++) if (pointInRing(pt, rings[i])) return false;
+      return true;
+    });
+  }
+  // Metres from a point to a geometry. Zero inside an area, otherwise the
+  // distance to the nearest EDGE. Measuring to the corners only would make a
+  // bakery at the middle of a long fence look hundreds of metres away. Flat
+  // projection around the point, far below a metre of error at this range.
+  function distance(g, pt) {
+    if (contains(g, pt)) return 0;
+    var ky = 111195.08, kx = ky * Math.cos(pt[1] * Math.PI / 180), best = Infinity;
+    function x(c) { return (c[0] - pt[0]) * kx; }
+    function y(c) { return (c[1] - pt[1]) * ky; }
+    (function walk(c) {
+      if (!c || !c.length) return;
+      if (typeof c[0] === 'number') { best = Math.min(best, Math.hypot(x(c), y(c))); return; }
+      if (typeof c[0][0] !== 'number') { c.forEach(walk); return; }
+      if (c.length === 1) { walk(c[0]); return; }
+      for (var i = 1; i < c.length; i++) {
+        var ax = x(c[i - 1]), ay = y(c[i - 1]), dx = x(c[i]) - ax, dy = y(c[i]) - ay;
+        var len = dx * dx + dy * dy;
+        var t = len ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len)) : 0;
+        best = Math.min(best, Math.hypot(ax + t * dx, ay + t * dy));
+      }
+    })(g.coordinates);
+    return best;
+  }
+  function normalise(s) { return (s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ''); }
+
+  // One place mapped twice, once as an area and once as a point inside it. The
+  // point goes, its tags fill the gaps of the area. A nameless point, a point
+  // of the other tourism kind or one with a longer name may describe a corner
+  // only, such as the motorhome strip of a campsite. From those the area takes
+  // what exists, not what is missing, forbidden, priced or counted there.
+  var PART_ONLY = /^(access|group_only|permanent_camping|shelter_type|capacity.*|fee|charge|stars|camp_site)$/;
+  function isPart(area, point) {
+    return !point.name || point.tourism !== area.tourism ||
+           (area.name && normalise(area.name) !== normalise(point.name));
+  }
+  function restricted(p) {
+    return /^(private|members)$/.test(access(p.access)) || /^(yes|only)$/.test(p.group_only) ||
+           p.permanent_camping === 'only' || has(p.shelter_type, 'lean_to');
+  }
+  function adopt(area, point) {
+    var part = isPart(area, point);
+    Object.keys(point).forEach(function (k) {
+      if (k.charAt(0) === '@' || (area[k] != null && answer(area[k]))) return;
+      if (part && answer(point[k]) === 'no') return;
+      if (part && PART_ONLY.test(k)) return;
+      // contact:phone does not fill a gap where the area already has phone
+      var twin = k.indexOf('contact:') === 0 ? k.slice(8) : 'contact:' + k;
+      if (area[twin] != null) return;
+      area[k] = point[k];
+    });
+  }
+
+  // Points of one category from its hits, [{ v: value, f: ring factor }, ...].
+  function categoryShare(cat, hits) {
+    var sum = 0;
+    if (cat.slots) {
+      cat.slots.forEach(function (slot) {
+        var top = 0;
+        hits.forEach(function (h) { top = Math.max(top, h.f * (slot.use[h.v] || 0)); });
+        sum += slot.share * top;
+      });
+      return Math.min(1, sum);
+    }
+    var seen = {};
+    hits.sort(function (a, b) { return b.f - a.f; })
+        .filter(function (h) {
+          if (!cat.distinct) return true;
+          if (seen[h.v]) return false;
+          return (seen[h.v] = true);
+        })
+        .slice(0, cat.best)
+        .forEach(function (h) { sum += h.f; });
+    return Math.min(1, sum / cat.best);
+  }
 
   // A point that reliably sits INSIDE the object. First the centroid of the
   // vertices, else the centre of the bounding box, else the first vertex.
@@ -467,10 +621,9 @@ transform: |
       if (v[i][1] < miny) miny = v[i][1];
       if (v[i][1] > maxy) maxy = v[i][1];
     }
-    var rs = polygonRings(g);
     var candidatePoints = [[sx / v.length, sy / v.length], [(minx + maxx) / 2, (miny + maxy) / 2]];
     for (var k = 0; k < candidatePoints.length; k++) {
-      for (var r = 0; r < rs.length; r++) if (pointInRing(candidatePoints[k], rs[r])) return candidatePoints[k];
+      if (contains(g, candidatePoints[k])) return candidatePoints[k];
     }
     return candidatePoints[1] || v[0];
   }
@@ -491,25 +644,65 @@ transform: |
     return /(\.5|S)$/i.test(s) ? m[1] + '+' : m[1];
   }
 
+  var COMPUTED = /^(c|v|n|o|st|kind|col|qr|sk|zk|lg|ic|acc|dk|dn|nav_l(at|on)|score(_\w+)?|[ar]_\w+)$/;
+
   export default function score(data) {
     var camps = [], pois = [], others = [];
     data.features.forEach(function (f) {
       flatten(f);
       var p = f.properties || {};
       if (!f.geometry || !f.geometry.coordinates) return;
-      if (p.v && CATEGORY[p.v]) {
-        p.c = CATEGORY[p.v];
-        if (p.o) { p.opening_hours = p.o; }
-        p.ic = ICON[p.v] || ICON_FALLBACK[p.c];
-        p.lg = LG;
+      var kind = CAMP[p.tourism] ? null : classify(p);
+      if (kind) {
         var xy = vertices(f.geometry)[0];
-        p.nav_lat = Math.round(xy[1] * 1e6) / 1e6;
-        p.nav_lon = Math.round(xy[0] * 1e6) / 1e6;
-        pois.push({ k: p.c, xy: xy });
+        if (!xy) return;
+        // A sanitary block often is one object: amenity=toilets, shower=yes.
+        var offers = [kind.v];
+        if (kind.cat === 'san') Object.keys(ONSITE).forEach(function (k) {
+          if (answer(p[k]) === 'yes' && offers.indexOf(ONSITE[k]) < 0) offers.push(ONSITE[k]);
+        });
+        // Only what the map needs. @type and @id are the original object, the
+        // OSM link of the card is built from them.
+        var q = { '@type': p['@type'], '@id': p['@id'], v: kind.v, c: kind.cat, lg: LG,
+                  ic: ICON[kind.v] || ICON_FALLBACK[kind.cat],
+                  nav_lat: Math.round(xy[1] * 1e6) / 1e6,
+                  nav_lon: Math.round(xy[0] * 1e6) / 1e6 };
+        if (p.name) q.n = p.name;
+        if (p.opening_hours) q.opening_hours = p.opening_hours;
+        var acc = access(p.access);
+        if (acc === 'private' || (acc === 'customers' && kind.cat === 'san')) q.acc = acc;
+        f.properties = q;
+        pois.push({ k: kind.cat, offers: offers, xy: xy, acc: q.acc,
+                    dry: answer(p.drinking_water) === 'no' });
         others.push(f);
         return;
       }
-      if (CAMP[p.tourism]) camps.push(f); else others.push(f);
+      if (!CAMP[p.tourism]) { others.push(f); return; }
+      // An OSM tag must not pass for one of the values computed below.
+      Object.keys(p).forEach(function (k) { if (COMPUTED.test(k)) delete p[k]; });
+      camps.push(f);
+    });
+
+    // Point objects that sit inside another camp polygon and mean the same
+    // place are drawn once. A motorhome harbour INSIDE a campsite with its own
+    // name stays, that is a separate offer. This runs before the scoring,
+    // because the area takes over the tags of the point.
+    var areas = camps.filter(function (c) { return polygons(c.geometry).length; });
+    var before = camps.length;
+    camps = camps.filter(function (c) {
+      if (c.geometry.type !== 'Point') return true;
+      var nA = normalise(c.properties.name);
+      for (var i = 0; i < areas.length; i++) {
+        if (!contains(areas[i].geometry, c.geometry.coordinates)) continue;
+        var nB = normalise(areas[i].properties.name);
+        if (!nA || !nB || nA.indexOf(nB) >= 0 || nB.indexOf(nA) >= 0) {
+          // A restricted corner keeps its own marker, its mark would be lost.
+          if (isPart(areas[i].properties, c.properties) && restricted(c.properties)) return true;
+          adopt(areas[i].properties, c.properties);
+          return false;
+        }
+      }
+      return true;
     });
 
     // Grid over the POI. Without it the cost grows with camps times POI.
@@ -534,11 +727,12 @@ transform: |
     camps.forEach(function (c) {
       var p = c.properties;
       var verts = vertices(c.geometry);
+      var area = polygons(c.geometry).length > 0;
       var acc = { san: [], ver: [], gas: [], att: [] };
-      for (var t = 0; t < ONSITE.length; t++) {
-        var v = p[ONSITE[t]];
-        if (v && v !== 'no') { acc.san.push(1.0); break; }   // exactly ONE slot
-      }
+      var here = {};                                // sanitary objects on the site
+      Object.keys(ONSITE).forEach(function (k) {
+        if (answer(p[k]) === 'yes') acc.san.push({ v: ONSITE[k], f: 1 });
+      });
       var minx = Infinity, miny = Infinity, maxx = -Infinity, maxy = -Infinity;
       for (var i = 0; i < verts.length; i++) {
         if (verts[i][0] < minx) minx = verts[i][0];
@@ -549,25 +743,52 @@ transform: |
       var padY = MAXR / 111320;
       var padX = padY / Math.max(0.2, Math.cos(miny * Math.PI / 180));
       candidates(minx - padX, miny - padY, maxx + padX, maxy + padY).forEach(function (q) {
-        var min = Infinity;
-        for (var i = 0; i < verts.length; i++) {
-          var d = haversine(verts[i], q.xy);
-          if (d < min) min = d;
-        }
-        var fk = ringFactor(CAT[q.k].rings, min);
-        if (fk > 0) acc[q.k].push(fk);
+        if (q.acc === 'private') return;            // never usable, never counts
+        var d = distance(c.geometry, q.xy);
+        var onSite = area && d === 0;
+        // For guests only: counts for the site it stands on, for nobody else.
+        if (q.acc === 'customers' && !onSite) return;
+        var f = ringFactor(CAT[q.k].rings, d);
+        if (!f) return;
+        q.offers.forEach(function (v) {
+          acc[q.k].push({ v: v, f: f });
+          if (onSite) here[v === 'water_point' && !q.dry ? 'drinking_water' : v] = 1;
+        });
       });
       var total = 0;
       Object.keys(CAT).forEach(function (k) {
-        var sum = acc[k].sort(function (a, b) { return b - a; })
-                          .slice(0, BEST_N)
-                          .reduce(function (s, x) { return s + x; }, 0);
-        var share = Math.min(1, sum / BEST_N);
-        p['score_' + k] = Math.round(share * CAT[k].max * 10) / 10;
-        total += share * CAT[k].max;
+        var pts = categoryShare(CAT[k], acc[k]) * CAT[k].max;
+        p['score_' + k] = Math.round(pts * 10) / 10;
+        total += pts;
       });
       p.score = Math.round(total);
       p.lg = LG;
+
+      // What is known about the place. A toilet block drawn on the site is as
+      // good as the tag, and it beats a tag that says no.
+      p.dn = 0; p.dk = 0;
+      Object.keys(FACTS).forEach(function (k) {
+        var a = here[FACTS[k]] ? 'yes' : answer(p[FACTS[k]]);
+        if (!a && k === 'a_dw') a = answer(p.water_point);
+        p.dn++;
+        if (a) { p[k] = a; p.dk++; }
+      });
+      ['website', 'phone', 'email'].forEach(function (k) {
+        if (!p[k] && p['contact:' + k]) p[k] = p['contact:' + k];
+      });
+      // Who may stay here. Marked in the card, never removed from the map.
+      var who = access(p.access);
+      if (who === 'private' || who === 'members') p.r_acc = who;
+      if (/^(yes|only)$/.test(p.group_only)) p.r_grp = 'yes';
+      if (p.permanent_camping === 'only') p.r_perm = 'yes';
+      if (has(p.shelter_type, 'lean_to')) p.r_lean = 'yes';
+      var mh = p.motorhome === 'discouraged' ? 'no' : answer(p.motorhome);
+      var ca = answer(p.caravans), te = answer(p.tents), dog = answer(p.dog);
+      if (mh) p.a_mh = mh;
+      if (ca) p.a_ca = ca;
+      if (te) p.a_te = te;
+      if (dog) p.a_dog = dog;
+
       var st = classOf(p);
       p.col = st.colour;
       p.qr  = st.rank;
@@ -581,37 +802,18 @@ transform: |
         p.nav_lon = Math.round(np[0] * 1e6) / 1e6;
       }
       // Title icon. The larger variant wins.
-      // Motorhome beats tent beats wild camping.
-      var motorhome = p.tourism === 'caravan_site' || p.caravans === 'yes' ||
-               p.caravans === 'designated' || p.caravans === 'only';
-      var tent = p.tents && p.tents !== 'no';
+      // Motorhome beats tent beats shelter beats wild camping.
+      var motorhome = mh === 'yes' || (p.tourism === 'caravan_site' && mh !== 'no') ||
+               ca === 'yes';
+      var tent = te === 'yes';
       var wild = p.backcountry === 'yes';
-      p.kind = motorhome ? 'motorhome' : (tent ? 'tent' : (wild ? 'wild' : 'camp'));
-    });
-
-    // Point objects that sit inside another camp polygon and mean the same
-    // place are drawn once. A motorhome harbour INSIDE a campsite with its own
-    // name stays, that is a separate offer.
-    var areas = camps.filter(function (c) { return polygonRings(c.geometry).length; });
-    var keep = [], removed = 0;
-    camps.forEach(function (c) {
-      if (c.geometry.type === 'Point') {
-        var xy = c.geometry.coordinates, nA = normalise(c.properties.name);
-        for (var i = 0; i < areas.length; i++) {
-          var rs = polygonRings(areas[i].geometry), inside = false;
-          for (var j = 0; j < rs.length; j++) if (pointInRing(xy, rs[j])) { inside = true; break; }
-          if (!inside) continue;
-          var nB = normalise(areas[i].properties.name);
-          if (!nA || !nB || nA === nB || nA.indexOf(nB) >= 0 || nB.indexOf(nA) >= 0) { removed++; return; }
-        }
-      }
-      keep.push(c);
+      p.kind = motorhome ? 'motorhome' : (tent ? 'tent' : (p.r_lean ? 'shelter' : (wild ? 'wild' : 'camp')));
     });
 
     // Drawing order for areas. Good quality last, therefore on top.
-    keep.sort(function (a, b) { return b.properties.sk - a.properties.sk; });
-    data.features = others.concat(keep);
-    data.duplicates = removed;
+    camps.sort(function (a, b) { return b.properties.sk - a.properties.sk; });
+    data.features = others.concat(camps);
+    data.duplicates = before - camps.length;
     return data;
   }
 style:
@@ -772,25 +974,10 @@ style:
         text-halo-width: 2
         text-opacity: ["interpolate", ["linear"], ["zoom"], 12.3, 0, 12.7, 1]
 ---
-[out:json][timeout:120][bbox:{{bbox}}];
-(nwr["tourism"="camp_site"]; nwr["tourism"="caravan_site"];)->.camps;
-(.camps; >;)->.cd;
-node.cd->.probe;
-nwr[~"^(amenity|shop|leisure|tourism)$"~"^(toilets|shower|drinking_water|sanitary_dump_station|water_point|public_bath|marketplace|restaurant|fast_food|cafe|ice_cream|biergarten|pub|bar|food_court|laundry|supermarket|convenience|bakery|butcher|greengrocer|deli|dairy|cheese|seafood|pastry|confectionery|beverages|alcohol|health_food|frozen_food|farm|grocery|general|kiosk|playground|miniature_golf|water_park|swimming_area|sports_centre|fitness_centre|fitness_station|sauna|amusement_arcade|adult_gaming_centre|beach_resort|bowling_alley|horse_riding|theme_park|zoo|aquarium)$"](around.probe:1000)->.p0;
-(.p0; - .camps;)->.poi;
-nwr.poi["tourism"~"^(theme_park|zoo|aquarium)$"]->.pt;
-nwr.poi["leisure"~"^(playground|miniature_golf|water_park|swimming_area|sports_centre|fitness_centre|fitness_station|sauna|amusement_arcade|adult_gaming_centre|beach_resort|bowling_alley|horse_riding)$"]->.pl;
-nwr.poi["amenity"~"^(restaurant|fast_food|cafe|ice_cream|biergarten|pub|bar|food_court)$"]->.pg;
-nwr.poi["shop"~"^(laundry|supermarket|convenience|bakery|butcher|greengrocer|deli|dairy|cheese|seafood|pastry|confectionery|beverages|alcohol|health_food|frozen_food|farm|grocery|general|kiosk)$"]->.ps;
-nwr.poi["amenity"~"^(toilets|shower|drinking_water|sanitary_dump_station|water_point|public_bath|marketplace)$"]->.pn;
+[out:json][timeout:120];
+(nwr["tourism"="camp_site"]({{bbox}}); nwr["tourism"="caravan_site"]({{bbox}});)->.camps;
+nwr[~"^(amenity|shop|leisure|tourism)$"~"^(toilets|shower|drinking_water|sanitary_dump_station|water_point|public_bath|marketplace|restaurant|fast_food|cafe|ice_cream|biergarten|pub|bar|food_court|laundry|supermarket|convenience|bakery|butcher|greengrocer|deli|dairy|cheese|seafood|pastry|confectionery|beverages|alcohol|health_food|frozen_food|farm|grocery|general|kiosk|playground|miniature_golf|water_park|swimming_area|sports_centre|fitness_centre|fitness_station|sauna|amusement_arcade|beach_resort|bowling_alley|horse_riding|theme_park|zoo|aquarium)$"](around.camps:1000)->.near;
+nwr.near["tourism"~"^(camp_site|caravan_site)$"]->.other;
+(.near; - .other;)->.poi;
 .camps out geom;
-.pt convert node ::id=id(), ::geom=center(geom()), n=t["name"], v=t["tourism"], o=t["opening_hours"];
-out geom;
-.pl convert node ::id=id(), ::geom=center(geom()), n=t["name"], v=t["leisure"], o=t["opening_hours"];
-out geom;
-.pg convert node ::id=id(), ::geom=center(geom()), n=t["name"], v=t["amenity"], o=t["opening_hours"];
-out geom;
-.ps convert node ::id=id(), ::geom=center(geom()), n=t["name"], v=t["shop"], o=t["opening_hours"];
-out geom;
-.pn convert node ::id=id(), ::geom=center(geom()), n=t["name"], v=t["amenity"], o=t["opening_hours"];
-out geom;
+.poi out tags center;

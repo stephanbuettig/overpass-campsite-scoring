@@ -91,7 +91,7 @@ The direction was established by rendering pairs of overlapping markers with kno
 
 ## Icons
 
-51 values map to sprites from Maki and Temaki, all verified against the sprite manifests that Ultra serves at `/sprites/maki.json` and `/sprites/temaki.json`.
+50 values map to sprites from Maki and Temaki, all verified against the sprite manifests that Ultra serves at `/sprites/maki.json` and `/sprites/temaki.json`.
 
 A few worth calling out:
 
@@ -105,7 +105,7 @@ A few worth calling out:
 
 Icons are tinted with `icon-color`, which works because Ultra's sprites are SDF. The white disc behind each icon is a second symbol layer using `maki:circle` in white, one size larger.
 
-The icon name is resolved in the transform and written to the feature as `ic`, keeping the 51 entry mapping out of the style.
+The icon name is resolved in the transform and written to the feature as `ic`, keeping the 50 entry mapping out of the style.
 
 ## Collisions
 
@@ -125,7 +125,7 @@ The URI allow list is `https`, `http`, `mailto`, `tel`, `callto`, `sms`, `cid`, 
 
 **No orphaned icons.** Every icon is followed by `&nbsp;`, so an icon can never end up alone at the end of a line.
 
-**Chip order.** Stars, then red exclusions with a warning sign, then green confirmations with a check mark, then grey facts with no icon at all. Exclusions come before confirmations on purpose: `caravans=no` ends the decision, and it must not sit behind three green chips.
+**Chip order.** Stars, then red exclusions with a warning sign, then green confirmations with a check mark, then grey facts with no icon at all, last what is recorded as missing, with a cross. The line below names what nobody has recorded, see [scoring.md](scoring.md#missing-is-not-no). Exclusions come before confirmations on purpose: `caravans=no` ends the decision, and it must not sit behind three green chips.
 
 **Navigation.** The transform writes `nav_lat` and `nav_lon` on every object: the centroid of the vertices if it falls inside the geometry, otherwise the bounding box centre, otherwise the first vertex. Checked against 1084 places, none without a point. Every card therefore has a working Google Maps link even when OSM has no address.
 
@@ -145,7 +145,7 @@ Two facts this depends on, both verified rather than assumed:
 - `navigator.language` **is available inside the worker** where Ultra runs the transform, and matches the browser. A Playwright locale override does not reach the worker, which produced a misleading first measurement; the real browser was checked afterwards.
 - LiquidJS `assign` inside a `case` block **leaks to the outer scope**, so the labels can be declared once at the top and used everywhere below.
 
-38 `assign` statements × 5 languages, 37 labels plus the decimal separator, cost 7223 characters in the file and 3166 in the shareable link, both measured. Per feature the cost is a single two letter property.
+49 `assign` statements × 5 languages, 48 labels plus the decimal separator, cost 9510 characters in the file. Per feature the cost is a single two letter property.
 
 Place names are never translated. OSM `name` is the local name, which is what is written on the sign at the entrance.
 
