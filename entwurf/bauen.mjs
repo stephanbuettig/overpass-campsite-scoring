@@ -105,8 +105,6 @@ const MORE = {
   none: ['nichts in der Nähe', 'nothing nearby', 'rien à proximité', 'nada cerca', 'nulla vicino'],
   whole: ['Ganze Karte so bewerten', 'Score the whole map this way', 'Noter toute la carte ainsi', 'Puntuar así todo el mapa', 'Valuta così tutta la mappa'],
 };
-// Das Wort fuer Route steht schon in der oeffentlichen Karte.
-const ROUTE = Object.fromEntries(LANGS.map(l => [l, doc.popupTemplate.split(l === 'en' ? '{%- else -%}' : `{%- when '${l}' -%}`)[1].match(/T_route = '([^']+)'/)[1]]));
 const A = 'color:#0a58a8; font-weight:600; text-decoration:underline; white-space:nowrap;';
 
 function ring(n) {
@@ -116,7 +114,7 @@ function ring(n) {
     return `<circle r="${R}" stroke="#dde3e6" stroke-dasharray="${w.toFixed(1)} 130" stroke-dashoffset="${off}"/>{% if tags.s${n}_${k} > 0 %}<circle r="${R}" stroke="${c}" stroke-dasharray="{{tags.s${n}_${k} | times: ${(w / m).toFixed(4)} | round: 1}} 130" stroke-dashoffset="${off}"/>{% endif %}`;
   }).join('');
   const star = Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 22 : 37; return (r * Math.cos(a)).toFixed(1) + ',' + (r * Math.sin(a)).toFixed(1); }).join(' ');
-  return `<svg class="only q${n}" viewBox="-39 -39 78 78" width="86" height="86" style="margin:-10px -9px -10px -13px;">{% if tags.st %}<polygon points="${star}" fill="{{tags.col}}"/>{% endif %}<circle r="25" fill="#fff"/><g transform="rotate(-90)" fill="none" stroke-width="6">${arcs}</g><circle r="15.5" fill="{{tags.col}}"/><text y="5.8" text-anchor="middle" font-weight="700" font-size="{% if tags.s${n} > 99 %}14{% else %}16.5{% endif %}" fill="{% if tags.qr == 3 or tags.qr > 4 %}#17262e{% else %}#fff{% endif %}">{{tags.s${n}}}</text>{% if tags.st %}<circle cx="21" cy="21" r="10" fill="#fff" stroke="{{tags.col}}" stroke-width="2.5"/><text x="21" y="25.3" text-anchor="middle" font-weight="700" font-size="12" fill="#17262e">{{tags.st}}</text>{% endif %}</svg>`;
+  return `<svg class="only q${n}" viewBox="-39 -39 78 78" width="80" height="80" style="margin:0 -3px -6px -2px;">{% if tags.st %}<polygon points="${star}" fill="{{tags.col}}"/>{% endif %}<circle r="25" fill="#fff"/><g transform="rotate(-90)" fill="none" stroke-width="6">${arcs}</g><circle r="15.5" fill="{{tags.col}}"/><text y="5.8" text-anchor="middle" font-weight="700" font-size="{% if tags.s${n} > 99 %}14{% else %}16.5{% endif %}" fill="{% if tags.qr == 3 or tags.qr > 4 %}#17262e{% else %}#fff{% endif %}">{{tags.s${n}}}</text>{% if tags.st %}<circle cx="21" cy="21" r="10" fill="#fff" stroke="{{tags.col}}" stroke-width="2.5"/><text x="21" y="25.3" text-anchor="middle" font-weight="700" font-size="12" fill="#17262e">{{tags.st}}</text>{% endif %}</svg>`;
 }
 
 function score(n, id) {
@@ -124,9 +122,9 @@ function score(n, id) {
   return `<div class="only q${n}">
       <div style="display:flex; gap:2px; height:10px; margin:9px 0 6px;">${CATS.map(([k, c], i) => `<div style="flex:${max[i]} 0 0; background:#dde3e6; overflow:hidden;${i === 0 ? ' border-radius:5px 0 0 5px;' : i === 3 ? ' border-radius:0 5px 5px 0;' : ''}"><div style="height:100%; width:{{tags.s${n}_${k} | times: 100 | divided_by: ${max[i]}}}%; background:${c};"></div></div>`).join('')}</div>
       <table style="width:100%; border-collapse:collapse; margin-bottom:9px;">${CATS.map(([k, c], i) => `
-        <tr><td style="padding:2px 6px 2px 0; white-space:nowrap; vertical-align:top;"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; background:${c}; margin-right:6px;"></span>{{T_${k}}}</td><td style="padding:2px 6px; width:99%; color:#4c5f69;">{% if tags.d_${k} == 0 %}{% if tags.w_${k} %}{{tags.w_${k} | truncate: 24, "…"}}, {% endif %}{{T_here}}{% elsif tags.d_${k} %}{% if tags.w_${k} %}{{tags.w_${k} | truncate: 24, "…"}}, {% endif %}{{tags.d_${k}}}&nbsp;m{% else %}{{T_none}}{% endif %}</td><td style="padding:2px 0; text-align:right; white-space:nowrap; vertical-align:top;"><b>{{tags.s${n}_${k} | replace: ".", T_dec}}</b><span style="color:#5d6e77;">/${max[i]}</span></td></tr>`).join('')}
+        <tr><td style="padding:2px 6px 2px 0; white-space:nowrap; vertical-align:top;"><span style="display:inline-block; width:9px; height:9px; border-radius:2px; background:${c}; margin-right:6px;"></span>{{T_${k}}}</td><td style="padding:2px 6px; width:99%; max-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#4c5f69;">{% if tags.d_${k} == 0 %}{{T_here}}{% elsif tags.d_${k} %}{{tags.d_${k}}}&nbsp;m{% else %}{{T_none}}{% endif %}{% if tags.w_${k} %}, {{tags.w_${k} | escape}}{% endif %}</td><td style="padding:2px 0; text-align:right; white-space:nowrap; vertical-align:top;"><b>{{tags.s${n}_${k} | replace: ".", T_dec}}</b><span style="color:#5d6e77;">/${max[i]}</span></td></tr>`).join('')}
       </table>${ids[n] === id ? '' : `
-      <div style="margin:-3px 0 9px;"><a href="${link(ids[n], '&m=13/{{tags.nav_lat}}/{{tags.nav_lon}}').replace(/&/g, '&amp;')}" style="${A}">{{T_whole}}</a></div>`}
+      <div style="margin:-3px 0 9px;"><a href="${link(ids[n], '&m=13/{{tags.nav_lat}}/{{tags.nav_lon}}').replace(/&/g, '&amp;')}" style="${A}">{{T_whole}}&nbsp;↗</a></div>`}
     </div>`;
 }
 
@@ -172,7 +170,7 @@ function popup(id) {
   </div>
   `;
   t = t.slice(0, f) + foot + t.slice(g);
-  const css = `.card{width:300px;max-width:100%;font:12.5px/1.4 system-ui,sans-serif;color:#17262e}.r{position:absolute;opacity:0;pointer-events:none}.only,.lang,.go span{display:none}.lang{max-height:calc(50vh - 95px);min-height:150px;overflow:auto;scrollbar-width:thin}
+  const css = `.card{width:300px;max-width:100%;font:12.5px/1.4 system-ui,sans-serif;color:#17262e}.r{position:absolute;opacity:0;pointer-events:none}.only,.lang,.go span{display:none}.lang{max-height:calc(50vh - 95px);min-height:150px;overflow:auto;scrollbar-width:thin;background:linear-gradient(#fff0,#fff 70%) bottom/100% 36px no-repeat local,linear-gradient(#17262e00,#17262e33) bottom/100% 12px no-repeat scroll}
 ${LANGS.map(l => `.L-${l}:checked~.lang.l-${l}{display:block}.L-${l}:checked~.pick .l-${l}{background:#eef1f3;color:#17262e}.L-${l}:checked~.pick .w-${l}{display:inline}.L-${l}:focus-visible~.pick .l-${l}{outline:3px solid #1d6fd1;outline-offset:1px}`).join('')}
 ${ids.map((_, n) => `.P${n}:checked~.lang .q${n}{display:block}.P${n}:checked~.lang .in.q${n}{display:inline}.P${n}:checked~.lang .t${n}{background:#17262e;color:#fff}.P${n}:focus-visible~.lang .t${n}{outline:3px solid #1d6fd1;outline-offset:-3px}`).join('')}
 .tabs{display:flex;gap:2px;margin-top:11px;border-radius:8px;overflow:hidden;text-align:center;font-size:10.5px}.tabs label{flex:1 1 0;min-width:0;padding:6px 1px;background:#eef1f3;cursor:pointer}.tabs label:hover,.pick label:hover{background:#d9e0e4}.tabs b{display:block;font-size:16px;line-height:1.2}
@@ -185,7 +183,7 @@ ${ids.map((_, n) => `.P${n}:checked~.lang .q${n}{display:block}.P${n}:checked~.l
   {% for L in LS %}<div class="lang l-{{L}}">
   ${t}
   </div>{% endfor %}
-  <div class="pick"><a class="go" href="https://www.google.com/maps/search/?api=1&amp;query={{tags.nav_lat}},{{tags.nav_lon}}">🧭&nbsp;${LANGS.map(l => `<span class="w-${l}">${ROUTE[l]}</span>`).join('')}</a>${LANGS.map(l => `<label for="l-${l}-{{id}}" class="l-${l}">${l.toUpperCase()}</label>`).join('')}</div>
+  <div class="pick"><a class="go" href="https://www.google.com/maps/search/?api=1&amp;query={{tags.nav_lat}},{{tags.nav_lon}}">🧭&nbsp;${LANGS.map(l => `<span class="w-${l}">${word(l, 'route')}</span>`).join('')}</a>${LANGS.map(l => `<label for="l-${l}-{{id}}" class="l-${l}">${l.toUpperCase()}</label>`).join('')}</div>
   </div>{% endif %}`;
 }
 
@@ -211,18 +209,39 @@ function layers() {
   return L;
 }
 
+// Bedienfeld unten links, dort verdeckt es die Fenster am wenigsten. Es ist von
+// ihnen technisch getrennt und hat deshalb eine eigene Sprachwahl.
+const PANEL = {
+  de: ['Maßstab', 'So liest du die Bubbles', 'Zahl', 'Punkte von 100', 'Ring', 'Lange Bögen zählen viel, volle Bögen sind erfüllt.', 'Mitte', 'Zacken', 'Platz mit Sternen, Anzahl in der kleinen Marke', 'unbekannt'],
+  en: ['Profile', 'How to read the bubbles', 'Number', 'points out of 100', 'Ring', 'Long arcs weigh more, full arcs are fully met.', 'Centre', 'Points', 'site with stars, the small badge shows how many', 'unknown'],
+  fr: ['Profil', 'Lire les bulles', 'Chiffre', 'points sur 100', 'Anneau', 'Un arc long compte plus, un arc plein est entièrement rempli.', 'Centre', 'Pointes', 'camping étoilé, le badge indique le nombre', 'inconnu'],
+  es: ['Perfil', 'Cómo leer las burbujas', 'Número', 'puntos de 100', 'Anillo', 'Un arco largo cuenta más, un arco lleno está cumplido.', 'Centro', 'Puntas', 'camping con estrellas, la insignia indica cuántas', 'desconocido'],
+  it: ['Profilo', 'Come leggere le bolle', 'Numero', 'punti su 100', 'Anello', 'Un arco lungo conta di più, un arco pieno è soddisfatto.', 'Centro', 'Punte', 'campeggio con stelle, il distintivo ne indica il numero', 'sconosciuto'],
+};
+// Woerter, die schon in der oeffentlichen Karte uebersetzt sind.
+const word = (l, w) => doc.popupTemplate.split(l === 'en' ? '{%- else -%}' : `{%- when '${l}' -%}`)[1].match(new RegExp(`T_${w} = '([^']+)'`))[1];
+
 function control(id) {
-  const html = `<div class="maplibregl-ctrl maplibregl-ctrl-group p"><div class="s">${ids.map(k => k === id ? `<b>${P[k].n[0]}</b>` : `<a href="${link(k)}" title="öffnet einen neuen Tab">${P[k].n[0]}&nbsp;↗</a>`).join('')}</div>
-<details><summary>So liest du die Bubbles</summary><div class="l"><svg viewBox="-26 -26 52 52" width="58" height="58"><circle r="25" fill="#fff"/><g transform="rotate(-90)" fill="none" stroke-width="6">${(() => { const C = 2 * Math.PI * 20.5; let o = 0; return CATS.map(([, c], i) => { const L = C * P[id].max[i] / 100, s = `<circle r="20.5" stroke="#dde3e6" stroke-dasharray="${(L - 2).toFixed(1)} 130" stroke-dashoffset="${(-o).toFixed(1)}"/><circle r="20.5" stroke="${c}" stroke-dasharray="${((L - 2) * [1, .6, .8, .5][i]).toFixed(1)} 130" stroke-dashoffset="${(-o).toFixed(1)}"/>`; o += L; return s; }).join(''); })()}</g><circle r="15.5" fill="#2E9E52"/></svg>
-<div><b>Zahl</b> Punkte von 100<br><b>Ring</b> ${['Sanitär', 'Versorgung', 'Gastronomie', 'Attraktion'].map((n, i) => `<i style="background:${CATS[i][1]}"></i>${n}`).join(' ')}. Lange Bögen zählen viel, volle Bögen sind erfüllt.<br><b>Mitte</b> <i style="background:#2563C9"></i>Deluxe <i style="background:#2E9E52"></i>Komfort <i style="background:#A03CB0"></i>Glamping <i style="background:#E8A33D"></i>Standard <i style="background:#D4562B"></i>Einfach <i style="background:#7A8794"></i>Einzelplatz <i style="background:#9AA5B1"></i>unbekannt<br><b>Zacken</b> Platz mit Sternen, Anzahl in der kleinen Marke</div></div></details></div>`;
-  const css = '.p{padding:5px;border-radius:12px;font:14px system-ui,sans-serif;color:#17262e;max-width:min(400px,calc(100vw - 70px))}.s{display:flex;flex-wrap:wrap}.s a,.s b{padding:8px 9px;font-size:13.5px;border-radius:8px;color:inherit;text-decoration:none;font-weight:600}.s b{background:#17262e;color:#fff}.s a:hover{background:#eef1f3}summary{padding:6px 11px;cursor:pointer;font-size:13px;font-weight:600}.l{display:flex;gap:12px;padding:4px 11px 10px;font-size:12.5px;line-height:1.65}.l svg{flex:none}.l i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 3px}';
-  return { type: 'HTMLControl', position: 'top-left', options: { html, css } };
+  const C = 2 * Math.PI * 20.5; let o = 0;
+  const arcs = CATS.map(([, c], i) => { const L = C * P[id].max[i] / 100, a = (col, f) => `<circle r="20.5" stroke="${col}" stroke-dasharray="${((L - 2) * f).toFixed(1)} 130" stroke-dashoffset="${(-o).toFixed(1)}"/>`, s = a('#dde3e6', 1) + a(c, [1, 0.6, 0.8, 0.5][i]); o += L; return s; }).join('');
+  const dot = (c, w) => `<span class="n"><i style="background:${c}"></i>${w}</span> `;
+  const body = l => { const T = PANEL[l], n = k => P[k].n[LANGS.indexOf(l)]; return `<div class="lang l-${l}"><div class="s">${ids.map(k => k === id ? `<b>${n(k)}</b>` : `<a href="${link(k)}">${n(k)}&nbsp;↗</a>`).join('')}</div>
+<div class="h">${T[1]}</div><div class="l"><svg viewBox="-26 -26 52 52" width="58" height="58"><circle r="25" fill="#fff"/><g transform="rotate(-90)" fill="none" stroke-width="6">${arcs}</g><circle r="15.5" fill="#2E9E52"/><text y="5.8" text-anchor="middle" font-weight="700" font-size="16.5" fill="#fff">76</text></svg><div>
+<b>${T[2]}</b> ${T[3]}<br><b>${T[4]}</b> ${CATS.map(([k, c]) => dot(c, word(l, k))).join('')}<br>${T[5]}<br><b>${T[6]}</b> ${[['#2563C9', 'deluxe'], ['#2E9E52', 'serviced'], ['#A03CB0', 'glamping'], ['#E8A33D', 'standard'], ['#D4562B', 'basic'], ['#7A8794', 'single']].map(([c, w]) => dot(c, word(l, w))).join('')}${dot('#9AA5B1', T[9])}<br><b>${T[7]}</b> ${T[8]}</div></div>
+<div class="pick">${LANGS.map(x => `<label for="b-${x}" class="l-${x}">${x.toUpperCase()}</label>`).join('')}</div></div>`; };
+  const html = `<div class="maplibregl-ctrl maplibregl-ctrl-group p">${LANGS.map((l, i) => `<input class="r L-${l}" type="radio" name="b" id="b-${l}"${i ? '' : ' checked'}>`).join('')}<details><summary>${LANGS.map((l, i) => `<span class="lang l-${l}">${PANEL[l][0]}: <b>${P[id].n[i]}</b></span>`).join('')}</summary>${LANGS.map(body).join('')}</details></div>`;
+  const css = `.p{padding:3px;border-radius:12px;font:13px/1.5 system-ui,sans-serif;color:#17262e;max-width:min(390px,calc(100vw - 20px));max-height:70vh;overflow:auto}.r{position:absolute;opacity:0;pointer-events:none}.lang{display:none}
+${LANGS.map(l => `.L-${l}:checked~details .lang.l-${l}{display:block}.L-${l}:checked~details summary .lang.l-${l}{display:inline}.L-${l}:checked~details .pick .l-${l}{background:#eef1f3;color:#17262e}`).join('')}
+summary{padding:7px 11px;cursor:pointer;font-size:14px;border-radius:9px}summary:hover{background:#eef1f3}.s{display:flex;flex-wrap:wrap;gap:3px;padding:4px 7px}.s a,.s b{padding:7px 10px;border-radius:8px;color:inherit;text-decoration:none;font-weight:600;background:#eef1f3}.s b{background:#17262e;color:#fff}.s a:hover{background:#d9e0e4}
+.h{font-weight:600;padding:8px 11px 2px}.l{display:flex;gap:12px;padding:2px 11px 6px;font-size:12.5px;line-height:1.65}.l svg{flex:none}.n{white-space:nowrap}.l i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 2px}.pick{display:flex;gap:1px;padding:2px 5px 6px;font-size:11.5px;font-weight:600}.pick label{padding:4px 8px;border-radius:5px;cursor:pointer;color:#4c5f69}
+@media(max-width:640px){.p{margin-bottom:52px!important}}`;
+  return { type: 'HTMLControl', position: 'bottom-left', options: { html, css } };
 }
 
 fs.mkdirSync(out, { recursive: true });
 for (const id of ids) {
   const o = { server: doc.server, popupOnHover: false, options: { center: [8.2, 56], zoom: 11 },
-    controls: [control(id), { type: 'NavigationControl', position: 'top-right' }, { type: 'GeolocateControl', position: 'top-right' }, { type: 'ScaleControl', position: 'bottom-left' }],
+    controls: [control(id), { type: 'NavigationControl', position: 'top-right' }, { type: 'GeolocateControl', position: 'top-right' }],
     popupTemplate: popup(id), transform: transform(id), style: { layers: layers() } };
   const text = yaml.dump(o, { lineWidth: -1 });
   if (/^---/m.test(text)) throw Error('--- im Kopf');
