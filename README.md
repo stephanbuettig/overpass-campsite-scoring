@@ -37,7 +37,7 @@
 
 **The yellow star** marks a starred site, the number of stars is below.
 
-**Point at a place** to open its card, with the nearest hit per category, the facilities and a route link.
+**Point at a place** for a preview, **click** for the full card, with the nearest hit per category, the facilities and a route link.
 
 **Dragged the map?** *Score this area again* at the bottom left scores what you see.
 
@@ -81,7 +81,7 @@ The reasons and the measured distribution are in [docs/scoring.md](docs/scoring.
 
 The card shows all four scores of a place. **Click a place, choose a mode, then *Reload the whole map*** opens the whole map in that mode.
 
-The buttons at the bottom left switch at once in the area you see. They open the editor view of Overpass Ultra, the arrows at the top right hide the text.
+The small links at the end of the panel switch at once in the area you see. They open the editor view of Overpass Ultra, the arrows at the top right hide the text.
 
 <details>
 <summary><b>The modes as a table</b></summary>
