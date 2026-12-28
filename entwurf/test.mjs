@@ -40,7 +40,7 @@ test('Angaben des Teils bleiben erhalten, jede Bubble gibt es einmal', () => {
 
 // Farben: jedes Paar der vier Kategorien bleibt unterscheidbar (Machado 2009,
 // Abstand in OKLab mal 100, ab 8 gilt ein Paar als sicher getrennt).
-const farben = map => { const s = fs.readFileSync(map, 'utf8'); return [...s.match(/- san\s+- '#\w{6}'[\s\S]*?- att\s+- '#\w{6}'/)[0].matchAll(/'(#\w{6})'/g)].map(m => m[1]).slice(-4); };
+const farben = map => [...fs.readFileSync(map, 'utf8').match(/var HUE = \{[^}]*\}/)[0].matchAll(/#\w{6}/g)].map(m => m[0]);
 const lin = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const mul = (m, v) => m.map(r => r.reduce((s, x, i) => s + x * v[i], 0));
 const oklab = v => mul([[0.2104542553, 0.793617785, -0.0040720468], [1.9779984951, -2.428592205, 0.4505937099], [0.0259040371, 0.7827717662, -0.808675766]],
@@ -55,14 +55,16 @@ test('Kategorien bleiben bei jeder Farbschwaeche unterscheidbar', () => {
   assert.ok(min(['#734a08', '#ac39ac', '#C77400', '#0d7a52']) < 9, 'Gegenprobe mit den alten Farben');
   assert.ok(min(f) >= 12, String(min(f)));
   // Auch zur Mitte der Bubble (Petrol) muss jede Kategorie Abstand halten.
-  const mitte = c => Math.min(...['#0B4453', '#17697A', '#2C7F8E'].flatMap(m => c.map(x => min([x, m]))));
+  const mitte = c => Math.min(...['#2A6675', '#3C7F8E'].flatMap(m => c.map(x => min([x, m]))));
   assert.ok(mitte(['#00566A']) < 8, 'Gegenprobe mit Petrol fuer Sanitaer');
-  assert.ok(mitte(f) >= 9, String(mitte(f)));
+  assert.ok(mitte(f) >= 8, String(mitte(f)));
+  // Dezent: heller als das Ausgangsset.
+  f.forEach((c, i) => assert.ok(oklab(lin(c))[0] > oklab(lin(['#BD1F01', '#832DB6', '#3F90DA', '#E76300'][i]))[0], c));
 });
 test('Sterneschild liegt hinter dem Ring, Schrift frei darunter, Mitte in Petrol', () => {
   const p = places(neu.score({ version: 0.6, elements: [box(0, 0, 300, 300, { name: 'Sternplatz', stars: '4' })] })).find(q => q.pt);
   const s = decodeURIComponent(p.img), y = +s.match(/y="([\d.]+)"[^>]*font-size="12.5"/)[1];
   assert.ok(s.indexOf('<rect') > 0 && s.indexOf('<rect') < s.indexOf('<circle r="25"'));
   assert.ok(y - 0.73 * 12.5 > 25, 'Ziffer beginnt unter dem Ring');
-  assert.match(s, /<circle r="15.5" fill="#(0B4453|17697A|2C7F8E|8CBFC6|BFD9DC)"/);
+  assert.match(s, /<circle r="15.5" fill="#(2A6675|3C7F8E|86B9C2|A9CED5|C9E0E4)"/);
 });

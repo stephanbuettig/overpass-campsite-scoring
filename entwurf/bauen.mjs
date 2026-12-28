@@ -21,10 +21,12 @@ const P = {
     js: '{ max: [35, 45, 15, 5], ver: [[0.55, CAT.ver.slots[0].use], [0.3, { bakery: 1, pastry: 0.5 }], [0.1, CAT.ver.slots[2].use], [0.1, CAT.ver.slots[3].use]] }' },
 };
 const ids = Object.keys(P);
-// Vier Farben aus dem Set "Petroff 10" (arXiv 2107.02270, auch in Matplotlib), die auch bei Rot-Gruen- und Blau-Gelb-Schwaeche auseinanderzuhalten
+// Vier Farben aus dem Set "Petroff 10" (arXiv 2107.02270, auch in Matplotlib), aufgehellt, die auch bei Rot-Gruen- und Blau-Gelb-Schwaeche auseinanderzuhalten
 // sind. test.mjs rechnet das nach. SHADE faerbt Punktzahlen, je dunkler desto besser.
-const CATS = [['san', '#BD1F01'], ['ver', '#832DB6'], ['gas', '#3F90DA'], ['att', '#E76300']];
-const SHADE = [[80, '#0B4453'], [60, '#17697A'], [40, '#2C7F8E'], [20, '#8CBFC6'], [0, '#BFD9DC']];
+const CATS = [['san', '#C65247'], ['ver', '#A071CD'], ['gas', '#78BDFD'], ['att', '#EE9C5E']];
+// Kleine Kartensymbole auf Weiss brauchen mehr Kontrast: gleiche Toene, kraeftiger.
+const PINS = [['san', '#C65247'], ['ver', '#9060C0'], ['gas', '#3F90DA'], ['att', '#D9741F']];
+const SHADE = [[80, '#2A6675'], [60, '#3C7F8E'], [40, '#86B9C2'], [20, '#A9CED5'], [0, '#C9E0E4']];
 
 // Einstellungen einer Karte. chip: Darstellung der Sterne an der Bubble,
 // fern: Darstellung weit herausgezoomt, lang: feste Sprache oder 'auto'.
@@ -44,7 +46,7 @@ const DRAW = String.raw`
   function say(x, y, size, fill, s) {
     return '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="' + size + '" fill="' + fill + '">' + s + '</text>';
   }
-  var GOLD = '#FFC21A', INK = '#17262e', PETROL = '#0B4453';
+  var GOLD = '#FFCF57', INK = '#17262e', PETROL = '#1F5563';
   // Sterne an der Bubble: [hinter dem Ring, davor]
   function deco(st, chip) {
     var n = Math.min(5, parseInt(st, 10) || 1), i, s = '';
@@ -177,13 +179,13 @@ ${DRAW}
         return '<circle r="' + R + '" fill="none" stroke="' + c + '" stroke-width="6" stroke-dasharray="' +
                l.toFixed(1) + ' 130" stroke-dashoffset="' + (-o).toFixed(1) + '"/>';
       }
-      s += arc('#dde3e6', w) + (f > 0.4 ? arc(HUE[k], f) : '');
+      s += arc('#E6ECEE', w) + (f > 0.4 ? arc(HUE[k], f) : '');
       o += L;
     });
     return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + 2 * m + '" height="' + 2 * m +
       '" viewBox="' + -m + ' ' + -m + ' ' + 2 * m + ' ' + 2 * m + '">' + D[0] + '<circle r="25" fill="#fff"/><g transform="rotate(-90)">' + s +
       '</g><circle r="15.5" fill="' + shade(p.score) + '"/><text y="5.8" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="' +
-      (p.score > 99 ? 14 : 16.5) + '" fill="' + (p.score < 40 ? INK : '#fff') + '">' + p.score + '</text>' +
+      (p.score > 99 ? 14 : 16.5) + '" fill="' + (p.score < 60 ? INK : '#fff') + '">' + p.score + '</text>' +
       D[1] + '</svg>');
   }
 
@@ -200,7 +202,7 @@ ${DRAW}
       Object.keys(CAT).forEach(function (k) {
         var L = C * CAT[k].max / 100, w = L - 3, q = Math.round(2 * Math.min(1, p['score_' + k] / CAT[k].max)) / 2;
         function arc(c, l) { return '<circle r="18" stroke="' + c + '" stroke-dasharray="' + l.toFixed(1) + ' 130" stroke-dashoffset="' + (-o).toFixed(1) + '"/>'; }
-        s += arc('#d3dbdf', w) + (q ? arc(HUE[k], w * q) : '');
+        s += arc('#E6ECEE', w) + (q ? arc(HUE[k], w * q) : '');
         o += L;
       });
       return pack(39, back + '<circle r="25" fill="#fff"/><g transform="rotate(-90)" fill="none" stroke-width="9">' + s + '</g><circle r="10" fill="' + p.col + '"/>');
@@ -215,7 +217,7 @@ ${DRAW}
     var w = p.st ? 29 : 19;
     return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + 2 * w + '" height="28" viewBox="' + -w + ' -14 ' + 2 * w + ' 28"><rect x="' + (1.5 - w) +
       '" y="-12.5" width="' + (2 * w - 3) + '" height="25" rx="12.5" fill="' + shade(p.score) + '" stroke="#fff" stroke-width="2.5"/>' +
-      say(p.st ? -8 : 0, 5.4, 15, p.score >= 40 ? '#fff' : INK, p.score) + (p.st ? spike(13, 0.6, 7.5, 3.3) + ' fill="' + GOLD + '"/>' : '') + '</svg>');
+      say(p.st ? -8 : 0, 5.4, 15, p.score >= 60 ? '#fff' : INK, p.score) + (p.st ? spike(13, 0.6, 7.5, 3.3) + ' fill="' + GOLD + '"/>' : '') + '</svg>');
   }
 
   // Language of the info card.`);
@@ -283,9 +285,9 @@ function ring(n) {
   const R = 20.5, C = 2 * Math.PI * R; let o = 0;
   const arcs = CATS.map(([k, c], i) => {
     const m = P[ids[n]].max[i], L = C * m / 100, w = L - 2, off = (-o).toFixed(1); o += L;
-    return `<circle r="${R}" stroke="#dde3e6" stroke-dasharray="${w.toFixed(1)} 130" stroke-dashoffset="${off}"/>{% if tags.s${n}_${k} > 0 %}<circle r="${R}" stroke="${c}" stroke-dasharray="{{tags.s${n}_${k} | times: ${(w / m).toFixed(4)} | round: 1}} 130" stroke-dashoffset="${off}"/>{% endif %}`;
+    return `<circle r="${R}" stroke="#E6ECEE" stroke-dasharray="${w.toFixed(1)} 130" stroke-dashoffset="${off}"/>{% if tags.s${n}_${k} > 0 %}<circle r="${R}" stroke="${c}" stroke-dasharray="{{tags.s${n}_${k} | times: ${(w / m).toFixed(4)} | round: 1}} 130" stroke-dashoffset="${off}"/>{% endif %}`;
   }).join('');
-  return `<svg class="only q${n}" viewBox="-40 -40 80 80" width="60" height="60">{{tags.r_sb}}<circle r="25" fill="#fff"/><g transform="rotate(-90)" fill="none" stroke-width="6">${arcs}</g><circle r="15.5" fill="{% if tags.s${n} >= 80 %}${SHADE[0][1]}{% elsif tags.s${n} >= 60 %}${SHADE[1][1]}{% elsif tags.s${n} >= 40 %}${SHADE[2][1]}{% elsif tags.s${n} >= 20 %}${SHADE[3][1]}{% else %}${SHADE[4][1]}{% endif %}"/><text y="5.8" text-anchor="middle" font-weight="700" font-size="{% if tags.s${n} > 99 %}14{% else %}16.5{% endif %}" fill="{% if tags.s${n} < 40 %}#17262e{% else %}#fff{% endif %}">{{tags.s${n}}}</text>{{tags.r_sf}}</svg>`;
+  return `<svg class="only q${n}" viewBox="-40 -40 80 80" width="60" height="60">{{tags.r_sb}}<circle r="25" fill="#fff"/><g transform="rotate(-90)" fill="none" stroke-width="6">${arcs}</g><circle r="15.5" fill="{% if tags.s${n} >= 80 %}${SHADE[0][1]}{% elsif tags.s${n} >= 60 %}${SHADE[1][1]}{% elsif tags.s${n} >= 40 %}${SHADE[2][1]}{% elsif tags.s${n} >= 20 %}${SHADE[3][1]}{% else %}${SHADE[4][1]}{% endif %}"/><text y="5.8" text-anchor="middle" font-weight="700" font-size="{% if tags.s${n} > 99 %}14{% else %}16.5{% endif %}" fill="{% if tags.s${n} < 60 %}#17262e{% else %}#fff{% endif %}">{{tags.s${n}}}</text>{{tags.r_sf}}</svg>`;
 }
 
 function score(n, id) {
@@ -348,14 +350,14 @@ div:has(>.card>.w:checked),div:not(:has(.w:checked))>div:first-child:has(>.card)
 .also{display:block;max-width:175px;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 8px;border-radius:6px;background:#eef1f3;cursor:pointer;font-size:11.5px}.also:hover{background:#d9e0e4}${OPEN('.also')}{display:none}
 .card a{color:#0a58a8;text-decoration:underline}
 ${LANGS.map(l => `.L-${l}:checked~.body .lang.l-${l}{display:block}.L-${l}:checked~.body .pick .l-${l}{background:#dfe5e8;color:#17262e}`).join('')}
-${ids.map((_, n) => `.P${n}:checked~.body .q${n}{display:block}.P${n}:checked~.body .all.q${n}{display:inline-block}.P${n}:checked~.body .t${n}{background:#17262e;color:#fff}`).join('')}
+${ids.map((_, n) => `.P${n}:checked~.body .q${n}{display:block}.P${n}:checked~.body .all.q${n}{display:inline-block}.P${n}:checked~.body .t${n}{background:${SHADE[0][1]};color:#fff}`).join('')}
 .head{display:flex;align-items:center;gap:8px}.head svg{flex:none;margin:-5px 0 -5px -6px}.head>div{flex:1;min-width:0}.name{font-weight:700;font-size:16px;line-height:1.2;padding-right:12px;overflow-wrap:anywhere}.kind{font-weight:600}.kind i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
 .sub{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:3px;color:#43555f}.pick{flex:none;font-size:10.5px;font-weight:600}.pick label{display:inline-block;padding:2px 4px;border-radius:4px;cursor:pointer;color:#43555f}
 .tabs{display:flex;gap:2px;margin:5px 0;border-radius:6px;overflow:hidden;text-align:center;font-size:10.5px;white-space:nowrap}.tabs label{flex:1 1 auto;padding:4px 2px;background:#eef1f3;cursor:pointer}.tabs label:hover,.pick label:hover{background:#d9e0e4}.tabs b{font-size:13px}
-.bar{display:flex;gap:2px;height:7px;border-radius:4px;overflow:hidden}.bar>div{background:#dde3e6}.bar>div>div{height:100%}
+.bar{display:flex;gap:2px;height:7px;border-radius:4px;overflow:hidden}.bar>div{background:#E6ECEE}.bar>div>div{height:100%}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;margin:4px 0 5px}.grid>div{min-width:0}.g{display:flex;align-items:center}.g i{width:8px;height:8px;border-radius:2px;margin-right:5px}.g span{margin-left:auto;color:#43555f}.g b{color:#17262e}.d{color:#43555f;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:13px}
 .all{font-weight:600}.chips{display:flex;flex-wrap:wrap;gap:3px;font-size:11px}.chips span{border-radius:5px;padding:1px 6px;background:#eef1f3;white-space:nowrap}.chips .chipJa{background:#e2f1e7;color:#14512f}.chips .chipNein{background:#fbe3dc;color:#8c2f17;font-weight:600}.chips .chipFehlt{background:#fff;color:#7c4a39;box-shadow:inset 0 0 0 1px #dcc8c0}.chips .chipStern{background:#fff0c7;color:#5c4300;font-weight:600}
-.info .miss{color:#43555f}.info{display:flow-root;margin-top:4px;font-size:11.5px;line-height:17px}.info>span{display:inline-block}.info>span,.info>.all{margin-right:12px}.info>.miss{display:block;margin:0}.chips:not(:has(span)){display:none}.info span{overflow-wrap:anywhere}.card .go{float:right;margin-left:8px;background:#17262e;color:#fff;font-weight:600;text-decoration:none;padding:3px 11px;border-radius:6px;white-space:nowrap}.card .go:hover{background:#2c424d}
+.info .miss{color:#43555f}.info{display:flow-root;margin-top:4px;font-size:11.5px;line-height:17px}.info>span{display:inline-block}.info>span,.info>.all{margin-right:12px}.info>.miss{display:block;margin:0}.chips:not(:has(span)){display:none}.info span{overflow-wrap:anywhere}.card .go{float:right;margin-left:8px;background:${SHADE[0][1]};color:#fff;font-weight:600;text-decoration:none;padding:3px 11px;border-radius:6px;white-space:nowrap}.card .go:hover{background:#1F5563}
 @media(max-width:420px){.tabs b{display:block;line-height:1.1}.pick label{padding:2px 3px}.sub{flex-wrap:wrap;gap:2px 8px}}
 .r:focus-visible~.body .tabs,.r:focus-visible~.body .pick{outline:2px solid #1d6fd1}`;
   // Die Maus trifft auch die Flaeche unter der Bubble. Dann nur eine Karte.
@@ -377,7 +379,7 @@ function layers() {
   const over = { 'icon-overlap': 'always', 'icon-ignore-placement': true };
   for (const l of structuredClone(doc.style.layers)) {
     if (/^camp-(disc|tent|star|dot|stars)$/.test(l.id)) continue;
-    if (l.id === 'poi-icon') l.paint['icon-color'] = ['match', ['get', 'c'], ...CATS.flat(), '#9AA5B1'];
+    if (l.id === 'poi-icon') l.paint['icon-color'] = ['match', ['get', 'c'], ...PINS.flat(), '#9AA5B1'];
     if (l.id === 'camp-area') l.paint['fill-color'] = SHADE[1][1];
     if (l.id === 'camp-outline') l.paint['line-color'] = SHADE[1][1];
     if (l.id === 'camp-hitarea') { l.maxzoom = 10.2; if (Array.isArray(l.paint['icon-opacity'])) l.paint['icon-opacity'] = out; }
@@ -427,7 +429,7 @@ const FAR = {
 
 function control(id) {
   const C = 2 * Math.PI * 20.5; let o = 0;
-  const arcs = CATS.map(([, c], i) => { const L = C * P[id].max[i] / 100, a = (col, f) => `<circle r="20.5" stroke="${col}" stroke-dasharray="${((L - 2) * f).toFixed(1)} 130" stroke-dashoffset="${(-o).toFixed(1)}"/>`, s = a('#dde3e6', 1) + a(c, [1, 0.6, 0.8, 0.5][i]); o += L; return s; }).join('');
+  const arcs = CATS.map(([, c], i) => { const L = C * P[id].max[i] / 100, a = (col, f) => `<circle r="20.5" stroke="${col}" stroke-dasharray="${((L - 2) * f).toFixed(1)} 130" stroke-dashoffset="${(-o).toFixed(1)}"/>`, s = a('#E6ECEE', 1) + a(c, [1, 0.6, 0.8, 0.5][i]); o += L; return s; }).join('');
   const dot = (c, w) => `<span class="n"><i style="background:${c}"></i>${w}</span> `;
   const body = l => { const T = PANEL[l], n = k => P[k].n[LANGS.indexOf(l)]; return `<div class="lang l-${l}"><div class="s">${ids.map(k => k === id ? `<b>${n(k)}</b>` : `<a href="${link(k, '', l)}">${n(k)}&nbsp;↗</a>`).join('')}</div>
 <div class="h">${T[1]}</div><div class="l"><svg viewBox="-40 -40 80 80" width="76" height="76">${deco('4', cur.chip)[0]}<circle r="25" fill="#fff"/><g transform="rotate(-90)" fill="none" stroke-width="6">${arcs}</g><circle r="15.5" fill="${SHADE[1][1]}"/><text y="5.8" text-anchor="middle" font-weight="700" font-size="16.5" fill="#fff">76</text>${deco('4', cur.chip)[1]}</svg><div>
@@ -437,7 +439,7 @@ function control(id) {
 <a class="re" href="https://overpass-ultra.us/#run&amp;query=url:${base}${cur.self}">↻&nbsp;${LANGS.map(l => `<span class="lang l-${l}">${PANEL[l][10]}</span>`).join('')}&nbsp;↗</a><span class="f5">(F5)</span></div>`;
   const css = `.p{padding:3px;border-radius:12px;font:13px/1.5 system-ui,sans-serif;color:#17262e;max-width:min(390px,calc(100vw - 20px));max-height:calc(100vh - 60px);overflow:auto}.r{position:absolute;opacity:0;pointer-events:none}.lang{display:none}
 ${LANGS.map(l => `.L-${l}:checked~details .lang.l-${l}{display:block}.L-${l}:checked~details summary .lang.l-${l},.L-${l}:checked~.re .lang.l-${l}{display:inline}.L-${l}:checked~details .pick .l-${l}{background:#eef1f3;color:#17262e}`).join('')}
-summary{padding:7px 11px;cursor:pointer;font-size:14px;border-radius:9px}summary:hover{background:#eef1f3}.s{display:flex;flex-wrap:wrap;gap:3px;padding:4px 7px}.s a,.s b{padding:7px 10px;border-radius:8px;color:inherit;text-decoration:none;font-weight:600;background:#eef1f3}.s b{background:#17262e;color:#fff}.s a:hover{background:#d9e0e4}
+summary{padding:7px 11px;cursor:pointer;font-size:14px;border-radius:9px}summary:hover{background:#eef1f3}.s{display:flex;flex-wrap:wrap;gap:3px;padding:4px 7px}.s a,.s b{padding:7px 10px;border-radius:8px;color:inherit;text-decoration:none;font-weight:600;background:#eef1f3}.s b{background:${SHADE[0][1]};color:#fff}.s a:hover{background:#d9e0e4}
 .h{font-weight:600;padding:8px 11px 2px}.l{display:flex;gap:12px;padding:2px 11px 6px;font-size:12.5px;line-height:1.65}.l svg{flex:none}.n{white-space:nowrap}.l i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 2px}.l .sc i{width:22px;margin:0;border-radius:0}.re{display:inline-block;padding:5px 11px 7px;color:#0a58a8;font-weight:600;font-size:13.5px}@media(hover:none){.f5{display:none}}.f5{color:#43555f;padding-right:10px}.x{padding:2px 11px 8px;font-size:12.5px}.pick{display:flex;gap:1px;padding:2px 5px 6px;font-size:11.5px;font-weight:600}.pick label{padding:4px 8px;border-radius:5px;cursor:pointer;color:#4c5f69}
 @media(max-width:640px){.p{margin-bottom:52px!important}}`;
   return { type: 'HTMLControl', position: 'bottom-left', options: { html, css } };
