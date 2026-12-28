@@ -30,14 +30,21 @@ In `transform`, first block:
 
 ```js
 var CAT = {
-  san: { max: 45, rings: [[150, 1.0], [350, 0.6], [600, 0.3]] },
-  ver: { max: 25, rings: [[150, 1.0], [400, 0.6], [1000, 0.3]] },
-  gas: { max: 18, rings: [[200, 1.0], [500, 0.6], [1000, 0.3]] },
-  att: { max: 12, rings: [[250, 1.0], [550, 0.6], [1000, 0.3]] }
+  san: { max: 45, rings: [[150, 1.0], [350, 0.6], [600, 0.3]], slots: [
+    { share: 1 / 3, use: { toilets: 1 } },
+    { share: 1 / 3, use: { shower: 1, public_bath: 0.6 } },
+    { share: 1 / 3, use: { drinking_water: 1, water_point: 1, sanitary_dump_station: 1 } },
+    { share: 0.10,  use: { laundry: 1 } }
+  ] },
+  ver: { max: 25, rings: [[150, 1.0], [400, 0.6], [1000, 0.3]], slots: [ /* groceries, bakery, fresh food, kiosk */ ] },
+  gas: { max: 18, rings: [[200, 1.0], [500, 0.6], [1000, 0.3]], best: 3 },
+  att: { max: 12, rings: [[250, 1.0], [550, 0.6], [1000, 0.3]], best: 3, distinct: true }
 };
 ```
 
-Keep the four maxima adding up to 100 and the info card stays truthful without any other edit; it reads the maxima from these numbers.
+Keep the four maxima adding up to 100. The info card prints 45, 25, 18 and 12 as fixed text, so change them there as well.
+
+`share` is the part of the category maximum a need is worth, the number behind a value is how useful it is for that need. Only the best hit per need counts. See [scoring.md](scoring.md#needs-sanitary-and-food-supply).
 
 Some worked examples:
 
@@ -49,24 +56,19 @@ Some worked examples:
 | Only sanitary matters | `san: { max: 100 }` and the other three to `0` |
 
 > [!WARNING]
-> If you widen a ring beyond 1000 m you must also raise `around.probe:1000` in the query. The transform can only score what the query fetched. The radius costs nothing in query time, so be generous.
+> If you widen a ring beyond 1000 m you must also raise `around.camps:1000` in the query. The transform can only score what the query fetched. 
 
 ## Change how many hits count
 
-```js
-var BEST_N = 3;
-```
-
-`BEST_N = 1` makes it "is there one at all", which turns the map binary. `BEST_N = 5` rewards dense town centres more. Three is a compromise: enough to distinguish a real high street from a single kiosk, few enough that a city does not saturate everything.
+`best` in `gas` and `att`. `best: 1` makes it "is there one at all". `best: 5` rewards dense town centres more. Three is a compromise: enough to distinguish a real high street from a single kiosk, few enough that a city does not saturate everything. `distinct: true` counts every kind once.
 
 ## Add a category
 
-Four places to touch, in this order.
+Three places to touch, in this order.
 
-1. **The query.** Add the values to the big key regex, and add a subset plus a `convert` and `out` pair. Put the new statement at the position in the output order that matches its priority; the last statement wins where an object matches several sets.
-2. **`CAT`** in the transform, with a maximum and rings. Rebalance the others so the sum stays 100.
-3. **`CATEGORY`** in the transform, mapping each new value to the new key. No value may appear in two categories, that is what makes the classification unambiguous.
-4. **`ICON`** in the transform, one sprite per value. Check the name against `https://overpass-ultra.us/sprites/maki.json` and `/sprites/temaki.json` before you trust it.
+1. **The query.** Add the values to the big key regex. Nothing else changes there.
+2. **`CAT`** in the transform, with a maximum, rings, and either `slots` or `best`. Rebalance the others so the sum stays 100. **`KINDS`** below it maps key and value to the category, the first match wins.
+3. **`ICON`** in the transform, one sprite per value. Check the name against `https://overpass-ultra.us/sprites/maki.json` and `/sprites/temaki.json` before you trust it.
 
 Then add the colour to `poi-icon`'s `icon-color` match, and a branch in the info card.
 
@@ -109,7 +111,7 @@ var UI = 'auto';   // follows the browser
 var UI = 'de';     // de, en, fr, es, it
 ```
 
-Adding a sixth language means one `{%- when 'xx' -%}` block in the template with 38 `assign` statements, 37 labels plus `T_dec` for the decimal separator, and adding the code to `UI_LANGS` in the transform. The body of the template does not change at all.
+Adding a sixth language means one `{%- when 'xx' -%}` block in the template with 49 `assign` statements, 48 labels plus `T_dec` for the decimal separator, and adding the code to `UI_LANGS` in the transform. The body of the template does not change at all.
 
 ## Hover card or pinned card
 
@@ -139,9 +141,11 @@ node tools/make-link.mjs 12.5 47.8 12.1   # different start view, print only
 Run it after every edit, otherwise the links in the README still carry the old document.
 
 > [!IMPORTANT]
-> The links in the README are **inline**, not Markdown reference definitions. GitHub renders with cmark-gfm, which stops expanding reference links once roughly 85 000 characters of link destinations have been produced for one document. With a 28 000 character URL that is three uses; every further one is left on the page as literal `[text][label]`. Inline links have no such budget. Measured against cmark-gfm, not assumed.
+> The links in the README are **inline**, not Markdown reference definitions. GitHub renders with cmark-gfm, which stops expanding reference links once roughly 85 000 characters of link destinations have been produced for one document. With a 33 000 character URL that is two uses; every further one is left on the page as literal `[text][label]`. Inline links have no such budget. Measured against cmark-gfm, not assumed.
 
 ## Checks worth running after an edit
+
+`npm run verify` covers the last three rows, `npm test` the rules of the scoring and the card. `node tools/measure.mjs --old before.ultra` compares your version with the previous one on live data.
 
 | Check | Why |
 |---|---|

@@ -2,6 +2,34 @@
 
 All notable changes to this project.
 
+## v3.1.0 — unreleased
+
+Scores change with this version. Over Rügen, Müritz, Lake Garda and Denmark, 2419 places: 781 unchanged, 457 up, 1181 down, 171 by more than 20 points.
+
+### Fixed
+- **Places at the edge of the view had a wrong score.** The bbox applied to the surroundings too. Now it limits the places only.
+- **Distance was measured to the corners of a site.** Now it is zero inside and the distance to the nearest edge outside.
+- **Three hits of the same kind filled a category.** Three taps gave 45 of 45 sanitary points. Toilet, shower, and water or disposal are now separate needs, food supply is graded by usefulness, attractions count once per kind.
+- **`toilets=no`, `shower=no`, `power_supply=no` and the like were shown as present.** They now carry a cross.
+- `contact:website`, `contact:phone` and `contact:email` are read where the plain tag is missing.
+- **OSM links of ways and relations pointed to nodes.** The query keeps the original type and id.
+- Sanitary facilities with `access=customers` count only for the site they stand on. `access=private` and `access=no` never count.
+- A duplicate point hands its tags to the area before it is dropped.
+- A hole in a multipolygon site is outside.
+- `npm run verify` ended with exit code 0 whatever it found.
+
+### Added
+- The card shows how many of six basic facts are recorded and names the missing ones. A gap is no longer mistaken for a no.
+- Marks for private, members only, groups only and permanent pitch sites, lean-to shelters, and `motorhome`. Nothing is removed from the map.
+- `npm test` with small Overpass answers and a counter check, `tools/measure.mjs` for live timing and score comparison.
+
+### Removed
+- `leisure=adult_gaming_centre`. A gambling hall is not an attraction.
+
+### Changed
+- The query is 823 characters instead of 2031, `convert` is gone.
+- Timings and score distributions in the docs were measured again, the server runs overpass-rust now.
+
 ## v3.0.2 — 2026-08-30
 
 ### Fixed

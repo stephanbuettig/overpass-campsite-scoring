@@ -6,7 +6,17 @@ Issues and pull requests are welcome. The project is one file plus its documenta
 
 **Check that the map still draws.** Open [`campsite-scoring.ultra`](campsite-scoring.ultra) in [Overpass Ultra](https://overpass-ultra.us/), press run, and zoom past 12.5 and back. A transform that throws on a single feature produces a blank map with no visible error, so "it loads" is a real test.
 
-**Check the two silent killers.**
+**Run the checks.** Both must end with exit code 0.
+
+```bash
+npm install
+npm test
+npm run verify
+```
+
+A change to the rules needs a test in `test/map.test.mjs` and an entry in `test/mutations.mjs` that takes it out again.
+
+**Check the two silent killers.** `npm run verify` does it for you.
 
 | Check | Why |
 |---|---|
@@ -30,7 +40,7 @@ node tools/make-link.mjs --write
 
 Measurements beat opinions. If you change the scoring, say what it does to the distribution over more than one region. If you change the query, say what it does to the runtime and whether the result set is still the same. The [development log](docs/development-log.md) shows the format: what changed, why, and the number.
 
-If a change alters scores, a before-and-after comparison run **in the same minute** is worth the effort. OSM moves underneath you otherwise.
+If a change alters scores, a before-and-after comparison run **in the same minute** is worth the effort. `node tools/measure.mjs --old before.ultra` does it. OSM moves underneath you otherwise.
 
 ## What is out of scope
 

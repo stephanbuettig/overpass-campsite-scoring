@@ -26,11 +26,17 @@ This is the concept that survived. What did not survive was the first calibratio
 
 Eight regions were fetched live, 1084 places and 10 696 points of interest, and the scoring was measured rather than assumed. That surfaced the on-site tagging problem, produced the rescale to 100, and drove the display apart into two clean zoom stages.
 
+### v3.1 — what the score got wrong
+
+A review of the finished map found nine faults, and every one of them held up. Most had the same root: the map was checked against itself, for equal results before and after a change, and never against a case with a known answer. v3.1 therefore brings tests with exact distances, and a counter check that takes each fix out again and expects the tests to notice.
+
+Two decisions of v3.0 were reversed. The on site tags fill separate needs again, at a measured price, see [scoring.md](scoring.md#on-site-sanitary). And `convert` is gone, because the bytes it saved were paid for with wrong ids.
+
 ---
 
 ## Bugs
 
-Twelve, in the order they were found. Each one cost real time, and each one has a symptom that does not look like its cause.
+The twelve up to v3.0, in the order they were found. The nine of v3.1 are in the [changelog](../CHANGELOG.md). Each one cost real time, and each one has a symptom that does not look like its cause.
 
 ### 1. `TypeError: Failed to fetch`, which was actually HTTP 414
 
@@ -148,7 +154,7 @@ The scoring itself was optimised from 428 ms to 23 ms with a grid index early on
 
 ### A smaller search radius must be faster. It is not.
 
-600 m and 1000 m take exactly the same time. Overpass's proximity filter costs by the number of coarse tiles the probe points touch, not by the area searched. There is no reason to be stingy with the radius.
+600 m and 1000 m took exactly the same time on the server of August 2026. Overpass's proximity filter costs by the number of coarse tiles the probe points touch, not by the area searched. There is no reason to be stingy with the radius.
 
 ### The highest weighted category measured the wrong thing.
 
@@ -156,7 +162,7 @@ Sanitary carries 45 of the 100 points. Places tag their own facilities with `toi
 
 Measured over 1084 places: 17 % saturated it purely from their own tags, and 63 % carried no sanitary tag at all. The most important category was largely measuring tagging diligence. Correlation with the on-site tag count was r = 0.54.
 
-Restricting on-site tags to a single slot brought that to r = 0.41 and raised the interquartile spread from 35 to 38 points.
+Restricting on-site tags to a single slot brought that to r = 0.41 and raised the interquartile spread from 35 to 38 points. v3.1 went back to separate needs and accepts the correlation, see [scoring.md](scoring.md#on-site-sanitary).
 
 ### More elegant scoring is not better scoring.
 
@@ -166,7 +172,7 @@ Smooth distance decay `1 / (1 + (d/d₀)²)` and geometric diminishing returns w
 
 The target was a tenfold reduction in load time. What the measurements showed:
 
-- a query returning nine objects costs 1.3 s on a public instance
+- a query returning nine objects cost 1.3 s on the public instance of August 2026
 - the browser contributes 90 ms
 - one third of the wall clock is transferring uncompressed pretty printed JSON
 
