@@ -324,7 +324,9 @@ function popup(id) {
   // Several hits under the cursor: one is open, the others are buttons below.
   // OPEN describes the open one.
   const OPEN = s => `.card:has(>.w:checked)>${s},div:not(:has(.w:checked))>div:first-child>.card>${s}`;
-  const css = `:host{display:block;position:relative;margin:-5px -1px -9px}:host::before{content:"";position:absolute;inset:-22px -12px;z-index:-1;pointer-events:auto}
+  // The close button lies outside, after the card. z-index:0 keeps every layer of the
+  // card, such as the sticky head, below it.
+  const css = `:host{display:block;position:relative;z-index:0;margin:-5px -1px -9px}:host::before{content:"";position:absolute;inset:-22px -12px;z-index:-1;pointer-events:auto}
 @media(hover:hover){:host::before{inset:-26px -22px}}
 div:has(>div>.card){display:flex;flex-wrap:wrap;gap:5px;width:min(366px,calc(66vw - 20px));}div:has(>div>.card){max-height:calc(100dvh - 50px)!important;overflow:hidden auto!important;overscroll-behavior:contain;scrollbar-width:none}div>hr{display:none}div:has(>.card){max-width:100%}
 div:has(>.card>.w:checked),div:not(:has(.w:checked))>div:first-child:has(>.card){width:100%;order:-1}
