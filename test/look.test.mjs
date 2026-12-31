@@ -169,6 +169,10 @@ test('the credits start folded, OpenStreetMap stays readable, nothing is lost', 
     for (const w of ['openstreetmap.org/copyright', 'openfreemap.org', 'openmaptiles.org', 'maplibre.org', `#query=url:https://raw.githubusercontent.com/stephanbuettig/overpass-campsite-scoring/main/${name}"`]) assert.ok(c.includes(w), `${name}: ${w}`);
   }
 });
+test('nothing in the card lies above the close button', () => {
+  // without a stacking context of its own, a z-index in the card beats the button
+  for (const [name, text] of Object.entries(files)) assert.match(text, /:host\{[^}]*position:relative;z-index:0;/, name);
+});
 test('the star badge ends above the modes and the card shows no scroll bar', () => {
   for (const [name, text] of Object.entries(files)) {
     // the badge reaches the lower edge of its drawing, a negative margin would push it into the row below
